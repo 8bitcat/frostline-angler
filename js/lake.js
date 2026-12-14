@@ -14,7 +14,7 @@ import {
 } from './game.js';
 import { giftReady, streakNow } from './gavor.js';
 import { owns } from './kop.js';
-import { guide } from './guide.js';
+import { guide, arrow } from './guide.js';
 
 const name = (f) => (LANG === 'sv' ? f.sv : f.en);
 export const fishName = name;
@@ -88,13 +88,23 @@ export function makeLake(G) {
     const f = tut ? FISKAR.find((x) => x.id === 'mort') : pickFish(save.zone, save.bait);
     const g = tut ? 180 : rollWeight(f);
     const depth = L.WATER + 30 + (L.BOT - L.WATER - 70) * (0.35 + 0.5 * Math.random());
+    const side = Math.random() < 0.5 ? -1 : 1;     // -1 = fisken kommer från vänster (tittar åt höger)
     F = { ph: 'sink', t0: time, f, g, T: 0.25, P: 0, slack: 0, spike: 0, depth, ly: L.holeY, wait: tut ? 1.2 : 1.2 + Math.random() * 3.2, tut,
-      fx: Math.random() < 0.5 ? -60 : ui.W + 60, fy: depth + (Math.random() * 30 - 15), dir: 1 };
+      side, fx: side < 0 ? -60 : ui.W + 60, fy: depth + (Math.random() * 30 - 15), dir: 1, arr: null };
     play('sink');
     G.st8Once('forsta_kast');
     guide.done('fiska');
   }
   function endFishing() { F = null; holding.on = false; }
+  const hookX = (L) => L.ax + 1;                   // krokens spets längst ned på pimpeln (lure 5×9)
+  const hookY = () => Math.round(F.ly) + 7;
+  const BITE_SECS = 4;                             // så länge fisken sitter kvar om ingen håller inne (inte i guiden)
+  // fisken i väntan och napp: F.fx/F.fy är munnen, bilden vänds så att munnen pekar mot kroken
+  function drawHookedFish(ctx) {
+    const n = 'fish_' + F.f.id, s = spr(n), w = s?.w || 24, h = s?.h || 10;
+    const x = F.side < 0 ? Math.round(F.fx) - w + 1 : Math.round(F.fx), y = Math.round(F.fy) - (h >> 1);
+    draw(ctx, n, x, y, Math.floor(time * (F.ph === 'bite' ? 12 : 4)), F.side > 0) || (ctx.fillStyle = '#7f8ea0', ctx.fillRect(x, y, w, h));
+  }
   function stepFishing(dt) {
     if (!F) return;
     const L = layout(), el = time - F.t0, beh = BEHAVIOR[F.f.typ] || BEHAVIOR.lugn;
@@ -102,13 +112,27 @@ export function makeLake(G) {
       F.ly = L.holeY + (F.depth - L.holeY) * Math.min(1, el / 0.8);
       if (el >= 0.8) { F.ph = 'wait'; F.t0 = time; }
     } else if (F.ph === 'wait') {
-      // fisken simmar fram till betet
-      const tx = L.ax + (F.fx < L.ax ? -8 : 8);
-      F.fx += Math.sign(tx - F.fx) * Math.min(Math.abs(tx - F.fx), dt * 50);
-      F.fy += (F.depth - F.fy) * Math.min(1, dt * 2);
-      if (el >= F.wait && Math.abs(tx - F.fx) < 4) { F.ph = 'bite'; F.t0 = time; play('bite'); addFx('fx_ripple', L.ax - 10, L.holeY - 3); }
+      // fisken simmar fram med munnen mot kroken (F.fx/F.fy = munnen), nafsar ett par gånger och biter sedan
+      const hx = hookX(L), hy = hookY();
+      const gap = F.arr == null ? 7 : 3 + Math.round(3 * Math.abs(Math.sin((time - F.arr) * 5)));
+      const tx = hx + F.side * gap;
+      F.fx += Math.sign(tx - F.fx) * Math.min(Math.abs(tx - F.fx), dt * (F.arr == null ? 50 : 80));
+      F.fy += (hy - F.fy) * Math.min(1, dt * 3);
+      if (F.arr == null && Math.abs(tx - F.fx) < 2) F.arr = time;
+      if (el >= F.wait && F.arr != null && time - F.arr > 0.9) {
+        F.ph = 'bite'; F.t0 = time; F.fx = hx; F.fy = hy + 3; F.ly += 3; holding.on = false;
+        play('bite'); addFx('fx_ripple', L.ax - 10, L.holeY - 3);
+      }
     } else if (F.ph === 'bite') {
-      if (el > 0.45) { F.ph = 'fight'; F.t0 = time; F.dir = Math.random() < 0.5 ? -1 : 1; }
+      // fisken sitter på kroken: spelaren måste hålla inne för att börja rulla in
+      F.fx = hookX(L) + (Math.floor(time * 16) % 2 ? 1 : -1);
+      if (holding.on && el > 0.15) {
+        // över till kampen: F.fx/F.fy blir bildens övre vänstra hörn, munnen kvar på kroken
+        const s = spr('fish_' + F.f.id), w = s?.w || 24, h = s?.h || 10;
+        F.dir = F.side < 0 ? 1 : -1;
+        F.fx = F.side < 0 ? F.fx - w + 1 : F.fx; F.fy -= h >> 1; F.depth = F.fy;
+        F.ph = 'fight'; F.t0 = time;
+      } else if (!F.tut && el > BITE_SECS) { F.ph = 'lost'; F.t0 = time; F.why = t('Fisken smet!'); play('fel'); }
     } else if (F.ph === 'fight') {
       const wn = wnorm(F.f, F.g), sf = 1 + wn * 0.6 + (F.f.rar - 1) * 0.25, rk = 1 - 0.18 * save.reel;
       if (Math.random() < beh.freq * dt * (F.tut ? 0.3 : 1)) F.spike = Math.max(F.spike, beh.spike * (0.6 + Math.random() * 0.6));
@@ -165,7 +189,7 @@ export function makeLake(G) {
     startFishing,
     pointerDown(x, y) {
       const L = layout();
-      if (F?.ph === 'fight' || F?.ph === 'bite' || F?.ph === 'wait') { if (y > L.ICE - 10) holding.on = true; return; }
+      if (F?.ph === 'fight' || F?.ph === 'bite') { if (y > L.ICE - 10) holding.on = true; return; }
     },
     pointerUp() { holding.on = false; },
     key(down) { if (F) holding.on = down; },
@@ -228,8 +252,12 @@ export function makeLake(G) {
       if (F && F.ph !== 'landed') {
         const lx = F.ph === 'fight' ? F.fx + (F.dir > 0 ? (spr('fish_' + F.f.id)?.w || 24) - 2 : 2) : L.ax, ly = F.ph === 'fight' ? F.fy + 4 : F.ly;
         line(ctx, L.ax, L.holeY, lx, ly);
-        if (F.ph !== 'fight') draw(ctx, 'lure', L.ax - 2, F.ly, Math.floor(time * 4));
-        if (F.ph === 'wait' || F.ph === 'bite' || F.ph === 'fight') draw(ctx, 'fish_' + F.f.id, F.fx - (F.ph === 'fight' ? 0 : 8), F.fy, Math.floor(time * (F.ph === 'fight' ? 10 : 4)), F.ph === 'fight' ? F.dir < 0 : F.fx > L.ax);
+        // pimpeln: rycker till när fisken nafsar och sitter nedryckt när den har bitit
+        const nib = F.ph === 'wait' && F.arr != null && Math.abs(F.fx - hookX(L)) <= 3 ? 1 : 0;
+        const jerk = F.ph === 'bite' ? (Math.floor(time * 16) % 2) : 0;
+        if (F.ph !== 'fight') draw(ctx, 'lure', L.ax - 2 + jerk, F.ly + nib, Math.floor(time * 4));
+        if (F.ph === 'wait' || F.ph === 'bite') drawHookedFish(ctx);
+        else if (F.ph === 'fight') draw(ctx, 'fish_' + F.f.id, F.fx, F.fy, Math.floor(time * 10), F.dir < 0);
       } else line(ctx, L.ax, L.holeY, L.ax, L.holeY + 8);
       if (F?.ph === 'landed') { const el = time - F.t0, s = spr('fish_' + F.f.id); draw(ctx, 'fish_' + F.f.id, axp + 6, ayp - 10 - Math.round(Math.sin(Math.min(1, el * 2) * Math.PI) * 20), Math.floor(time * 10)); }
       ui.hit(0, L.holeY - 30, 70, 40, () => { if (!F) startFishing(); }, { sound: false });
@@ -279,8 +307,21 @@ export function makeLake(G) {
 
   function drawFight(ctx, L) {
     const el = time - F.t0;
-    if (F.ph === 'bite' || (F.ph === 'wait' && el > F.wait - 0.3)) { text(ctx, t('NAPP!'), L.ax + 30, L.holeY - 34 - Math.round(Math.abs(Math.sin(time * 12)) * 3), { font: 'big', color: C.sun, outline: C.ink }); }
     if (F.ph === 'wait' || F.ph === 'sink') text(ctx, t('Väntar på napp …'), ui.W >> 1, L.BOT - 14, { align: 'center', color: C.cream, outline: C.ink });
+    if (F.ph === 'bite') {
+      // NAPP! – fisken sitter på kroken. En stor knapp som «trycks» av sig själv visar att man ska hålla inne.
+      text(ctx, t('NAPP!'), L.ax + 30, L.holeY - 34 - Math.round(Math.abs(Math.sin(time * 12)) * 3), { font: 'big', color: C.sun, outline: C.ink });
+      const bw = 64, bx = (ui.W - bw) >> 1, by = L.BOT + 6, down = Math.floor(time * 2.5) % 2 === 1;
+      if (Math.floor(time * 5) % 2) { ctx.fillStyle = C.sun; ctx.fillRect(bx - 3, by - 3, bw + 6, 46); ctx.fillStyle = '#0b1428'; ctx.fillRect(bx - 1, by - 1, bw + 2, 42); }
+      draw(ctx, down ? 'reel_btn_down' : 'reel_btn', bx, by) || nine(ctx, down ? 'btn_yellow_down' : 'btn_yellow', bx, by, bw, 40);
+      text(ctx, t('HÅLL INNE!'), ui.W >> 1, by + 46, { align: 'center', font: 'big', color: C.sun, outline: C.ink });
+      const s = t('Fisken har nappat! Håll fingret på skärmen för att rulla in.'), mw = Math.min(ui.W - 20, 230), lines = wrap(s, mw - 12);
+      const mh = lines.length * 10 + 8, my = L.BOT - mh - 30;
+      nine(ctx, 'panel_dark', (ui.W - mw) >> 1, my, mw, mh);
+      lines.forEach((l, i) => text(ctx, l, ui.W >> 1, my + 5 + i * 10, { align: 'center', color: C.cream }));
+      if (!F.tut) bar(ctx, (ui.W - 80) >> 1, my + mh + 4, 80, 1 - el / BITE_SECS, 6);
+      arrow(ctx, ui.W >> 1, by - 4 - Math.round(Math.abs(Math.sin(time * 6)) * 4));
+    }
     if (F.ph === 'fight') {
       // mätaren till höger: nålen (spänningen), det gröna fältet och det röda
       const mx = ui.W - 26, my = L.WATER + 6, mh = Math.min(120, L.BOT - L.WATER - 12);
@@ -305,7 +346,7 @@ export function makeLake(G) {
     }
     if (F.ph === 'lost') { const wd = tw(F.why, 'big'); text(ctx, F.why, ui.W >> 1, L.EDGE + 40, { font: 'big', align: 'center', color: C.cream, outline: C.ink }); }
     // pausknappen under fisket
-    if (F.ph === 'fight' || F.ph === 'wait') roundButton(ctx, 6, L.top + 4, 'pause', () => G.menus.show('pause'));
+    if (F.ph === 'fight' || F.ph === 'wait' || F.ph === 'bite') roundButton(ctx, 6, L.top + 4, 'pause', () => G.menus.show('pause'));
   }
 
   function drawHud(ctx, L, w, aur) {

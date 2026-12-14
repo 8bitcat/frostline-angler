@@ -23,7 +23,8 @@ for (let i = 0; i < N; i++) {
   for (let k = 0; k < 600; k++) {
     const s = await p.evaluate(({ slarv }) => {
       const F = window.__fa.F; if (!F) return null;
-      if (F.ph === 'fight') window.__fa.holding.on = slarv ? Math.random() < 0.7 : F.T < 0.6;
+      if (F.ph === 'bite') window.__fa.holding.on = true;
+      else if (F.ph === 'fight') window.__fa.holding.on = slarv ? Math.random() < 0.7 : F.T < 0.6;
       return { ph: F.ph, T: F.T, P: F.P, f: F.f.id, g: F.g, why: F.why };
     }, { slarv });
     if (!s) break;

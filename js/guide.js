@@ -52,7 +52,7 @@ export const guide = {
   },
 };
 // en pil som pekar nedåt mot (x, y)
-function arrow(ctx, x, y) {
+export function arrow(ctx, x, y) {
   x = Math.round(x); y = Math.round(y);
   ctx.fillStyle = '#14213d';
   for (let i = 0; i < 7; i++) ctx.fillRect(x - i - 1, y - i - 1, 2 * i + 3, 1);
