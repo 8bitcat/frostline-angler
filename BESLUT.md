@@ -68,3 +68,8 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
   godkännandet (tornet 08:20).
 - **15 språk:** spelet har svenska och engelska. De 13 språk som fattas läggs till i appen (i18n) och i App Store-texterna
   i nästa självuppdatering eller version, enligt tornets regelkoll 08:20. Inskicket väntade inte på det.
+- **Tydligare napp (Carl 13:00, d245f88, pushad):** fisken biter synligt i kroken, och kampen börjar först när man håller
+  inne. Ändringen ligger bara i js/, så inget nytt bygge behövs. Den släpps som **1.0.1-självuppdatering efter
+  godkännandet**, ihop med AI-ljudet. Rekommenderat val: appen ska inte byta spel medan App Review provar 1.0.
+  OBS: slapp.mjs kör `git add -A`. Stasha byggresterna från cap sync (app/ios/App/App/capacitor.config.json och public/)
+  innan skriptet körs.
