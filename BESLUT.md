@@ -85,3 +85,28 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
 - **Fel i butikstexten:** beskrivningen säger «alla fem sägenfiskar», men spelet har bara två (Silvergäddan och
   Djupkungen). Rättat till «båda» i alla 15 språkfiler. Den inskickade 1.0 är låst medan den granskas. Rekommenderat val:
   inskicket dras inte tillbaka för det, och texten rättas i ASC med nästa version.
+
+## E5 – uppdrag och prestationer (1.1, branchen exp/e5, sessionen «Nappknapp vid fiske», 2026-12-14)
+- **Prestationer** (js/prestationer.js): 14 grupper med tre steg var, brons, silver och guld (sägenfiskarna har tre
+  steg tack vare Ishavshajen), plus Mästerfiskaren. Varje steg ger mynt, från 50 till 3 000. Rutan «Prestationer» nås
+  från dagens uppdrag. Gamla spelare får det de redan gjort och kan hämta mynten, men visas inget meddelande för det.
+- **Game Center:** tabellen `PRESTATIONER` har 43 rader på sammanlagt 1 000 poäng, med `id`, `namn`, `text`, `poang`,
+  `dold` och `mal()` (0–1). Sägenfiskarna är dolda. Spelet anropar `window.gameCenter?.achieve(id, 100)` när ett steg
+  nås och `gameCenter.sync([[id, procent]])` första gången. Kopplingen i app/ görs i v1.1.
+- **Dagsuppdragen:**
+  - Fyra nya typer: olika arter, «i det gröna», tre stjärnor och rökeriet. Rökeriet kommer bara när rökeriet är byggt.
+    Tre stjärnor kommer först efter 10 fiskar.
+  - Ett fjärde svårighetssteg för spelare med över 400 fiskar.
+  - Dagens bonus när alla tre är hämtade (40–160 mynt).
+- **Fjorden:** tre fjorduppdrag. När en fjordzon är öppen är dagens första uppdrag alltid ett fjorduppdrag.
+- **Balans:** prestationerna ger 17 000 mynt för allt, inklusive Mästerfiskaren. De är utspridda över hundratals fiskar
+  och dagar, så köpen behåller sitt värde. Mynthinken (2 000 mynt) motsvarar ungefär guldsteget för arter plus fjorden.
+- «I det gröna» betyder att nålen aldrig nådde det röda under kampen. Det mäts i main.js via `window.__fa.F`, eftersom
+  lake.js ändras i v1.1.
+- Texterna finns på alla 15 språk. i18n-koll är grön, och i18n-sprak har inga fel utom fjordfiskarnas namn, som görs
+  i v1.1.
+
+![Dagens uppdrag med bonus och prestationer](docs/e5/e5-uppdrag-sv.png)
+![Prestationerna](docs/e5/e5-prestationer-sv.png)
+![Prestationerna på tyska](docs/e5/e5-prestationer-de.png)
+![Meddelandet på sjön](docs/e5/e5-ny-prestation-sv.png)
