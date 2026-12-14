@@ -174,7 +174,7 @@ function trimLoop(src, b) { // AAC kan ha tystnad i början/slutet; hoppa över 
   if (e - a > b.sampleRate * 0.5) { src.loopStart = a / b.sampleRate; src.loopEnd = (e + 1) / b.sampleRate; }
   return src.loopStart || 0;
 }
-function synthCrackle() {  // reserv för växthusets bakgrundssus: mycket lågt brus
+function synthCrackle() {  // reserv för vindens bakgrundssus: mycket lågt brus
   const sr = ac.sampleRate, b = ac.createBuffer(1, sr * 2, sr), x = b.getChannelData(0); let y = 0;
   for (let i = 0; i < x.length; i++) { y = 0.97 * y + 0.03 * (Math.random() * 2 - 1); x[i] = y * 3 + (Math.random() < 0.0008 ? (Math.random() - 0.5) : 0); }
   return b;

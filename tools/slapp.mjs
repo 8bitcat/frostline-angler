@@ -1,11 +1,11 @@
 // Släpp en ny spelversion till webben OCH till iPhone-appen (självuppdatering, inget nytt App Store-bygge):
 //   node tools/slapp.mjs 0.2.1 "Vad som är nytt"
 // 1. VERSION i js/config.js.
-// 2. app/paket.mjs: spelpaketet app-paket/greenhouse-<version>.zip (det som ligger i appen).
+// 2. app/paket.mjs: spelpaketet app-paket/frostline-<version>.zip (det som ligger i appen).
 // 3. version.json: {version, title, zip, sha256} – appen (js/appupdate.js) hämtar paketet och byter vid nästa start.
 // 4. commit, tagg v<version>, push → GitHub Pages publicerar spelet och paketet (~1 min).
 // Ett nytt App Store-bygge (Codemagic) behövs bara när något i app/ (Capacitor, tillägg, Info.plist) ändrats.
-// Provkör först: node tools/play-test.mjs (alla lägen), node tools/shot.mjs.
+// Provkör först: npm test (fiskeboten och rundturen).
 import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [V, title = ''] = process.argv.slice(2);

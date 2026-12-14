@@ -2,7 +2,7 @@
 # Gör xtools .app till en App Store-ipa: asset-katalog (accord i stället för actool), Info.plist-nycklar som Xcode
 # sätter (DT*), App Store-profil, entitlements och signering med distributionscertifikatet (rcodesign).
 #   bash ios-linux/paketera.sh <signmapp med cert.der + profil.mobileprovision> <privat nyckel (PEM)> [frostline]
-# Skriver ~/xt/ut/<APPNAMN>.ipa (variant.sh; Greenhouse). Nyckeln läses bara av rcodesign,
+# Skriver ~/xt/ut/<APPNAMN>.ipa (variant.sh; Frostline). Nyckeln läses bara av rcodesign,
 # skrivs aldrig ut eller kopieras. accord och rcodesign ligger i ~/bin (PATH via env.sh).
 set -euo pipefail
 SIGN=${1:?signmapp}

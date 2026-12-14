@@ -16,7 +16,7 @@ import { fileURLToPath } from 'url';
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846837547';   // Frostline Angler
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
-const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/shot.mjs --en --size iap --only butik)
+const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/tur.mjs --en --size iap --only butik)
 const REVIEW = 'Open the shop with the shop button (the sixth round button in the bottom row of the lake screen). Polar Night Starter Pack (non-consumable) gives the iron drill, one extra tip-up and 500 coins; from the third session it is also offered in the shore kiosk (tap the kiosk on the right) for 72 hours. Wood Stove (non-consumable) doubles how many fish the tip-ups can catch while the player is away (the ice box limit). Deep Lake Chart (non-consumable) opens the two zones of Deep Lake on the lake chart (map button) right away; without it they open by playing (polar drill and 26 species). Coin Bucket (consumable) gives 2,000 coins to spend in the kiosk. Non-consumables can be restored with Restore purchases in the shop. All 60 species, both lakes and every upgrade can be reached without buying anything. No account needed.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
