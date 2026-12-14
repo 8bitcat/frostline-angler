@@ -2,6 +2,7 @@
 // dagens gåva, vänner, inställningar, fler spel, paus, frågan om notiser och belöningsrutan. Allt ritat i stugans och
 // isfiskets eget formspråk (ui.js): journalpapper, plankor, stickat och frostig is.
 import { ui, C, text, tw, nine, button, roundButton, panel, bar, stars, dim, para, paraH, wrap, lineH, icon, fit } from './ui.js';
+import { gcState, gcShow } from './gamecenter.js';
 import { draw, animFrame, spr } from './assets.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
 import { t, LANG, LANGS, setLang, dayShort } from './i18n.js';
@@ -523,7 +524,7 @@ export function makeMenus(G) {
         [t('Ljud'), !isMuted(), () => setMuted(!isMuted()), 'sound'],
         ...(notisAvailable() ? [[t('Notiser'), notisOn(), () => setNotis(!notisOn()), 'bell']] : []),
       ];
-      const w = PW(), h = 40 + rows.length * 24 + 8 * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close, 'panel_paper');
+      const w = PW(), gc = gcState().available, h = 40 + rows.length * 24 + (gc ? 9 : 8) * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close, 'panel_paper');
       let yy = p.y + 2;
       for (const [label, on, f, ic] of rows) {
         icon(c, ic, p.x + 2, yy + 2);
@@ -534,6 +535,7 @@ export function makeMenus(G) {
       const b = (label, f, o = {}) => { button(c, p.x + 4, yy, p.w - 8, 20, label, f, { color: 'cream', font: 'med', ...o }); yy += 24; };
       b((LANGS.find((l) => l[0] === LANG) || LANGS[0])[1], () => M.show('lang'), { icon: 'globe' });
       b(t('Garderoben'), () => M.show('garderob'), { icon: 'wardrobe' });
+      if (gc) b('Game Center', () => gcShow('dashboard'), { icon: 'trophy' });
       b(t('Fler spel från 8bitcat'), () => M.show('more'), { icon: 'more' });
       b(t('Visa guiden igen'), () => { guide.restart(); M.hide(); G.goto('lake'); }, { icon: 'book' });
       b(t('Betygsätt spelet'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { icon: 'heart' });
