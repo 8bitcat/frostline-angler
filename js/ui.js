@@ -1,13 +1,13 @@
-// Gränssnittet, ritat i canvas i spelpixlar (heltalsskala). Utseendet är växthusets egna saker: fröpåsar,
-// plantetiketter, kräm papper, terrakotta, emalj och gjutjärn (Fables 9-slice-bilder och tre egna typsnitt).
+// Gränssnittet, ritat i canvas i spelpixlar (heltalsskala). Utseendet är stugans och isfiskets egna saker: stickat
+// röd/vitt som morfars mössa, hyvlade plankor, journalpapper, frostig is och norrskensgrönt (9-slice-bilder och tre egna typsnitt).
 // Omedelbart läge: varje bildruta ritas allt om och knapparna registrerar sina träffytor med en funktion.
 import { assets, spr, draw } from './assets.js';
 import { play } from './sound.js';
 
 export const C = {
-  ink: '#22303f', ink2: '#161f2a', warm: '#4a2b23', cream: '#f4f1de', cream2: '#e3dcc0', paper: '#fffdf2', sand: '#c9bf9d',
-  green: '#6a9a5b', green2: '#8cbf5f', green3: '#467a4b', leaf: '#b5d97a', sun: '#f2c14e', sun2: '#f9d976', gold: '#d99a2b',
-  terra: '#e07a5f', terra2: '#c45a44', red: '#d1443f', blue: '#5d9fc4', blue2: '#3f74a3', sky: '#bfe3ec', white: '#ffffff', grey: '#8a94a0', dark: '#161f2a',
+  ink: '#14213d', ink2: '#0b1428', warm: '#3a2316', cream: '#e8f1f7', cream2: '#c3d6e6', paper: '#f8fbfe', sand: '#9cb8d3',
+  green: '#3fcf8f', green2: '#7cf2b5', green3: '#22966b', mint: '#7cf2b5', leaf: '#b4fbd8', sun: '#ffc14d', sun2: '#ffe08a', gold: '#e0962c',
+  terra: '#ff6b4a', terra2: '#d9452f', red: '#d9452f', blue: '#4a6fa5', blue2: '#2f4b7c', sky: '#bfeaf5', white: '#ffffff', grey: '#7393bd', dark: '#0b1428',
 };
 
 // ---------- text ----------
@@ -151,9 +151,9 @@ export const ui = {
 const isDownAt = (x, y, w, h) => !!(down && down.x === x && down.y === y && down.w === w && down.h === h);
 
 // ---------- knappar ----------
-const TXT = { green: C.ink, terra: C.cream, yellow: C.ink, cream: C.ink, blue: C.cream };
+const TXT = { green: C.ink, terra: C.paper, yellow: C.ink, cream: C.ink, blue: C.paper };
 const SHD = { green: null, terra: null, yellow: null, cream: null, blue: null };
-const FALL = { green: ['#6a9a5b', '#2d5a3d'], terra: ['#e07a5f', '#96402f'], yellow: ['#f2c14e', '#a86f1c'], cream: ['#f4f1de', '#a39a7c'], blue: ['#5d9fc4', '#2c4f7a'] };
+const FALL = { green: ['#7cf2b5', '#22966b'], terra: ['#ff6b4a', '#a12f24'], yellow: ['#ffc14d', '#a8661c'], cream: ['#e8f1f7', '#7393bd'], blue: ['#4a6fa5', '#1f3159'] };
 // button(ctx, x, y, w, h, label, onTap, { color, icon, font, disabled, sub, sound, dot })
 export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   x = Math.round(x); y = Math.round(y);
@@ -166,7 +166,7 @@ export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   if (o.icon) { icon(ctx, o.icon, cx, midY - (iconW(o.icon) >> 1)); cx += ic; }
   if (label) text(ctx, label, cx, midY - (capH(font) >> 1), { font, color: o.disabled ? C.grey : TXT[color], shadow: o.disabled ? null : SHD[color] });
   if (o.sub) text(ctx, o.sub, x + (w >> 1), y + h - 14 + dy, { font: 'small', align: 'center', color: TXT[color] });
-  if (o.disabled) { ctx.fillStyle = 'rgba(244,241,222,0.45)'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
+  if (o.disabled) { ctx.fillStyle = 'rgba(232,241,247,0.5)'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
   if (o.dot) draw(ctx, 'dot', x + w - 6, y - 2) || (ctx.fillStyle = C.red, ctx.fillRect(x + w - 5, y - 1, 5, 5));
   const pad = Math.max(0, Math.min(3, Math.ceil((27 - h) / 2)));   // träffytan minst ~44 punkter hög
   if (onTap) ui.hit(x, y - pad, w, h + 2 * pad, () => { if (o.disabled) { play('fel'); o.onDisabled?.(); return; } onTap(); }, { sound: o.disabled ? false : (o.sound || 'click') });
@@ -193,7 +193,7 @@ export function panel(ctx, x, y, w, h, title, onClose, kind = 'panel_paper') {
   let top = y + 8;
   if (title) {
     const tw0 = Math.min(w - 30, tw(title, 'big') + 22);
-    nine(ctx, 'panel_wood', x + ((w - tw0) >> 1), y - 9, tw0, 24, (c, X, Y, W, H) => box(c, X, Y, W, H, '#b98d62', C.warm));
+    nine(ctx, 'panel_wood', x + ((w - tw0) >> 1), y - 9, tw0, 24, (c, X, Y, W, H) => box(c, X, Y, W, H, '#b5793f', C.warm));
     text(ctx, title, x + (w >> 1), y - 3, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
     top = y + 20;
   }
@@ -210,5 +210,5 @@ export function stars(ctx, x, y, n, big = false) {
   const sz = big ? 24 : 16;
   for (let i = 0; i < 3; i++) icon(ctx, (big ? 'star_big' : 'star') + (i < n ? '' : '_empty'), x + i * (sz + 1), y);
 }
-export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(22,40,31,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
+export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(11,20,40,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

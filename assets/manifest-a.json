@@ -1,0 +1,393 @@
+{
+ "sprites": {
+  "sky_day": {
+   "file": "bg/sky_day.png",
+   "w": 8,
+   "h": 160,
+   "frames": 1,
+   "fps": 1
+  },
+  "sky_eve": {
+   "file": "bg/sky_eve.png",
+   "w": 8,
+   "h": 160,
+   "frames": 1,
+   "fps": 1
+  },
+  "sky_night": {
+   "file": "bg/sky_night.png",
+   "w": 8,
+   "h": 160,
+   "frames": 1,
+   "fps": 1
+  },
+  "stars": {
+   "file": "bg/stars.png",
+   "w": 64,
+   "h": 64,
+   "frames": 2,
+   "fps": 2
+  },
+  "aurora": {
+   "file": "bg/aurora.png",
+   "w": 128,
+   "h": 64,
+   "frames": 6,
+   "fps": 3
+  },
+  "hills": {
+   "file": "bg/hills.png",
+   "w": 128,
+   "h": 40,
+   "frames": 1,
+   "fps": 1
+  },
+  "shore": {
+   "file": "bg/shore.png",
+   "w": 128,
+   "h": 44,
+   "frames": 1,
+   "fps": 1
+  },
+  "shore_night": {
+   "file": "bg/shore_night.png",
+   "w": 128,
+   "h": 44,
+   "frames": 1,
+   "fps": 1
+  },
+  "smoke": {
+   "file": "bg/smoke.png",
+   "w": 12,
+   "h": 28,
+   "frames": 6,
+   "fps": 6
+  },
+  "snow": {
+   "file": "bg/snow.png",
+   "w": 4,
+   "h": 4,
+   "frames": 3,
+   "fps": 1
+  },
+  "cabin_0": {
+   "file": "bg/cabin_0.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "cabin_1": {
+   "file": "bg/cabin_1.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "cabin_2": {
+   "file": "bg/cabin_2.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "cabin_3": {
+   "file": "bg/cabin_3.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "cabin_4": {
+   "file": "bg/cabin_4.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "cabin_n0": {
+   "file": "bg/cabin_n0.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "cabin_n1": {
+   "file": "bg/cabin_n1.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "cabin_n2": {
+   "file": "bg/cabin_n2.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "cabin_n3": {
+   "file": "bg/cabin_n3.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "cabin_n4": {
+   "file": "bg/cabin_n4.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "kiosk": {
+   "file": "bg/kiosk.png",
+   "w": 52,
+   "h": 48,
+   "frames": 1,
+   "fps": 1
+  },
+  "kiosk_n": {
+   "file": "bg/kiosk_n.png",
+   "w": 52,
+   "h": 48,
+   "frames": 1,
+   "fps": 1
+  },
+  "ice_top": {
+   "file": "ice/ice_top.png",
+   "w": 32,
+   "h": 46,
+   "frames": 1,
+   "fps": 1
+  },
+  "ice_edge": {
+   "file": "ice/ice_edge.png",
+   "w": 32,
+   "h": 12,
+   "frames": 1,
+   "fps": 1
+  },
+  "hole_mark": {
+   "file": "ice/hole_mark.png",
+   "w": 26,
+   "h": 10,
+   "frames": 1,
+   "fps": 1
+  },
+  "hole": {
+   "file": "ice/hole.png",
+   "w": 26,
+   "h": 10,
+   "frames": 3,
+   "fps": 3,
+   "anims": {
+    "still": [
+     0,
+     1,
+     1
+    ],
+    "ripple": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  "hole_new": {
+   "file": "ice/hole_new.png",
+   "w": 26,
+   "h": 14,
+   "frames": 5,
+   "fps": 10
+  },
+  "tipup": {
+   "file": "ice/tipup.png",
+   "w": 18,
+   "h": 26,
+   "frames": 4,
+   "fps": 6,
+   "anims": {
+    "wait": [
+     0,
+     1,
+     1
+    ],
+    "bite": [
+     1,
+     3,
+     6
+    ]
+   }
+  },
+  "tipup_frozen": {
+   "file": "ice/tipup_frozen.png",
+   "w": 18,
+   "h": 26,
+   "frames": 1,
+   "fps": 1
+  },
+  "bucket": {
+   "file": "ice/bucket.png",
+   "w": 14,
+   "h": 14,
+   "frames": 1,
+   "fps": 1
+  },
+  "water_z1": {
+   "file": "water/water_z1.png",
+   "w": 8,
+   "h": 240,
+   "frames": 1,
+   "fps": 1
+  },
+  "water_z2": {
+   "file": "water/water_z2.png",
+   "w": 8,
+   "h": 240,
+   "frames": 1,
+   "fps": 1
+  },
+  "water_z3": {
+   "file": "water/water_z3.png",
+   "w": 8,
+   "h": 240,
+   "frames": 1,
+   "fps": 1
+  },
+  "water_z4": {
+   "file": "water/water_z4.png",
+   "w": 8,
+   "h": 240,
+   "frames": 1,
+   "fps": 1
+  },
+  "water_z5": {
+   "file": "water/water_z5.png",
+   "w": 8,
+   "h": 240,
+   "frames": 1,
+   "fps": 1
+  },
+  "water_z6": {
+   "file": "water/water_z6.png",
+   "w": 8,
+   "h": 240,
+   "frames": 1,
+   "fps": 1
+  },
+  "floor_z1": {
+   "file": "water/floor_z1.png",
+   "w": 128,
+   "h": 72,
+   "frames": 1,
+   "fps": 1
+  },
+  "floor_z2": {
+   "file": "water/floor_z2.png",
+   "w": 128,
+   "h": 72,
+   "frames": 1,
+   "fps": 1
+  },
+  "floor_z3": {
+   "file": "water/floor_z3.png",
+   "w": 128,
+   "h": 72,
+   "frames": 1,
+   "fps": 1
+  },
+  "floor_z4": {
+   "file": "water/floor_z4.png",
+   "w": 128,
+   "h": 72,
+   "frames": 1,
+   "fps": 1
+  },
+  "floor_z5": {
+   "file": "water/floor_z5.png",
+   "w": 128,
+   "h": 72,
+   "frames": 1,
+   "fps": 1
+  },
+  "floor_z6": {
+   "file": "water/floor_z6.png",
+   "w": 128,
+   "h": 72,
+   "frames": 1,
+   "fps": 1
+  },
+  "rays": {
+   "file": "water/rays.png",
+   "w": 64,
+   "h": 120,
+   "frames": 1,
+   "fps": 1
+  },
+  "weed": {
+   "file": "water/weed.png",
+   "w": 12,
+   "h": 40,
+   "frames": 4,
+   "fps": 4
+  },
+  "map_bg": {
+   "file": "map/map_bg.png",
+   "w": 232,
+   "h": 320,
+   "frames": 1,
+   "fps": 1
+  },
+  "map_pin": {
+   "file": "map/map_pin.png",
+   "w": 16,
+   "h": 20,
+   "frames": 2,
+   "fps": 2
+  },
+  "map_lock": {
+   "file": "map/map_lock.png",
+   "w": 14,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  }
+ },
+ "points": {
+  "chimney": [
+   56,
+   9
+  ],
+  "smokehouse": [
+   16,
+   26
+  ]
+ },
+ "zones": {
+  "z1": [
+   100,
+   150
+  ],
+  "z2": [
+   44,
+   104
+  ],
+  "z3": [
+   124,
+   96
+  ],
+  "z4": [
+   158,
+   36
+  ],
+  "z5": [
+   92,
+   262
+  ],
+  "z6": [
+   148,
+   270
+  ]
+ }
+}

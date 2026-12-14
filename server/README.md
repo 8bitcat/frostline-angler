@@ -3,7 +3,7 @@
 Cloudflare Worker `frostline` + en SQLite-Durable Object (`Hub`), gratisnivån. Adress: `https://frostline.8bitcat.io`
 (reserv: `https://frostline.pixelcity-kbk-push.workers.dev`). Bundle/topic: `io.eightbitcat.frostlineangler`.
 
-Den gör tre saker: vänner med vänkod, dagens rabatt (resultat, placering, vänpush) och kom-tillbaka-push.
+Den gör tre saker: vänner med vänkod, dagens storfisk (största fisken i dag, placering, vänpush) och kom-tillbaka-push.
 Ingen inloggning och inga namn som spelaren skriver själv: namnet hittas på av vänkoden (`src/namn.js`, som också
 kopieras till klienten).
 

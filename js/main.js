@@ -1,24 +1,28 @@
 // Frostline Angler – start. En canvas i enhetens egna pixlar; allt ritas i spelpixlar med HELTALSSKALA
-// (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 206–264 spelpixlar bred (taket är 176) och minst 330 hög.
+// (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 206–264 spelpixlar bred och minst 330 hög.
 // På breda skärmar (dator, liggande) ritas spelet i en mittkolumn.
-// Scenerna: start → stadskartan → taket (pusslet), och växthuset. Ovanpå ligger rutorna i menus.js.
+// Scenerna: sjön (huvudskärmen, lake.js) och sjökartan (map.js). Ovanpå ligger rutorna i menus.js.
 import { ui, C, text, tw, nine } from './ui.js';
 import { loadAssets } from './assets.js';
 import { unlockAudio, play, loop } from './sound.js';
 import { t, LANG } from './i18n.js';
-import { save, persist, KVARTER, levelCount, levelStars, levelOpen, nextLevel, dayNo, totalStars, totalSolved, roomSolved } from './state.js';
-import { makePlay } from './play.js';
+import { save, persist, isNew } from './state.js';
+import { FISKAR } from './fiskar.js';
+import {
+  addCatch, newSpeciesBonus, collectLines, waiting, ZONES, zoneOpen, ZONE, speciesCount, lakeFish, dayNo, fmtKg,
+  auroraNow, starsFor, HOUR, CABIN,
+} from './game.js';
+import { makeLake, fishName } from './lake.js';
+import { makeMap } from './map.js';
 import { makeMenus } from './menus.js';
-import { makeStart, makeMap, kvOpen } from './scenes.js';
-import { makeHouse, pendingItems } from './house.js';
+import { guide } from './guide.js';
 import { VERSION, STATS_APP, APP_STORE_ID } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
-import { sendDaily, V, nameText } from './vanner.js';
+import { sendDaily, V } from './vanner.js';
 import { MORE } from './more.js';
-import { fmtTime } from './ui.js';
 import { owns } from './kop.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
@@ -44,7 +48,7 @@ function resize() {
   const cw = Math.round(window.innerWidth * dpr), ch = Math.round(window.innerHeight * dpr);
   canvas.width = cw; canvas.height = ch;
   canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
-  S = Math.max(1, Math.floor(Math.min(cw / 200, ch / 330)));
+  S = Math.max(1, Math.floor(Math.min(cw / 206, ch / 380)));
   ui.S = S; ui.H = Math.ceil(ch / S);
   const fullW = Math.floor(cw / S);
   ui.W = Math.min(fullW, 264);
@@ -56,85 +60,120 @@ function resize() {
 setInterval(() => { const [a, b] = safe(); if (a + '/' + b !== lastSafe) resize(); }, 500);
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+const STARTER_TIME = 72 * HOUR;
 const G = {
   scene: null, menus: null, sceneName: null, moreIcons: {},
   st8,
   // statistikhändelser som bara ska räknas en gång per installation
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
   goto(name, arg) {
-    if (G.menus?.open !== 'reward') G.menus?.hide();   // en belöningsruta (nytt rum, köp) följer med till nästa scen
+    if (G.menus?.open && G.menus.open !== 'reward') G.menus.hide();
     G.sceneName = name;
-    if (name === 'play') G.scene = makePlay(G, arg);
-    else if (name === 'map') G.scene = makeMap(G, arg);
-    else if (name === 'house') G.scene = makeHouse(G, arg);
-    else G.scene = makeStart(G);
-    window.__gh.scene = name;
+    if (name === 'map') G.scene = makeMap(G, arg);
+    else G.scene = lake;
+    window.__fa.scene = name;
   },
-  // nästa oklarade tak: första öppna kvarteret som har ett
-  nextSpec() {
-    for (const r of KVARTER) { if (!kvOpen(r)) continue; const i = nextLevel(r.id); if (i >= 0 && levelOpen(r.id, i)) return { room: r.id, index: i }; }
-    return null;
+  // en fisk är landad med pimpelspöt
+  landed(f, g) {
+    save.caught++;
+    const r = addCatch(f, g);
+    const bonus = r.ny ? newSpeciesBonus(f) : 0;
+    if (bonus) save.coins += bonus;
+    persist();
+    guide.done('rulla');
+    if (save.caught === 1) st8('forsta_vinst');
+    if (save.caught === 5) G.st8Once('fem_fiskar');
+    if (save.caught === 25) G.st8Once('tjugofem_fiskar');
+    if (r.ny) { play('newfish', { delay: 0.2 }); const n = speciesCount(); if (n === 5 || n === 10 || n === 20) G.st8Once('arter_' + n); }
+    if (r.dagens) sendDaily(dayNo(), g, f.i, starsFor(f, g));
+    G.menus.show('catch', { f, g, ...r, bonus });
+    G.checkUnlocks();
   },
-  playNext() { const s = G.nextSpec(); if (s) G.goto('play', s); else G.goto('map'); },
-  nextAfter(spec) {
-    if (!spec || spec.daily !== undefined) return null;
-    for (let i = spec.index + 1; i < levelCount(spec.room); i++) if (!levelStars(spec.room, i) && levelOpen(spec.room, i)) return { room: spec.room, index: i };
-    return G.nextSpec();
+  // efter fångstkortet: notisfrågan (efter andra fisken), betygsfrågan i ett glatt ögonblick, och fiska igen
+  afterCatch(r, again) {
+    if (save.caught >= 2 && canAsk()) { G.menus.show('notis'); return; }
+    if ((r.ny && (r.f.rar >= 3 || r.stars === 3)) || (r.rekord && r.f.rar >= 3)) happyMoment('fisk', save.days.length);
+    if (again) lake.startFishing();
   },
-  pendingItems,
-  onWin(r) {
-    if (save.wins === 1) st8('forsta_vinst');
-    if (save.wins === 5) G.st8Once('fem_tak');
-    if (r.daily) { G.st8Once('dagens_klar'); sendDaily(r.spec.daily, r.secs, 0, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
-    // nya kvarter som öppnades av stjärnorna
-    const opened = (save.opened ||= { k1: 1 });
-    for (const kv of KVARTER) if (!kv.paid && kvOpen(kv) && !opened[kv.id]) { opened[kv.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'city', title: t('Nytt kvarter: {0}', t(kv.name)), text: t('Nytt där: {0}.', t(kv.partName)), go: () => G.goto('map', kv.id) }); G.st8Once('kvarter_' + kv.id); }
-    // Stormkvarteret erbjuds när Luckhusen (kvarter 3) är klart, och tidigast efter tio klarade tak
-    if (!r.daily && r.spec.room === 'k3' && roomSolved('k3') >= levelCount('k3') && !owns('storm') && !save.offered.storm && totalSolved() >= 10) { save.offered.storm = 1; persist(); G.menus.reward({ icon: 'storm', title: t('Stormkvarteret'), text: t('Hela Luckhusen räddat! Det finns 30 extra svåra tak i åskvädret.'), go: () => G.menus.show('shop', 'storm') }); }
-    G.menus.show('win', r);
+  // saxarnas fångst
+  collect() {
+    const w = waiting(); if (!w.n) return;
+    const list = collectLines();
+    let bonus = 0; for (const x of list) if (x.ny) bonus += newSpeciesBonus(x.f);
+    if (bonus) { save.coins += bonus; persist(); }
+    play('collect'); setTimeout(() => play('flop'), 300);
+    G.st8Once('forsta_saxfangst');
+    G.menus.show('collect', list);
+    if (list.some((x) => x.ny)) play('newfish', { delay: 0.4 });
+    // Vedkaminen erbjuds när fångsten har stått still vid taket
+    if (w.full && !owns('vedkamin') && !save.offered.vedkamin && save.sessions >= 2) { save.offered.vedkamin = 1; persist(); G.menus.reward({ icon: 'wood', title: t('Isboxen blev full'), text: t('Med Vedkaminen får saxarna fånga dubbelt så mycket medan du är borta.'), go: () => G.menus.show('shop', 'vedkamin') }); }
+    G.checkUnlocks();
   },
-  // efter «Taket räddat!»: först frågan om notiser (efter andra klarade taket), sedan betygsfrågan i ett glatt ögonblick
-  afterWin(r, where) {
-    const go = () => { if (where === 'next') { const n = G.nextAfter(r.spec); n ? G.goto('play', n) : G.goto('map'); } else G.goto(where, where === 'map' ? r.spec.room : undefined); };
-    go();
-    if (save.wins >= 2 && canAsk()) { G.menus.show('notis'); return; }
-    if (r.stars === 3 && (save.wins === 8 || save.wins % 25 === 0 || r.daily)) happyMoment(r.daily ? 'dagens' : 'tak', save.days.length);
+  // nya zoner som öppnats (arter eller borr) och Djupsjöns erbjudande
+  checkUnlocks() {
+    const op = (save.offered.zones ||= { z1: 1 });
+    for (const z of ZONES) if (zoneOpen(z.id) && !op[z.id]) { op[z.id] = 1; persist(); play('zone', { delay: 0.8 }); G.menus.reward({ icon: 'map', title: t('Ny zon: {0}', t(z.name)), text: t('{0} nya arter väntar under isen.', FISKAR.filter((f) => f.zon === z.id).length), go: () => G.goto('map', z.id) }); G.st8Once('zon_oppen_' + z.id); happyMoment('zon', save.days.length); }
+    const nN = speciesCount(lakeFish('n')), tot = lakeFish('n').length;
+    if (nN >= Math.ceil(tot * 0.75) && !owns('djupsjon') && !zoneOpen('z5') && !save.offered.djupsjon) { save.offered.djupsjon = 1; persist(); G.menus.reward({ icon: 'chart', title: t('Djupsjön lockar'), text: t('Norrsjöns journal är nästan full. Sjökortet öppnar Djupsjön direkt.'), go: () => G.menus.show('shop', 'djupsjon') }); }
   },
   onBought(k) {
-    if (k === 'storm') G.menus.reward({ icon: 'storm', title: t('Tack!'), text: t('Stormkvarteret är öppet: 30 nya tak.'), go: () => G.goto('map', 'storm') });
-    else if (k === 'floor') G.menus.reward({ icon: 'floor', title: t('Tack!'), text: t('Växthuset har en våning till, och allt växer dubbelt så fort.'), go: () => G.goto('house') });
-    else if (k === 'raincoat') G.menus.reward({ icon: 'raincoat', title: t('Regnrocken är på'), text: t('Du fick 10 tips och 300 frön.') });
+    if (k === 'polarnatt') G.menus.reward({ icon: 'polar', title: t('Tack!'), text: t('Järnborren, en extra sax och 500 mynt är dina.') });
+    else if (k === 'vedkamin') G.menus.reward({ icon: 'wood', title: t('Tack!'), text: t('Kaminen värmer isboxen: saxarna fångar dubbelt så mycket medan du är borta.') });
+    else if (k === 'djupsjon') G.menus.reward({ icon: 'chart', title: t('Tack!'), text: t('Djupsjön är öppen: 15 nya arter.'), go: () => G.goto('map', 'z5') });
+    else if (k === 'mynthink') G.menus.reward({ icon: 'coinbag', title: t('Tack!'), text: t('2 000 mynt till stugan och kiosken.') });
+    if (k) G.checkUnlocks();
   },
-  // delningsbilden för dagens skur: stjärnor och tid, och taket i emoji (rännor och krukor, inte lösningen)
-  shareDaily(r) {
-    const L = r.L || null; let grid = '';
-    if (L) for (const row of L.m.slice(1)) { let l = ''; for (const ch of row) l += ch === '.' ? '⬛' : '#^='.includes(ch) ? '🟫' : '1234'.includes(ch) ? '🌷' : ch === 'C' ? '🏆' : '🟧'; grid += l + '\n'; }
-    const s = `Frostline Angler – ${t('Dagens skur')} #${r.spec.daily + 1}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)}\n${grid}https://apps.apple.com/app/id${APP_STORE_ID}`;
-    G.share(s); G.st8Once('dagens_delad');
+  onUpgrade(k) { if (k === 'drill') G.checkUnlocks(); if (k === 'line') G.st8Once('forsta_sax_kopt'); },
+  onCabin() {
+    G.st8Once('stuga_' + save.cabin);
+    G.menus.hide();
+    G.menus.reward({ icon: 'home', title: t('Stugan växer'), text: t('Nytt i stugan: {0}.', t(CABIN[save.cabin].name)) });
+    happyMoment('stuga', save.days.length);
   },
-  shareInvite() { G.share(t('Klara dagens skur med mig i Frostline Angler! Min vänkod: {0}', V.kod) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`); G.st8Once('van_inbjudan'); },
+  // Startpaketet Polarnatt: tidigast i tredje sessionen, i kiosken, i 72 timmar
+  starterEnds: () => (save.offered.starterAt || 0) + STARTER_TIME,
+  starterActive: () => !owns('polarnatt') && !!save.offered.starterAt && Date.now() < G.starterEnds(),
+  checkStarter() {
+    if (owns('polarnatt') || save.offered.starterAt || save.sessions < 3) return;
+    save.offered.starterAt = Date.now(); persist();
+    G.st8Once('startpaket_visat');
+    G.menus.reward({ icon: 'polar', title: t('Startpaket Polarnatt'), text: t('Järnborr, en extra sax och 500 mynt. Finns i kiosken i 72 timmar.'), go: () => G.menus.show('shop', 'polarnatt') });
+  },
+  coinFx() {},
+  shareToday() {
+    const td = save.today; if (!td || td.f < 0) return;
+    const f = FISKAR[td.f];
+    G.share(t('Dagens storfisk i Frostline Angler: {0} på {1}! Slå mig?', fishName(f), fmtKg(td.g)) + `\n${'🐟'.repeat(starsFor(f, td.g))}\nhttps://apps.apple.com/app/id${APP_STORE_ID}` + (V.kod ? '\n' + t('Min vänkod: {0}', V.kod) : ''));
+    G.st8Once('dagens_delad');
+  },
+  shareInvite() { G.share(t('Isfiska med mig i Frostline Angler! Min vänkod: {0}', V.kod) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`); G.st8Once('van_inbjudan'); },
   async share(textS) {
     try { if (navigator.share) { await navigator.share({ text: textS }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(textS); G.flash = { s: t('Kopierat!'), life: 2 }; } catch { /* ok */ }
-    window.__gh.shared = textS;
+    window.__fa.shared = textS;
   },
   deepLink(o) {
-    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if (o === 'vaxthus') G.goto('house'); else G.goto('play', { daily: dayNo() });
+    G.goto('lake');
+    if (o === 'gava') G.menus.show('gift');
+    else if (o === 'vanner') G.menus.show('friends');
+    else if (o === 'rok') G.menus.show('kiosk');
+    else if (o === 'norrsken') { if (zoneOpen('z4')) { save.zone = 'z4'; persist(); } }
+    else if (o === 'saxar') G.collect();
   },
 };
-window.__gh = { G, scene: null, save, ui };
-window.__rg = window.__gh;
+window.__fa = Object.assign(window.__fa || {}, { G, scene: null, save, ui, guide });
 G.menus = makeMenus(G);
+const lake = makeLake(G);
 resize();
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 // ---------- rita ----------
-let last = performance.now(), ambT = 8;
+let last = performance.now(), ambT = 14, aurWas = null;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#161f2a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0b1428'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(S, 0, 0, S, OX, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
@@ -147,8 +186,11 @@ function frame(now) {
     else { const w0 = tw(G.flash.s) + 16; nine(ctx, 'panel_dark', (ui.W - w0) >> 1, ui.H - ui.safeB - 26, w0, 17); text(ctx, G.flash.s, ui.W >> 1, ui.H - ui.safeB - 21, { align: 'center', color: C.cream }); }
   }
   ctx.restore();
-  // stadens småljud: en droppe då och då
-  ambT -= dt; if (ambT <= 0) { ambT = 9 + Math.random() * 14; play('drip'); }
+  // isen knarrar då och då, och norrskenet hörs när det tänds
+  ambT -= dt; if (ambT <= 0) { ambT = 18 + Math.random() * 25; play('creak'); }
+  const aur = auroraNow();
+  if (aurWas === false && aur) { play('aurora'); lake.say?.(t('Norrskenet tänds! Nu nappar de sällsynta arterna.'), 4); G.st8Once('norrsken_sett'); }
+  aurWas = aur;
   requestAnimationFrame(frame);
 }
 
@@ -162,6 +204,8 @@ canvas.addEventListener('pointerdown', (e) => {
   const p = { x, y, sx: x, sy: y };
   pts.set(e.pointerId, p);
   if (pts.size > 1) return;
+  // under fisket: hela isen och vattnet är RULLA IN (håll), utom pausknappen
+  if (G.sceneName === 'lake' && lake.fishing && !G.menus.open) { const r = ui.find(x, y); if (!r) { lake.pointerDown(x, y); p.hold = true; return; } }
   const r = ui.pointerDown(x, y);
   p.ui = !!r;
   p.scroll = ui.scrollAt(x, y);
@@ -178,6 +222,7 @@ function up(e) {
   const p = pts.get(e.pointerId); if (!p) return;
   pts.delete(e.pointerId);
   const [x, y] = toUi(e);
+  if (p.hold) { lake.pointerUp(); return; }
   const moved = Math.abs(x - p.sx) + Math.abs(y - p.sy) > 6;
   if (p.scroll && p.scrolled) { ui.pointerDown(-1, -1); return; }
   if (p.ui) { if (!moved) ui.tap(p.sx, p.sy); ui.pointerDown(-1, -1); return; }
@@ -185,15 +230,27 @@ function up(e) {
   ui.pointerDown(-1, -1);
 }
 canvas.addEventListener('pointerup', up);
-canvas.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); ui.pointerDown(-1, -1); G.scene?.pointerUp?.(); });
+canvas.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); ui.pointerDown(-1, -1); lake.pointerUp(); });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toUi(e); const s = ui.scrollAt(x, y); if (s) s.y = Math.max(0, Math.min(s.max, s.y + e.deltaY * 0.3)); }, { passive: false });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (G.menus.open) G.menus.hide(); else if (G.sceneName === 'play') G.menus.show('pause'); else if (G.sceneName !== 'start') G.goto('start'); } });
+window.addEventListener('keydown', (e) => {
+  if (e.key === ' ' && G.sceneName === 'lake' && !G.menus.open) { e.preventDefault(); if (lake.fishing) lake.key(true); else lake.startFishing(); return; }
+  if (e.key === 'Escape') { if (G.menus.open) G.menus.hide(); else if (lake.fishing) G.menus.show('pause'); else if (G.sceneName !== 'lake') G.goto('lake'); }
+});
+window.addEventListener('keyup', (e) => { if (e.key === ' ') lake.key(false); });
 
 // ---------- appen kommer fram / går undan ----------
-document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
-window.addEventListener('pagehide', () => persist());
+function sessionTick() {
+  const now = Date.now();
+  if (!save.lastSeen || now - save.lastSeen > 30 * 60000) { save.sessions = (save.sessions | 0) + 1; if (save.sessions === 3) G.st8Once('session_3'); }
+  save.lastSeen = now; persist();
+  const w = waiting(now);
+  if (w.n) lake.say?.(w.n === 1 ? t('En fisk väntar på saxarna!') : t('{0} fiskar väntar på saxarna!', w.n), 3.5);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save.lastSeen = Date.now(); persist(); } else sessionTick(); });
+window.addEventListener('pagehide', () => { save.lastSeen = Date.now(); persist(); });
 // speldagar (betygsfrågan kräver några)
 { const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (!save.days.includes(k)) { save.days.push(k); if (save.days.length > 90) save.days.shift(); persist(); } }
+if (!save.firstAt) { save.firstAt = Date.now(); persist(); }
 
 // ---------- start ----------
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
@@ -202,8 +259,9 @@ startShop((k) => { if (k) G.onBought(k); });
 for (const m of MORE) { const im = new Image(); im.onload = () => { G.moreIcons[m.id] = im; }; im.src = `img/more/${m.id}.jpg`; }
 
 loadAssets().then(() => {
-  // första starten går rakt in i spelet (ingen meny, ingen fråga): tak 1 med Wrens genomgång
-  if (!save.wins && (!save.cur || save.cur.key === 'k1:0')) G.goto('play', { room: 'k1', index: 0 }); else G.goto('start');
+  // första starten går rakt ut på isen med guiden (ingen meny, ingen fråga)
+  G.goto('lake');
+  sessionTick();
   requestAnimationFrame((n) => { last = n; frame(n); });
-  window.__gh.ready = true;
+  window.__fa.ready = true;
 });

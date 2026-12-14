@@ -1,16 +1,17 @@
 // Notiserna (grundreglerna: notiser som får folk att komma tillbaka + push från vår egen server).
-// - Lokala notiser schemaläggs när appen går i bakgrunden: «dagens skur väntar» nästa dag vid den tid spelaren
-//   brukar spela, en räddningsnotis på kvällen om sviten håller på att gå ut, och en sista efter tre och sju dagar.
+// - Lokala notiser schemaläggs när appen går i bakgrunden: saxarna har fångat fullt («tre fiskar väntar på isen»),
+//   norrskenet tänds i kväll, den rökta fisken är klar, en räddningsnotis på kvällen om streaken håller på att gå ut,
+//   «kom tillbaka» nästa dag vid den tid spelaren brukar spela och efter tre och sju dagar.
 //   Texterna roteras (12 varianter) så att samma inte kommer två gånger i rad.
-// - Pushkoden skickas till frostline.8bitcat.io (server/), som skickar vänpush («X löste dagens skur på 1:42»)
-//   och en «växterna saknar dig»-push till den som inte öppnat spelet på 6 dagar.
-// Regler: högst 2 lokala per dag, inga 21–08, lov frågas efter första lösta banorna (inte vid start) med spelets egen
+// - Pushkoden skickas till frostline.8bitcat.io (server/), som skickar vänpush («X drog just upp en 4,2 kg gädda»)
+//   och en kom-tillbaka-push till den som inte öppnat spelet på 6 dagar.
+// Regler: högst 2 lokala per dag, inga 21–08, lov frågas efter andra landade fisken (inte vid start) med spelets egen
 // ruta före Apples, och efter 14 dagar utan appen kommer inget mer lokalt.
 // Läget sparas för sig (frostline.notis), så att «Börja om» inte frågar om lov igen.
 import { t } from './i18n.js';
 import { streakNow, giftReady } from './gavor.js';
-import { dailyDone } from './state.js';
-import { ripeAt } from './house.js';
+import { save } from './state.js';
+import { fullAt, waiting, nextAurora, linesOut } from './game.js';
 import { hello } from './vanner.js';
 
 const KEY = 'frostline.notis';
@@ -19,7 +20,7 @@ const TESTN = (() => { try { return new URLSearchParams(location.search).has('te
 const LN = () => plugins().LocalNotifications || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plugins().PushNotifications || null;
 const H = 3600000, DAY = 24 * H;
-const IDS = { tomorrow: 501, streak: 502, back3: 503, back7: 504, ripe: 505 };
+const IDS = { tomorrow: 501, streak: 502, back3: 503, back7: 504, full: 505, aurora: 506, smoke: 507 };
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 
 function read() { try { return { asked: false, token: '', hours: [], rot: 0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { asked: false, token: '', hours: [], rot: 0 }; } }
@@ -29,18 +30,18 @@ export const pushToken = () => (N.on === false ? '' : N.token);
 
 // roterande texter för «kom tillbaka i morgon»
 const DAILY_TEXTS = [
-  'Det regnar i Drizzlewick i dag, ett nytt tak väntar.',
-  'Dagens skur har börjat. Hittar du vägen till krukorna?',
-  'Rosorna på taket törstar. Wren behöver din hjälp!',
-  'Molnet är fullt i dag. Dags att vrida några rännor.',
-  'En tomatplanta på ett tak har slokat. Kan du rädda den?',
-  'Kopparrännorna glänser i regnet. Dagens tak är klart att lösas.',
-  'Tre stjärnor väntar i dagens skur.',
-  'Det porlar i stuprören. Fem lugna minuter på taken?',
-  'Grannarna har planterat nya krukor. Kom och vattna!',
-  'Guldkannan står och väntar på dagens skur.',
-  'Regnet trummar på taken. Perfekt väder för Frostline Angler.',
-  'Ditt växthus och ett nytt tak väntar på dig.',
+  'Isen håller i dag. Dina saxar väntar på Norrsjön.',
+  'Abborrarna nappar i dag. Dags att pimpla?',
+  'Inga har nyrökt fisk i kiosken. Kom förbi!',
+  'Morfars stuga väntar på dig vid sjön.',
+  'En ny art kanske simmar under isen i dag.',
+  'Dagens fångstuppdrag är klara att ta.',
+  'Snön har lagt sig. Perfekt dag för isfiske.',
+  'Borra ett nytt hål – vem vet vad som nappar?',
+  'Fiskjournalen har tomma sidor kvar.',
+  'Kaminen är tänd i stugan. Fem lugna minuter på isen?',
+  'Gäddorna rör sig i vassen i dag.',
+  'Kylan biter, men fisken nappar.',
 ];
 function allowed(ms) {
   const d = new Date(ms);
@@ -59,15 +60,20 @@ function usualHour() {
 export function plan(now = Date.now()) {
   const out = [], n = streakNow(now), todayTaken = !giftReady(now);
   const pick = (k) => t(DAILY_TEXTS[(N.rot + k) % DAILY_TEXTS.length]);
-  // i dag: sviten går ut i kväll (bara om dagens kort inte är taget och sviten är värd att rädda)
-  if (!todayTaken && n >= 2 && new Date(now).getHours() < 19) out.push({ id: IDS.streak, prio: 0, t: at(0, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n) });
-  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: pick(0) });
-  if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n) });
-  out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: pick(1) });
-  out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Wren undrar var du är. Ditt växthus och en gåva väntar.') });
-  // växthuset: när första plantan är mogen
-  const r = ripeAt(now);
-  if (r) out.push({ id: IDS.ripe, prio: 0, t: r.t + 60000, body: t('Dina {0} i växthuset har blommat, skörda fröna!', t(r.plural)) });
+  // i dag: streaken går ut i kväll (bara om dagens gåva inte är tagen och streaken är värd att rädda)
+  if (!todayTaken && n >= 2 && new Date(now).getHours() < 19) out.push({ id: IDS.streak, prio: 1, t: at(0, 19, 30), body: t('Din streak på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n), open: 'gava' });
+  // saxarna: när isboxen är full
+  const fa = linesOut() ? fullAt(now) : null;
+  if (fa && fa > now + 30 * 60000) out.push({ id: IDS.full, prio: 0, t: fa, body: t('Saxarna har fått napp – {0} fiskar väntar på isen.', waiting(fa).n), open: 'saxar' });
+  // norrskenet: kvarten innan det tänds
+  const na = nextAurora(now);
+  if (na) out.push({ id: IDS.aurora, prio: 0, t: na.ms - 15 * 60000, body: t('Norrskenet tänds i kväll kl 19. Silvergäddan är vaken.'), open: 'norrsken' });
+  // rökeriet
+  if (save.smoker && save.smoker.klar > now) out.push({ id: IDS.smoke, prio: 2, t: save.smoker.klar + 60000, body: t('Den rökta fisken är klar i kiosken.'), open: 'rok' });
+  out.push({ id: IDS.tomorrow, prio: 2, t: at(1, usualHour()), body: pick(0), open: 'dagens' });
+  if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 1, t: at(1, 19, 30), body: t('Din streak på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n), open: 'gava' });
+  out.push({ id: IDS.back3, prio: 3, t: at(3, 17), body: pick(1), open: 'dagens' });
+  out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Inga undrar var du är. Morfars stuga och en gåva väntar.'), open: 'gava' });
   for (const x of out) { x.t = allowed(x.t); x.title = 'Frostline Angler'; }
   const perDay = new Map(), keep = [];
   for (const x of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(x.t).toDateString(), c = perDay.get(d) || 0; if (c < 2) { perDay.set(d, c + 1); keep.push(x); } }
@@ -81,7 +87,7 @@ async function schedule() {
     await ln.cancel({ notifications: Object.values(IDS).map((id) => ({ id })) }).catch(() => {});
     const list = plan();
     N.rot = (N.rot + 2) % DAILY_TEXTS.length; persistN();
-    if (list.length) await ln.schedule({ notifications: list.map((x) => ({ id: x.id, title: x.title, body: x.body, extra: { open: x.id === IDS.streak ? 'gava' : x.id === IDS.ripe ? 'vaxthus' : 'dagens' }, schedule: { at: new Date(x.t), allowWhileIdle: true } })) });
+    if (list.length) await ln.schedule({ notifications: list.map((x) => ({ id: x.id, title: x.title, body: x.body, extra: { open: x.open || 'dagens' }, schedule: { at: new Date(x.t), allowWhileIdle: true } })) });
   } catch (e) { console.warn('notiser:', e?.message || e); }
 }
 async function clearLocal() { const ln = LN(); if (!ln) return; try { await ln.cancel({ notifications: Object.values(IDS).map((id) => ({ id })) }); } catch { /* ok */ } }

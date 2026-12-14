@@ -1,8 +1,8 @@
 // Frostline Angler – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån).
 // Ingen cron: kontots fem gratis-cron är upptagna, så timjobbet (kom-tillbaka + städning) går på Durable Objectens
 // eget larm (alarm), som ställer om sig självt en timme fram.
-// Den gör tre saker: vänner (vänkod, ingen inloggning, inga egna namn), dagens skur (resultat + placering bland
-// vännerna + «din vän löste dagens»-push) och kom-tillbaka-push till den som inte öppnat spelet på 6 dagar.
+// Den gör tre saker: vänner (vänkod, ingen inloggning, inga egna namn), dagens storfisk (största fisken i dag + placering
+// bland vännerna + «din vän drog upp en gädda på 4,2 kg»-push) och kom-tillbaka-push till den som inte öppnat spelet på 6 dagar.
 // Allt är POST med JSON och svarar {ok: true, …} eller {ok: false, fel}. id = telefonens slumpade spelar-id (32 hex).
 //
 //   POST /hej {id, lang, tz, token?, on?}  → skapar/uppdaterar spelaren (tz = getTimezoneOffset i minuter), sedd = nu;
@@ -10,8 +10,9 @@
 //   POST /van {id, kod}                    → lägger till en vän (ömsesidigt). Fel: okand_kod, egen_kod, for_manga.
 //                                            Svar {ok, van: {kod, namn}, ny}; den nya vännen får en push
 //   POST /bort {id, kod}                   → tar bort vännen åt båda håll. {ok}
-//   POST /dagens {id, dag, t, h, s}        → sparar första resultatet för dagen (dag = dagar sedan 2026-12-01, bara
-//                                            dagens ±1), pushar vännerna som inte löst. Svar {ok, plats, ny, dagens}
+//   POST /dagens {id, dag, t, h, s}        → t = vikten i gram, h = artens nummer i js/fiskar.js, s = stjärnor. Sparar
+//                                            dagens största fisk (dag = dagar sedan 2026-12-01, bara dagens ±1); den första
+//                                            fisken för dagen pushar vännerna som inte fiskat än. Svar {ok, plats, ny, dagens}
 //   POST /vanner {id, dag}                 → {ok, kod, namn, dagens, svit, vanner: [{kod, namn, inne, dagens, svit}]}
 //   POST /token {token, lang, tz, on, id?} → som förr: sparar bara pushkoden (med id: samma som /hej)
 //   POST /av {token}                       → tar bort pushkoden
@@ -27,6 +28,7 @@
 // Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 import { namnAvKod, namnText } from './namn.js';
+import { FISKAR } from '../../js/fiskar.js';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 const svar = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS } });
@@ -41,20 +43,28 @@ const MAX_VANNER = 50, INNE = 5 * 60e3, SPARA_DAGENS = 60, GLOM_SPELARE = 400 * 
 
 const TEXT = {
   tillbaka: {
-    sv: 'Det regnar i Drizzlewick! Wren har ett nytt tak åt dig. 🌧️',
-    en: 'It is raining in Drizzlewick! Wren has a new roof for you. 🌧️',
+    sv: 'Isen bär och abborren hugger! Inga har borrat ett hål åt dig. 🎣',
+    en: 'The ice is thick and the perch are biting! Inga drilled a hole for you. 🎣',
   },
   nyvan: {
-    sv: (namn) => `${namn} lade till dig som vän i Frostline Angler. 🌱`,
-    en: (namn) => `${namn} added you as a friend in Frostline Angler. 🌱`,
+    sv: (namn) => `${namn} lade till dig som vän i Frostline Angler. 🎣`,
+    en: (namn) => `${namn} added you as a friend in Frostline Angler. 🎣`,
   },
   dagens: {
-    sv: (namn, tid) => `${namn} klarade dagens skur på ${tid}. Kan du slå det?`,
-    en: (namn, tid) => `${namn} solved today's shower in ${tid}. Can you beat that?`,
+    sv: (namn, g, h) => `${namn} drog just upp ${art(h, 'sv')} på ${kg(g, 'sv')}. Kan du slå det?`,
+    en: (namn, g, h) => `${namn} just landed ${art(h, 'en')} of ${kg(g, 'en')}. Can you beat that?`,
   },
 };
 const sprak = (l) => (l === 'sv' ? 'sv' : 'en');
-const mss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+// «en gädda» / «a pike»: arten med liten bokstav och obestämd artikel
+const art = (h, l) => {
+  const f = FISKAR[h];
+  if (!f) return l === 'sv' ? 'en fisk' : 'a fish';
+  const n = (l === 'sv' ? f.sv : f.en);
+  if (f.rar === 5) return n;   // sägenfiskarna har eget namn: «Silvergäddan», «The Silver Pike»
+  return l === 'sv' ? `en ${n.toLowerCase()}` : `${/^[AEIOU]/i.test(n) ? 'an' : 'a'} ${n.toLowerCase()}`;
+};
+const kg = (g, l) => (g >= 1000 ? `${(g / 1000).toFixed(g >= 10000 ? 1 : 2)} kg` : `${g} g`).replace('.', l === 'sv' ? ',' : '.');
 // telefonens lokala timme och lokala dagnummer: tz = Date.getTimezoneOffset() (minuter, UTC − lokal)
 const lokalTimme = (nu, tz) => new Date(nu - (tz || 0) * 60000).getUTCHours();
 const lokalDag = (nu, tz) => Math.floor((nu - (tz || 0) * 60000 - EPOK) / DAG);
@@ -195,7 +205,7 @@ export default {
     if (stig === '/dagens') {
       const dag = hel(d.dag), t = hel(d.t), h = hel(d.h), s = hel(d.s);
       if (!(Math.abs(dag - dagNu(nu)) <= 1)) return svar({ ok: false, fel: 'dag' });
-      if (!(t >= 5 && t <= 86400 && h >= 0 && h <= 99 && s >= 1 && s <= 3)) return svar({ ok: false, fel: 'resultat' });
+      if (!(t >= 5 && t <= 100000 && h >= 0 && h < FISKAR.length && s >= 1 && s <= 3)) return svar({ ok: false, fel: 'resultat' });
       const r = await hub.losDagens(id, dag, t, h, s, nu);
       const ut = { ok: true, plats: r.plats, ny: r.ny, dagens: r.dagens };
       if (torr) ut.push = r.push.map((p) => ({ kod: p.kod, text: p.text }));
@@ -217,7 +227,7 @@ export default {
 //          vanpush_dag (mottagarens lokala dagnummer för senaste vänpushen – högst en per dag)
 //          En pushkod utan spelare (gamla /token) ligger som en rad med id 'tok:<koden>' och kod NULL.
 // vanner   a, b – båda riktningarna sparas (a→b och b→a)
-// dagens   id, dag, t (sekunder), h (tips), s (stjärnor) – första resultatet per dag
+// dagens   id, dag, t (gram), h (art), s (stjärnor) – dagens största fisk
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -344,13 +354,14 @@ export class Hub extends DurableObject {
     if (hen) this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', id, hen.id, hen.id, id);
   }
 
-  // ---------- dagens skur ----------
+  // ---------- dagens storfisk ----------
   losDagens(id, dag, t, h, s, nu) {
     const jag = this.finns(id, nu);
     let rad = this.en('SELECT t, h, s FROM dagens WHERE id = ? AND dag = ?', id, dag);
     const ny = !rad;
     if (ny) { this.sql.exec('INSERT INTO dagens (id, dag, t, h, s) VALUES (?, ?, ?, ?, ?)', id, dag, t, h, s); rad = { t, h, s }; }
-    const plats = 1 + this.en('SELECT COUNT(*) AS n FROM vanner v JOIN dagens d ON d.id = v.b WHERE v.a = ? AND d.dag = ? AND d.t < ?', id, dag, rad.t).n;
+    else if (t > rad.t) { this.sql.exec('UPDATE dagens SET t = ?, h = ?, s = ? WHERE id = ? AND dag = ?', t, h, s, id, dag); rad = { t, h, s }; }
+    const plats = 1 + this.en('SELECT COUNT(*) AS n FROM vanner v JOIN dagens d ON d.id = v.b WHERE v.a = ? AND d.dag = ? AND d.t > ?', id, dag, rad.t).n;
     const push = [];
     if (ny) {
       const namn = namnAvKod(jag.kod);
@@ -362,12 +373,12 @@ export class Hub extends DurableObject {
         // antecknas direkt, så att två vänner som löser samtidigt inte ger två notiser
         this.sql.exec('UPDATE spelare SET vanpush_dag = ? WHERE id = ?', ld, r.id);
         const l = sprak(r.lang);
-        push.push({ id: r.id, kod: r.kod, token: r.token, text: TEXT.dagens[l](namnText(namn, l), mss(rad.t)), collapse: 'van', bokad: true });
+        push.push({ id: r.id, kod: r.kod, token: r.token, text: TEXT.dagens[l](namnText(namn, l), rad.t, rad.h), collapse: 'van', bokad: true });
       }
     }
     return { plats, ny, dagens: rad, push };
   }
-  // antal dagar i rad med löst dagens, räknat bakåt från dag (eller dag − 1 om dag inte är löst än)
+  // antal dagar i rad med en fisk på isen, räknat bakåt från dag (eller dag − 1 om dag inte är löst än)
   svit(id, dag) {
     const dagar = new Set(this.alla('SELECT dag FROM dagens WHERE id = ? AND dag <= ? AND dag > ?', id, dag, dag - SPARA_DAGENS - 2).map((r) => r.dag));
     let d = dagar.has(dag) ? dag : dag - 1, n = 0;
@@ -379,7 +390,7 @@ export class Hub extends DurableObject {
     const lista = this.alla(`SELECT s.id, s.kod, s.sedd, d.t, d.h, d.s FROM vanner v JOIN spelare s ON s.id = v.b
       LEFT JOIN dagens d ON d.id = s.id AND d.dag = ? WHERE v.a = ?`, dag, id)
       .map((r) => ({ kod: r.kod, namn: namnAvKod(r.kod), inne: nu - r.sedd < INNE, dagens: r.t == null ? null : { t: r.t, h: r.h, s: r.s }, svit: this.svit(r.id, dag) }))
-      .sort((x, y) => (x.dagens && y.dagens ? x.dagens.t - y.dagens.t || x.dagens.h - y.dagens.h : (x.dagens ? -1 : y.dagens ? 1 : y.svit - x.svit)) || (x.kod < y.kod ? -1 : 1));
+      .sort((x, y) => (x.dagens && y.dagens ? y.dagens.t - x.dagens.t : (x.dagens ? -1 : y.dagens ? 1 : y.svit - x.svit)) || (x.kod < y.kod ? -1 : 1));
     return { kod: jag.kod, namn: namnAvKod(jag.kod), dagens: this.en('SELECT t, h, s FROM dagens WHERE id = ? AND dag = ?', id, dag), svit: this.svit(id, dag), vanner: lista };
   }
 }

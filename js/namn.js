@@ -1,9 +1,9 @@
 // Ordlistorna för spelarnamnen (kopieras från server/src/namn.js – samma listor på båda sidor).
 export const ADJ = {
-  sv: ['Glada', 'Soliga', 'Sömniga', 'Flitiga', 'Modiga', 'Kloka', 'Busiga', 'Snälla', 'Pigga', 'Lugna', 'Nyfikna', 'Stolta', 'Mjuka', 'Kvicka', 'Blyga', 'Lyckliga'],
-  en: ['Happy', 'Sunny', 'Sleepy', 'Busy', 'Brave', 'Wise', 'Cheeky', 'Kind', 'Perky', 'Calm', 'Curious', 'Proud', 'Gentle', 'Quick', 'Shy', 'Lucky'],
+  sv: ['Glada', 'Frusna', 'Sömniga', 'Flitiga', 'Modiga', 'Kloka', 'Busiga', 'Snälla', 'Pigga', 'Lugna', 'Nyfikna', 'Stolta', 'Mysiga', 'Kvicka', 'Tysta', 'Lyckliga'],
+  en: ['Happy', 'Frosty', 'Sleepy', 'Busy', 'Brave', 'Wise', 'Cheeky', 'Kind', 'Perky', 'Calm', 'Curious', 'Proud', 'Cosy', 'Quick', 'Quiet', 'Lucky'],
 };
 export const VAXT = {
-  sv: ['Solrosen', 'Ormbunken', 'Flugsvampen', 'Näckrosen', 'Orkidén', 'Kaktusen', 'Tulpanen'],
-  en: ['Sunflower', 'Fern', 'Mushroom', 'Water Lily', 'Orchid', 'Cactus', 'Tulip'],
+  sv: ['Abborren', 'Gäddan', 'Sälen', 'Lodjuret', 'Ugglan', 'Räven', 'Älgen'],
+  en: ['Perch', 'Pike', 'Seal', 'Lynx', 'Owl', 'Fox', 'Moose'],
 };

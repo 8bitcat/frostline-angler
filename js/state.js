@@ -1,61 +1,37 @@
-// Sparningen (localStorage 'frostline.save'): stjärnor per tak, tips, frön, växthuset, dagens skur.
-// Köp, notiser, sviten och betygsfrågan sparas för sig, så att «Börja om» aldrig tar bort dem.
-import { BANOR, DAGENS } from './banor.js';
-
+// Sparningen (localStorage 'frostline.save'): mynt, journalen, hinken, hålen och saxarna, uppgraderingarna, stugan,
+// rökeriet och dagens uppdrag. Köp, notiser, sviten och betygsfrågan sparas för sig, så att «Börja om» aldrig tar
+// bort dem.
 const KEY = 'frostline.save';
-// kvarteren på stadskartan: need = stjärnor som öppnar kvarteret, paid = köpet som öppnar det
-export const KVARTER = [
-  { id: 'k1', name: 'Kopparbacken', need: 0, part: 'gutter', partName: 'Kopparrännor' },
-  { id: 'k2', name: 'Bladgränd', need: 24, part: 'leaf', partName: 'Stora blad' },
-  { id: 'k3', name: 'Luckhusen', need: 54, part: 'hatch', partName: 'Luckor' },
-  { id: 'k4', name: 'Stuprörstorget', need: 90, part: 'spout', partName: 'Snurrande stuprör' },
-  { id: 'storm', name: 'Stormkvarteret', need: 0, paid: 'storm', part: 'storm', partName: 'Åskskurar' },
-];
-export const ROOMS = KVARTER;    // gamla namnet (appskalet)
-const fresh = () => ({ v: 1, stars: {}, tries: {}, hints: 3, seeds: 30, plots: [], unlocked: ['sunflower'], daily: {}, days: [], tut: {}, wins: 0, cur: null, offered: {}, sent: {} });
+export const fresh = () => ({
+  v: 1,
+  coins: 40,
+  zone: 'z1',
+  drill: 0,          // 0 handborr, 1 järnborr, 2 stålborr, 3 polarborr
+  reel: 0,           // 0 trärulle, 1 metallrulle, 2 guldrulle
+  bait: 1,           // valt bete (1 mask … 5 norrskensfluga)
+  baitMax: 1,        // bästa bete man äger
+  lines: 2,          // saxar man äger (köps i kiosken)
+  box: 0,            // isboxen: hur mycket saxarna får fånga medan man är borta (0 → 12, 1 → 20, 2 → 32)
+  cabin: 0,          // stugan: 0 sliten, 1 kaminen, 2 fönstret, 3 rökeriet, 4 fiskeläget
+  holes: {},         // zon → [5 platser]: 0 orört, 1 borrat, { t } sax (t = när den senast tömdes)
+  bucket: [],        // fångad fisk som inte är såld: [fiskens index, gram]
+  journal: {},       // art-id → { n: antal, g: största i gram, s: stjärnor }
+  smoker: null,      // { klar: ms, fisk: [[index, gram], …] }
+  quests: null,      // { dag, lista: [{ typ, mal, n, klar, tagen }] }
+  today: null,       // { dag, g, f } dagens största fisk (vännerna)
+  caught: 0,         // landade fiskar (aktivt)
+  sessions: 0,
+  days: [],          // speldagar (betygsfrågan)
+  tut: {},           // guidens steg som är klara
+  offered: {},       // erbjudanden som visats
+  sent: {},          // statistikens engångssteg
+  firstAt: 0,
+});
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
 export const save = read();
+export const isNew = !localStorage.getItem?.(KEY);
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full eller privat */ } }
-export function resetSave() { const f = fresh(); f.sent = save.sent || {};   // statistikens engångssteg skickas inte om
-  for (const k of Object.keys(save)) delete save[k]; Object.assign(save, f); persist(); }
-
-// ---------- taken ----------
-export const levelCount = (kv) => BANOR[kv]?.length || 0;
-export const levelStars = (kv, i) => save.stars[kv]?.[i] | 0;
-export const roomStars = (kv) => (save.stars[kv] || []).reduce((a, b) => a + (b | 0), 0);
-export const roomSolved = (kv) => (save.stars[kv] || []).filter((s) => s > 0).length;
-export const totalStars = () => KVARTER.reduce((a, r) => a + roomStars(r.id), 0);
-export const totalSolved = () => KVARTER.reduce((a, r) => a + roomSolved(r.id), 0);
-// ett tak är öppet om de två före är klarade (man kan alltid hoppa över ett tak man fastnat på)
-export function levelOpen(kv, i) {
-  if (i < 2) return true;
-  const st = save.stars[kv] || [];
-  let solvedBefore = 0; for (let k = 0; k < i; k++) if (st[k] > 0) solvedBefore++;
-  return solvedBefore >= i - 1;
+export function resetSave() {
+  const f = fresh(); f.sent = save.sent || {}; f.sessions = save.sessions; f.days = save.days; f.firstAt = save.firstAt;
+  for (const k of Object.keys(save)) delete save[k]; Object.assign(save, f); persist();
 }
-export function nextLevel(kv) { const n = levelCount(kv); for (let i = 0; i < n; i++) if (!levelStars(kv, i)) return i; return -1; }
-export const getLevel = (kv, i) => BANOR[kv][i];
-
-// ---------- dagens skur (samma för alla: dagnumret räknas på telefonens datum) ----------
-const EPOCH = Date.UTC(2026, 11, 1);
-export function dayNo(ms = Date.now()) { const d = new Date(ms); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5); }
-export const getDaily = (no = dayNo()) => DAGENS[((no % DAGENS.length) + DAGENS.length) % DAGENS.length];
-export const dailyDone = (no = dayNo()) => save.daily[no] || null;
-
-// ---------- frön för ett klarat tak ----------
-export const seedsFor = (gained, first) => gained * 10 + (first ? 5 : 2);
-
-// → { stars, gained (nya stjärnor), first, seeds }
-export function recordWin(kv, i, stars, secs) {
-  let prev;
-  if (kv === 'daily') { prev = save.daily[i]?.stars | 0; if (!save.daily[i] || stars > prev) save.daily[i] = { stars, t: Math.round(secs) }; }
-  else { const a = (save.stars[kv] ||= []); prev = a[i] | 0; if (stars > prev) a[i] = stars; }
-  const gained = Math.max(0, stars - prev), first = !prev;
-  const seeds = kv === 'daily' ? (first ? 25 + stars * 5 : 0) : seedsFor(gained, first);
-  save.seeds += seeds;
-  save.wins++;
-  persist();
-  return { stars, gained, first, seeds };
-}
-// försök per tak (Regnrocken erbjuds den som fastnat)
-export function addTry(key) { save.tries[key] = (save.tries[key] | 0) + 1; persist(); return save.tries[key]; }

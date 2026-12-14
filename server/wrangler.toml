@@ -1,5 +1,5 @@
-# Frostline Angler – servern: vänner (vänkod), dagens rabatt (resultat, placering, «din vän löste dagens»-push)
-# och «dina växter saknar dig»-push till den som inte öppnat spelet på 6 dagar (varje timme, städar också).
+# Frostline Angler – servern: vänner (vänkod), dagens storfisk (största fisken, placering, «din vän drog upp …»-push)
+# och «isen väntar»-push till den som inte öppnat spelet på 6 dagar (varje timme, städar också).
 # Gratisnivån: Worker + en SQLite-Durable Object. Timjobbet går på Durable Objectens larm, inte på cron: kontots fem
 # gratis-cron är upptagna (fel 10072 vid deploy), och ett larm kostar ingenting.
 # Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står överst i src/index.js.

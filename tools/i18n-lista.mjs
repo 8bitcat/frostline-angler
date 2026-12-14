@@ -3,9 +3,9 @@
 // --saknas skriver ut de saknade nycklarna som en mall att klistra in, --var visar var varje nyckel står.
 // Nycklarna kommer från två håll:
 //   1. direkta anrop t('…') i js/*.js
-//   2. datatabeller vars strängar når t() via en variabel: RULES och TUTORIAL (texts.js), PRODUCTS (kop.js),
-//      ROOMS (state.js), DAILY_TEXTS (notify.js), verktygsraden i play.js och sakerna i rummen
-//      (assets/manifest-a.json, rooms.*.items[].sv – house.js gör t(it.sv)).
+//   2. datatabeller vars strängar når t() via en variabel: PRODUCTS (kop.js), zoner, sjöar, borrar, beten, rullar,
+//      stugan, uppgraderingar och uppdrag (game.js), DAILY_TEXTS (notify.js), guidens TEXT, sjökortets DESC och
+//      sällsyntheten RAR (menus.js). Artnamnen (fiskar.js) har egna sv/en-kolumner och går inte genom t().
 // Spelarnamnen (namn.js) och «Fler spel» (more.js) har egna sv/en-listor och går inte genom t().
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,11 +39,12 @@ export async function collectKeys() {
   };
   const Q = "(['\"])((?:(?!\\1)[^\\\\\\n]|\\\\.)*)\\1";
   grab('js/kop.js', new RegExp('\\b(?:name|desc): ' + Q, 'g'), /export const PRODUCTS = \{[\s\S]*?\n\};/);
-  grab('js/state.js', new RegExp('\\b(?:name|partName): ' + Q, 'g'), /export const KVARTER = \[[\s\S]*?\n\];/);
-  grab('js/house.js', new RegExp('\\b(?:name|plural): ' + Q, 'g'), /export const SPECIES = \[[\s\S]*?\n\];/);
+  grab('js/game.js', new RegExp('\\b(?:name|desc|perk|text): ' + Q, 'g'));
+  grab('js/game.js', new RegExp(': ' + Q, 'g'), /export const LAKES = \{[^\n]*\};/);
   grab('js/notify.js', new RegExp('^\\s*' + Q + ',?\\s*$', 'gm'), /const DAILY_TEXTS = \[[\s\S]*?\n\];/);
-  grab('js/play.js', new RegExp('\\b\\w+: ' + Q, 'g'), /const FIRST = \{[\s\S]*?\n\};/);
-  grab('js/play.js', new RegExp('tutQ\\.push\\(\\{ s: ' + Q, 'g'));
+  grab('js/guide.js', new RegExp('\\b\\w+: ' + Q, 'g'), /const TEXT = \{[\s\S]*?\n\};/);
+  grab('js/map.js', new RegExp('\\b\\w+: ' + Q, 'g'), /const DESC = \{[\s\S]*?\n\};/);
+  grab('js/menus.js', new RegExp(Q, 'g'), /const RAR = \[[^\n]*\];/);
   // 2c. sakerna i rummen
   for (const l of ['a', 'b', 'c']) {
     const f = `assets/manifest-${l}.json`; if (!fs.existsSync(path.join(ROOT, f))) continue;

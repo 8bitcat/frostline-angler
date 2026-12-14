@@ -1,0 +1,70 @@
+// Sjökartan (progressionen): morfars sjökort med Norrsjöns fyra zoner och Djupsjöns två. Varje zon visar hur många
+// arter som är hittade; låsta zoner står med låset och vad som krävs (borr eller antal arter, eller sjökortet).
+import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, panel } from './ui.js';
+import { assets, draw, drawFoot, spr } from './assets.js';
+import { play, music } from './sound.js';
+import { t } from './i18n.js';
+import { save, persist } from './state.js';
+import { ZONES, ZONE, LAKES, zoneLock, zoneFish, speciesCount, DRILLS, lakeFish } from './game.js';
+import { owns } from './kop.js';
+
+// reservplatser om kartan saknar koordinater (andel av bilden)
+const FALLBACK = { z1: [0.35, 0.36], z2: [0.18, 0.2], z3: [0.55, 0.22], z4: [0.72, 0.1], z5: [0.4, 0.74], z6: [0.66, 0.86] };
+
+export function makeMap(G, focus) {
+  let time = 0, sel = focus || save.zone;
+  return {
+    name: 'map',
+    draw(ctx, dt) {
+      time += dt;
+      music('meny');
+      ctx.fillStyle = '#2f4b7c'; ctx.fillRect(0, 0, ui.W, ui.H);
+      const mb = spr('map_bg'), mw = mb?.w || 232, mh = mb?.h || 320;
+      const top = ui.safeT + 30, mx = Math.round((ui.W - mw) / 2), my = top;
+      if (!draw(ctx, 'map_bg', mx, my)) { nine(ctx, 'panel_paper', mx, my, mw, mh); }
+      text(ctx, t('Sjökortet'), ui.W >> 1, ui.safeT + 9, { font: 'big', align: 'center', color: C.paper, outline: C.ink });
+      roundButton(ctx, 6, ui.safeT + 3, 'back', () => G.goto('lake'), { sound: 'close' });
+      // sjöarnas räkning
+      const nN = speciesCount(lakeFish('n')), nD = speciesCount(lakeFish('d'));
+      for (const z of ZONES) {
+        const p = assets.zones?.[z.id], [px, py] = p ? [mx + p[0], my + p[1]] : [mx + FALLBACK[z.id][0] * mw, my + FALLBACK[z.id][1] * mh];
+        const lock = zoneLock(z.id), on = sel === z.id;
+        drawFoot(ctx, 'map_pin', px, py + (on ? -Math.round(Math.abs(Math.sin(time * 4)) * 2) : 0), on ? 1 : 0) || (ctx.fillStyle = on ? C.sun : C.terra, ctx.fillRect(px - 4, py - 12, 8, 12));
+        if (lock) draw(ctx, 'map_lock', px - 7, py - 10) || icon(ctx, 's_lock', px - 4, py - 8);
+        const lbl = t(z.name), lw = tw(lbl, 'small') + 6;
+        nine(ctx, 'panel_dark', Math.round(px - lw / 2), py + 2, lw, 11);
+        text(ctx, lbl, px, py + 5, { font: 'small', align: 'center', color: lock ? C.grey : C.cream });
+        ui.hit(px - 18, py - 22, 36, 36, () => { sel = z.id; play('page'); });
+        if (save.zone === z.id) icon(ctx, 's_fish', px + 6, py - 20);
+      }
+      // den valda zonen
+      const z = ZONE[sel], lock = zoneLock(sel), fish = zoneFish(sel), n = speciesCount(fish);
+      const ph = 92, py0 = Math.min(ui.H - ui.safeB - ph - 6, my + mh + 6), w = Math.min(ui.W - 12, 232), x = (ui.W - w) >> 1;
+      nine(ctx, 'panel_paper', x, py0, w, ph);
+      text(ctx, `${t(z.name)} • ${t(LAKES[z.lake])}`, x + 10, py0 + 9, { color: C.ink });
+      text(ctx, t('{0}/{1} arter', n, fish.length), x + w - 10, py0 + 9, { align: 'right', color: C.green3 });
+      bar(ctx, x + 10, py0 + 22, w - 20, n / fish.length);
+      if (lock) {
+        icon(ctx, 'lock', x + 8, py0 + 36);
+        const why = lock.drill ? t('Isen är för tjock. Kräver {0}.', t(DRILLS[lock.drill].name)) : t('Hitta {0} arter i journalen ({1} nu).', lock.art, speciesCount());
+        para(ctx, why, x + 28, py0 + 37, w - 38, { color: C.ink, font: 'med' });
+        if (z.kop && !owns(z.kop)) button(ctx, x + 10, py0 + ph - 28, w - 20, 22, t('Sjökort: Djupsjön'), () => G.menus.show('shop', 'djupsjon'), { color: 'yellow', icon: 'chart' });
+        else button(ctx, x + 10, py0 + ph - 28, w - 20, 22, t('Till kiosken'), () => { G.goto('lake'); G.menus.show('kiosk'); }, { color: 'cream', icon: 'kiosk' });
+      } else {
+        para(ctx, t(DESC[sel]), x + 10, py0 + 36, w - 20, { color: C.ink, font: 'small', lh: 8 });
+        button(ctx, x + 10, py0 + ph - 28, w - 20, 22, save.zone === sel ? t('Tillbaka till isen') : t('Fiska här'), () => {
+          if (save.zone !== sel) { save.zone = sel; persist(); G.st8Once('zon_' + sel); }
+          G.goto('lake');
+        }, { color: 'yellow', icon: 'fish' });
+      }
+    },
+  };
+}
+const DESC = {
+  z1: 'Grunt vatten med sand och sten nära stugan. Abborre och mört nappar gärna.',
+  z2: 'Vassen i viken: gädda, braxen och lake gömmer sig bland stråna.',
+  z3: 'Mitt i sjön är det djupt och mörkt. Gös, sik och röding, och stora lakar på kvällen.',
+  z4: 'Viken i norr glittrar. När norrskenet brinner vaknar de sällsynta arterna, och Silvergäddan.',
+  z5: 'Djupsjöns kalla källa: klart blått vatten och fiskar som glittrar som is.',
+  z6: 'Avgrunden. Ingen har sett botten. Djupkungen lever här, säger de.',
+};
