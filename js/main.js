@@ -10,8 +10,9 @@ import { save, persist, isNew } from './state.js';
 import { FISKAR } from './fiskar.js';
 import {
   addCatch, newSpeciesBonus, collectLines, waiting, ZONES, zoneOpen, ZONE, speciesCount, lakeFish, dayNo, fmtKg,
-  auroraNow, starsFor, HOUR, CABIN,
+  auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS,
 } from './game.js';
+import { eventInit, eventCatch } from './handelse.js';
 import { makeLake, fishName } from './lake.js';
 import { makeMap } from './map.js';
 import { makeMenus } from './menus.js';
@@ -77,6 +78,7 @@ const G = {
   landed(f, g) {
     save.caught++;
     const r = addCatch(f, g);
+    eventCatch(f);
     const bonus = r.ny ? newSpeciesBonus(f) : 0;
     if (bonus) save.coins += bonus;
     persist();
@@ -99,6 +101,7 @@ const G = {
   collect() {
     const w = waiting(); if (!w.n) return;
     const list = collectLines();
+    for (const x of list) eventCatch(x.f);
     let bonus = 0; for (const x of list) if (x.ny) bonus += newSpeciesBonus(x.f);
     if (bonus) { save.coins += bonus; persist(); }
     play('collect'); setTimeout(() => play('flop'), 300);
@@ -114,6 +117,18 @@ const G = {
     const op = (save.offered.zones ||= { z1: 1 });
     for (const z of ZONES) if (zoneOpen(z.id) && !op[z.id]) { op[z.id] = 1; persist(); play('zone', { delay: 0.8 }); G.menus.reward({ icon: 'map', title: t('Ny zon: {0}', t(z.name)), text: t('{0} nya arter väntar under isen.', FISKAR.filter((f) => f.zon === z.id).length), go: () => G.goto('map', z.id) }); G.st8Once('zon_oppen_' + z.id); happyMoment('zon', save.days.length); }
     const nN = speciesCount(lakeFish('n')), tot = lakeFish('n').length;
+    // 1.1: samlingarna (en hel sjö, eller alla arter) ger en sak och mynt
+    for (const sm of samlingarNya()) {
+      const r = claimSamling(sm.id); if (!r) continue;
+      const sak = r.hat ? t(HATS.find((h) => h.id === r.hat).name) : r.pet ? t(PETS.find((p) => p.id === r.pet).name) : '';
+      play('zone', { delay: 0.6 });
+      G.menus.reward({ icon: 'trophy', title: t('Samlingen klar: {0}', t(r.name)), text: t('+{0} mynt och {1}. Den finns i garderoben.', r.coins, sak), go: () => G.menus.show('garderob') });
+      G.st8Once('samling_' + sm.id); happyMoment('samling', save.days.length);
+    }
+    // 1.1: Ishavsfjorden lockar när Djupsjön är nästan full, och fjordpaketet när Djupsjön är nådd
+    const nD = speciesCount(lakeFish('d')), totD = lakeFish('d').length;
+    if (nD >= Math.ceil(totD * 0.6) && !owns('fjordkort') && !zoneOpen('z7') && !save.offered.fjordkort) { save.offered.fjordkort = 1; persist(); G.menus.reward({ icon: 'iap_fjord', title: t('Ishavsfjorden lockar'), text: t('Sjökortet öppnar Ishavsfjorden direkt: 20 nya arter i havsisen.'), go: () => G.menus.show('shop', 'fjordkort') }); }
+    if (zoneOpen('z5') && !owns('fjordpaket') && !save.offered.fjordAt && save.sessions >= 3) { save.offered.fjordAt = Date.now(); persist(); G.st8Once('fjordpaket_visat'); }
     if (nN >= Math.ceil(tot * 0.75) && !owns('djupsjon') && !zoneOpen('z5') && !save.offered.djupsjon) { save.offered.djupsjon = 1; persist(); G.menus.reward({ icon: 'chart', title: t('Djupsjön lockar'), text: t('Norrsjöns journal är nästan full. Sjökortet öppnar Djupsjön direkt.'), go: () => G.menus.show('shop', 'djupsjon') }); }
   },
   onBought(k) {
@@ -121,8 +136,20 @@ const G = {
     else if (k === 'vedkamin') G.menus.reward({ icon: 'wood', title: t('Tack!'), text: t('Kaminen värmer isboxen: saxarna fångar dubbelt så mycket medan du är borta.') });
     else if (k === 'djupsjon') G.menus.reward({ icon: 'chart', title: t('Tack!'), text: t('Djupsjön är öppen: 15 nya arter.'), go: () => G.goto('map', 'z5') });
     else if (k === 'mynthink') G.menus.reward({ icon: 'coinbag', title: t('Tack!'), text: t('2 000 mynt till stugan och kiosken.') });
+    else if (k === 'fjordkort') G.menus.reward({ icon: 'iap_fjord', title: t('Tack!'), text: t('Ishavsfjorden är öppen: 20 nya arter.'), go: () => G.goto('map', 'z7') });
+    else if (k === 'fjordpaket') G.menus.reward({ icon: 'iap_fjordpaket', title: t('Tack!'), text: t('Isbrytarborren, Sillbiten och 3 000 mynt är dina.') });
+    else if (k === 'garderob') G.menus.reward({ icon: 'iap_garderob', title: t('Tack!'), text: t('Fyra mössor och Sälungen Pricken väntar i garderoben.'), go: () => G.menus.show('garderob') });
     if (k) G.checkUnlocks();
   },
+  onBod() {
+    G.st8Once('bod_' + save.bod);
+    G.menus.hide();
+    G.menus.reward({ icon: 'boathouse', title: t('Sjöboden växer'), text: t('Nytt vid fjorden: {0}.', t(BOD[save.bod].name)) });
+    happyMoment('stuga', save.days.length);
+  },
+  // Fjordpaketet: i kiosken i 72 timmar när Djupsjön är nådd
+  fjordOfferEnds: () => (save.offered.fjordAt || 0) + STARTER_TIME,
+  fjordOfferActive: () => !owns('fjordpaket') && !!save.offered.fjordAt && Date.now() < G.fjordOfferEnds(),
   onUpgrade(k) { if (k === 'drill') G.checkUnlocks(); if (k === 'line') G.st8Once('forsta_sax_kopt'); },
   onCabin() {
     G.st8Once('stuga_' + save.cabin);
@@ -251,6 +278,7 @@ window.addEventListener('pagehide', () => { save.lastSeen = Date.now(); persist(
 // speldagar (betygsfrågan kräver några)
 { const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (!save.days.includes(k)) { save.days.push(k); if (save.days.length > 90) save.days.shift(); persist(); } }
 if (!save.firstAt) { save.firstAt = Date.now(); persist(); }
+eventInit();   // 1.1: «Fjorden öppnar» – sju dagar från första starten med 1.1
 
 // ---------- start ----------
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }

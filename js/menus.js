@@ -11,7 +11,9 @@ import {
   ZONES, ZONE, LAKES, zoneFish, speciesCount, lakeFish, zoneLock, BAITS, DRILLS, REELS, CABIN, nextCabin, buildCabin,
   upgradeInfo, buyUpgrade, sellAll, bucketValue, priceFor, fmtKg, starsFor, smokeStart, smokeReady, smokeValue,
   smokeCollect, SMOKE_MAX, quests, questText, claimQuest, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
+  BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish,
 } from './game.js';
+import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { CARDS, gv, giftReady, streakNow, claim, freezes, nextMilestone } from './gavor.js';
@@ -131,8 +133,8 @@ export function makeMenus(G) {
       dim(c);
       const w = PW(), h = Math.min(maxH(), 330), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Journalen'), close, 'panel_paper');
       const z = ZONE[jz], fish = zoneFish(jz), lock = zoneLock(jz);
-      const nN = speciesCount(lakeFish('n')), nD = speciesCount(lakeFish('d'));
-      text(c, `${t('Norrsjön')} ${nN}/${lakeFish('n').length}   ${t('Djupsjön')} ${nD}/${lakeFish('d').length}`, x + w / 2, p.y + 1, { font: 'small', align: 'center', color: C.blue2 });
+      const lk = z.lake, nL = speciesCount(lakeFish(lk));
+      text(c, `${t(LAKES[lk])} ${nL}/${lakeFish(lk).length}   ${t('Alla arter')} ${speciesCount()}/${FISKAR.length}`, x + w / 2, p.y + 1, { font: 'small', align: 'center', color: C.blue2 });
       // zonväljaren
       const zi = ZONES.findIndex((q) => q.id === jz);
       button(c, p.x, p.y + 10, 22, 18, '', () => { jz = ZONES[(zi + ZONES.length - 1) % ZONES.length].id; jsel = null; play('page'); }, { color: 'cream', icon: 'arrow_l', sound: false });
@@ -188,6 +190,7 @@ export function makeMenus(G) {
       const rows = [];
       if (save.cabin >= 3) rows.push('smoke');
       if (G.starterActive?.()) rows.push('starter');
+      if (G.fjordOfferActive?.()) rows.push('fjordoffer');
       for (const u of upgradeInfo()) rows.push(u);
       const RH = 44, sc = ui.scroll('kiosk', p.x, listTop, p.w, listH, rows.length * RH + 14);
       ui.clip(c, p.x, listTop, p.w, listH);
@@ -202,6 +205,14 @@ export function makeMenus(G) {
           if (!save.smoker) { text(c, t('Rökeriet'), p.x + 24, ry + 5, { color: C.ink }); para(c, t('Röker de {0} bästa fiskarna i hinken på en timme. Dubbelt pris.', SMOKE_MAX), p.x + 24, ry + 16, p.w - 84, { font: 'small', color: C.blue2, lh: 8 }); button(c, p.x + p.w - 56, ry + 12, 52, 20, t('Röka'), () => { const n = smokeStart(); if (n) { play('smoke'); say(t('{0} fiskar i rökeriet.', n)); } else say(t('Hinken är tom.')); }, { color: 'green', font: 'med', disabled: !save.bucket.length }); }
           else if (smokeReady(now)) { text(c, t('Den rökta fisken är klar!'), p.x + 24, ry + 5, { color: C.ink }); button(c, p.x + 24, ry + 17, p.w - 28, 20, t('Sälj rökt fisk: +{0}', fmtNum(smokeValue())), () => { const k = smokeCollect(); if (k) { play('coins'); say(t('+{0} mynt!', fmtNum(k))); } }, { color: 'yellow', icon: 'coin', font: 'med' }); }
           else { const mins = Math.ceil((save.smoker.klar - now) / MIN); text(c, t('Fisken röks …'), p.x + 24, ry + 5, { color: C.ink }); text(c, t('Klar om {0} min ({1} fiskar)', mins, save.smoker.fisk.length), p.x + 24, ry + 18, { font: 'small', color: C.blue2 }); bar(c, p.x + 24, ry + 28, p.w - 32, 1 - (save.smoker.klar - now) / HOUR); }
+        } else if (r === 'fjordoffer') {
+          nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
+          c.fillStyle = C.blue2; c.fillRect(p.x + 3, ry + 3, 3, RH - 9);
+          icon(c, 'iap_fjordpaket', p.x + 7, ry + 5);
+          text(c, fit(t('Fjordpaketet'), p.w - 90), p.x + 26, ry + 5, { color: C.blue2 });
+          para(c, t('Isbrytarborren, Sillbiten och 3 000 mynt'), p.x + 26, ry + 16, p.w - 90, { font: 'small', color: C.blue2, lh: 8 });
+          text(c, t('{0} h kvar', Math.ceil(Math.max(0, (G.fjordOfferEnds() - Date.now()) / HOUR))), p.x + p.w - 32, ry + 5, { font: 'small', align: 'center', color: C.terra });
+          button(c, p.x + p.w - 60, ry + 16, 56, 20, priceText('fjordpaket') || t('Visa'), () => M.show('shop', 'fjordpaket'), { color: 'yellow', font: 'med' });
         } else if (r === 'starter') {
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
           c.fillStyle = C.terra; c.fillRect(p.x + 3, ry + 3, 3, RH - 9);
@@ -305,6 +316,7 @@ export function makeMenus(G) {
     // ---------- butiken (riktiga pengar) ----------
     shop(c) {
       dim(c);
+      if (time > 1.5) seenNytt('butik');
       const w = PW(), RH = 56, h = Math.min(maxH(), 44 + ORDER.length * RH + 44), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close, 'panel_knit');
       const lh = p.h - 44, sc = ui.scroll('shop', p.x, p.y, p.w, lh, ORDER.length * RH);
       ui.clip(c, p.x, p.y, p.w, lh);
@@ -314,6 +326,7 @@ export function makeMenus(G) {
         nine(c, big ? 'panel_wood' : 'panel_paper', p.x, yy, p.w, RH - 4);
         if (hl && Math.floor(time * 3) % 2) { c.strokeStyle = C.sun; c.lineWidth = 1; c.strokeRect(p.x + 0.5, yy + 0.5, p.w - 1, RH - 5); }
         icon(c, pr.icon, p.x + 5, yy + 6);
+        if (pr.nytt && !own && isNytt('butik')) draw(c, 'badge_new', p.x + 1, yy + 1);
         text(c, fit(t(pr.name), p.w - 30), p.x + 25, yy + 6, { color: big ? C.paper : C.ink, shadow: big ? C.warm : null });
         para(c, t(pr.desc), p.x + 25, yy + 18, p.w - 88, { font: 'small', color: big ? C.cream : C.blue2, lh: 8 });
         if (own) icon(c, 'check', p.x + p.w - 34, yy + RH - 30);
@@ -362,6 +375,104 @@ export function makeMenus(G) {
       sayBelow(c, x, y + h + 4, w);
     },
 
+    // ---------- 1.1: sjöboden vid fjorden ----------
+    bod(c) {
+      dim(c);
+      const w = PW(), h = Math.min(maxH(), 300), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Sjöboden'), close, 'panel_wood');
+      nine(c, 'panel_paper', p.x, p.y, p.w, p.h);
+      const lvl = save.bod, s = spr('boathouse_' + Math.max(1, lvl));
+      if (s) { if (!lvl) c.globalAlpha = 0.35; c.drawImage(s.img, 0, 0, s.w, s.h, Math.round(p.x + (p.w - s.w * 2) / 2), p.y + 4, s.w * 2, s.h * 2); c.globalAlpha = 1; }
+      draw(c, 'sigge', p.x + p.w - 44, p.y + 4);
+      const cy = p.y + 4 + (s ? s.h * 2 : 70) + 4;
+      text(c, lvl ? t(BOD[lvl].name) : t('Sigges tomt vid fjorden'), x + w / 2, cy, { font: 'big', align: 'center', color: C.ink });
+      para(c, lvl ? t(BOD[lvl].perk) : t('Sigge har en tomt vid fjorden. Bygg en sjöbod så får du bättre betalt för fjordfisken.'), p.x + 6, cy + 16, p.w - 12, { align: 'center', color: C.blue2, font: 'small', lh: 8 });
+      let yy = cy + 40;
+      for (let i = 1; i < BOD.length; i++) { const bx = x + w / 2 - 24 + (i - 1) * 18; c.fillStyle = i <= lvl ? C.green : C.cream2; c.fillRect(bx, yy, 14, 6); c.fillStyle = C.ink; c.fillRect(bx, yy + 6, 14, 1); }
+      yy += 12;
+      const n = nextBod();
+      if (n) {
+        text(c, t('Nästa: {0}', t(n.name)), p.x + 6, yy, { color: C.ink });
+        para(c, t(n.perk), p.x + 6, yy + 11, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });
+        const open = fjordOpen(), ok = open && save.coins >= n.price;
+        if (!open) text(c, t('Öppna Ishavsfjorden först.'), p.x + 6, yy + 30, { font: 'small', color: C.terra2 });
+        button(c, p.x + 6, yy + 40, p.w - 12, 24, t('Bygg för {0} mynt', fmtNum(n.price)), () => {
+          const r = buildBod();
+          if (r === 'ok') { play('build'); G.onBod?.(); }
+          else if (r === 'las') say(t('Öppna Ishavsfjorden först.'));
+          else if (r === 'pengar') say(t('Du behöver {0} mynt till.', fmtNum(n.price - save.coins)));
+        }, { color: ok ? 'yellow' : 'cream', icon: 'hammer' });
+      } else text(c, t('Fyren lyser över fjorden. Sigge är nöjd!'), x + w / 2, yy + 4, { align: 'center', color: C.green3 });
+      sayBelow(c, x, y + h + 4, w);
+    },
+
+    // ---------- 1.1: garderoben (mössor och följeslagare) ----------
+    garderob(c) {
+      dim(c);
+      seenNytt('garderob');
+      const w = PW(), h = Math.min(maxH(), 360), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Garderoben'), close, 'panel_knit');
+      nine(c, 'panel_paper', p.x, p.y, p.w, p.h);
+      const RH = 30, items = [{ head: t('Mössor') }, ...HATS.map((hh) => ({ hat: hh })), { head: t('Följeslagare') }, { pet: null }, ...PETS.map((pp) => ({ pet: pp }))];
+      const total = items.reduce((a, it) => a + (it.head ? 14 : RH), 0);
+      const lh = p.h - 26, sc = ui.scroll('garderob', p.x, p.y, p.w, lh, total + 4);
+      ui.clip(c, p.x, p.y, p.w, lh);
+      let yy = p.y + 2 - Math.round(sc.y);
+      for (const it of items) {
+        if (it.head) { text(c, it.head, p.x + 4, yy + 3, { font: 'small', color: C.blue2 }); yy += 14; continue; }
+        const isHat = 'hat' in it, o = isHat ? it.hat : it.pet;
+        const own = isHat ? hatOwned(o) : (o ? petOwned(o) : true), on = isHat ? save.hat === o.id : save.pet === (o?.id || null);
+        nine(c, on ? 'panel_ice' : 'panel_paper', p.x + 2, yy, p.w - 4, RH - 3);
+        const ic = isHat ? 'hat_' + o.id : o ? 'pet_' + o.id : null;
+        if (ic) { if (!own) c.globalAlpha = 0.35; draw(c, 'w_' + ic, p.x + 5, yy + 3) || draw(c, ic, p.x + 5, yy + 3); c.globalAlpha = 1; }
+        text(c, fit(o ? t(o.name) : t('Ingen följeslagare'), p.w - 110), p.x + 30, yy + 5, { color: own ? C.ink : C.grey });
+        const how = own ? '' : o.price ? '' : o.saml ? t('Samling: {0}', t(SAMLINGAR.find((sm) => sm.id === o.saml).name)) : o.art ? t('Hitta {0} arter', o.art) : o.kop ? t('Ingår i Garderoben') : '';
+        if (how) text(c, fit(how, p.w - 110), p.x + 30, yy + 15, { font: 'small', color: C.blue2 });
+        if (own) button(c, p.x + p.w - 62, yy + 4, 56, 19, on ? t('Vald') : t('Välj'), () => { if (isHat) save.hat = o.id; else save.pet = o?.id || null; persist(); play('click'); }, { color: on ? 'green' : 'cream', font: 'med', disabled: on });
+        else if (isHat && o.price) button(c, p.x + p.w - 62, yy + 4, 56, 19, fmtNum(o.price), () => { const r = buyHat(o.id); if (r === 'ok') { play('buy'); say(t('{0} köpt!', t(o.name))); } else if (r === 'pengar') say(t('Du behöver {0} mynt till.', fmtNum(o.price - save.coins))); }, { color: save.coins >= o.price ? 'green' : 'cream', icon: 'coin', font: 'med' });
+        else if (o.kop && !owns(o.kop)) button(c, p.x + p.w - 62, yy + 4, 56, 19, priceText(o.kop) || t('Visa'), () => M.show('shop', o.kop), { color: 'yellow', font: 'med' });
+        yy += RH;
+      }
+      ui.unclip(c);
+      // samlingarna
+      const done = SAMLINGAR.filter((sm) => save.samlat[sm.id]).length;
+      text(c, t('Samlingar klara: {0}/{1}', done, SAMLINGAR.length), x + w / 2, p.y + p.h - 18, { font: 'small', align: 'center', color: C.blue2 });
+      sayBelow(c, x, y + h + 4, w);
+    },
+
+    // ---------- 1.1: händelsen «Fjorden öppnar» ----------
+    handelse(c) {
+      dim(c);
+      seenNytt('handelse');
+      const d = eventDay(), w = PW(), h = 250, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Fjorden öppnar'), close, 'panel_ice');
+      nine(c, 'panel_paper', p.x, p.y, p.w, p.h);
+      if (d < 0) { para(c, t('Händelsen är slut. Tack för att du var med!'), p.x + 6, p.y + 10, p.w - 12, { align: 'center', color: C.ink }); return; }
+      draw(c, 'sigge', p.x + 4, p.y + 4);
+      para(c, t('Isen har lagt sig på Ishavsfjorden! Sju dagar med gåvor och en fjordutmaning varje dag.'), p.x + 50, p.y + 6, p.w - 56, { font: 'small', color: C.ink, lh: 8 });
+      text(c, t('Dag {0} av {1}', d + 1, EVENT_DAYS), p.x + 50, p.y + 36, { color: C.blue2 });
+      // gåvorna
+      const cw = Math.floor((p.w - 8) / EVENT_DAYS);
+      for (let i = 0; i < EVENT_DAYS; i++) {
+        const bx = p.x + 4 + i * cw, by = p.y + 52, got = save.event.gava[i], today = i === d;
+        nine(c, got ? 'panel_ice' : today ? 'panel_knit' : 'panel_paper', bx, by, cw - 2, 34);
+        icon(c, i === EVENT_DAYS - 1 ? 'coinbag' : 's_coin', bx + (cw >> 1) - 5, by + 4);
+        text(c, got ? '✓' : String(EVENT_GIFTS[i]), bx + (cw >> 1) - 1, by + 22, { font: 'small', align: 'center', color: got ? C.green3 : C.ink });
+      }
+      let yy = p.y + 92;
+      if (eventGiftReady()) button(c, p.x + 14, yy, p.w - 28, 24, t('Ta emot dagens gåva'), () => { const v = eventClaimGift(); if (v) { play('gift'); say(t('+{0} mynt', v)); } }, { color: 'yellow', icon: 'gift' });
+      else text(c, t('Kom tillbaka i morgon för nästa gåva!'), x + w / 2, yy + 8, { align: 'center', color: C.blue2 });
+      yy += 34;
+      const ch = eventChallenge();
+      nine(c, 'panel_ice', p.x, yy, p.w, 44);
+      icon(c, 'event_fjord', p.x + 4, yy + 4);
+      text(c, fit(ch.fjord ? t('Fånga {0} fiskar i fjorden', ch.mal) : t('Fånga {0} fiskar i dag', ch.mal), p.w - 30), p.x + 24, yy + 5, { color: C.ink });
+      bar(c, p.x + 24, yy + 17, p.w - 92, ch.n / ch.mal, 7);
+      text(c, `${ch.n}/${ch.mal}`, p.x + 24, yy + 28, { font: 'small', color: C.blue2 });
+      if (ch.tagen) text(c, t('Klart!'), p.x + p.w - 6, yy + 20, { align: 'right', color: C.green3 });
+      else button(c, p.x + p.w - 62, yy + 14, 58, 18, '+' + EVENT_PRIZE, () => { const v = eventClaimChallenge(); if (v) { play('coins'); say(t('+{0} mynt!', v)); } }, { color: ch.klar ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !ch.klar });
+      yy += 50;
+      if (!fjordOpen()) button(c, p.x + 14, yy, p.w - 28, 22, t('Till sjökortet'), () => { M.hide(); G.goto('map', 'z7'); }, { color: 'cream', icon: 'map', font: 'med' });
+      sayBelow(c, x, y + h + 4, w);
+    },
+
     settings(c) {
       dim(c);
       const rows = [
@@ -369,7 +480,7 @@ export function makeMenus(G) {
         [t('Ljud'), !isMuted(), () => setMuted(!isMuted()), 'sound'],
         ...(notisAvailable() ? [[t('Notiser'), notisOn(), () => setNotis(!notisOn()), 'bell']] : []),
       ];
-      const w = PW(), h = 40 + rows.length * 24 + 7 * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close, 'panel_paper');
+      const w = PW(), h = 40 + rows.length * 24 + 8 * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close, 'panel_paper');
       let yy = p.y + 2;
       for (const [label, on, f, ic] of rows) {
         icon(c, ic, p.x + 2, yy + 2);
@@ -379,6 +490,7 @@ export function makeMenus(G) {
       }
       const b = (label, f, o = {}) => { button(c, p.x + 4, yy, p.w - 8, 20, label, f, { color: 'cream', font: 'med', ...o }); yy += 24; };
       b((LANGS.find((l) => l[0] === LANG) || LANGS[0])[1], () => M.show('lang'), { icon: 'globe' });
+      b(t('Garderoben'), () => M.show('garderob'), { icon: 'wardrobe' });
       b(t('Fler spel från 8bitcat'), () => M.show('more'), { icon: 'more' });
       b(t('Visa guiden igen'), () => { guide.restart(); M.hide(); G.goto('lake'); }, { icon: 'book' });
       b(t('Betygsätt spelet'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { icon: 'heart' });

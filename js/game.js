@@ -16,9 +16,13 @@ export const ZONES = [
   { id: 'z4', lake: 'n', name: 'Silverviken', drill: 2, art: 18 },
   { id: 'z5', lake: 'd', name: 'Kallkällan', drill: 3, art: 26, kop: 'djupsjon' },
   { id: 'z6', lake: 'd', name: 'Avgrunden', drill: 3, art: 30, kop: 'djupsjon' },
+  // 1.1: Ishavsfjorden
+  { id: 'z7', lake: 'f', name: 'Fjordmynningen', drill: 3, art: 38, kop: 'fjordkort' },
+  { id: 'z8', lake: 'f', name: 'Tångskogen', drill: 3, art: 46, kop: 'fjordkort' },
+  { id: 'z9', lake: 'f', name: 'Ishavsdjupet', drill: 4, art: 54, kop: 'fjordkort' },
 ];
 export const ZONE = Object.fromEntries(ZONES.map((z) => [z.id, z]));
-export const LAKES = { n: 'Norrsjön', d: 'Djupsjön' };
+export const LAKES = { n: 'Norrsjön', d: 'Djupsjön', f: 'Ishavsfjorden' };
 export const zoneFish = (z) => FISKAR.filter((f) => f.zon === z);
 export const lakeFish = (l) => FISKAR.filter((f) => ZONE[f.zon].lake === l);
 export const speciesCount = (list = FISKAR) => list.filter((f) => save.journal[f.id]).length;
@@ -39,6 +43,7 @@ export const DRILLS = [
   { name: 'Järnborr', icon: 'drill_iron', price: 400, secs: 1.6 },
   { name: 'Stålborr', icon: 'drill_steel', price: 2400, secs: 1.1 },
   { name: 'Polarborr', icon: 'drill_polar', price: 8000, secs: 0.7 },
+  { name: 'Isbrytarborr', icon: 'drill_ice', price: 20000, secs: 0.5 },
 ];
 export const BAITS = [null,
   { name: 'Mask', icon: 'bait_mask', price: 0 },
@@ -46,6 +51,7 @@ export const BAITS = [null,
   { name: 'Blänke', icon: 'bait_blank', price: 900 },
   { name: 'Glimmerjigg', icon: 'bait_jigg', price: 2600 },
   { name: 'Norrskensfluga', icon: 'bait_fluga', price: 6000 },
+  { name: 'Sillbit', icon: 'bait_sill', price: 12000 },
 ];
 export const REELS = [
   { name: 'Trärulle', icon: 'reel_1', price: 0 },
@@ -55,9 +61,11 @@ export const REELS = [
 export const LINE_PRICES = [0, 0, 0, 120, 450, 1400];          // sax nr 3, 4, 5 (de två första finns från start)
 export const BOXES = [{ cap: 12, price: 0 }, { cap: 20, price: 350 }, { cap: 32, price: 1600 }];
 export const MAX_LINES = 5;
-export const linesOwned = () => save.lines + (owns('polarnatt') ? 1 : 0);
+export const linesOwned = () => save.lines + (owns('polarnatt') ? 1 : 0) + (save.bod >= 2 ? 1 : 0);
 export const lineCap = () => BOXES[save.box].cap * (owns('vedkamin') ? 2 : 1);
-export const drillLevel = () => Math.max(save.drill, owns('polarnatt') ? 1 : 0);
+export const drillLevel = () => Math.max(save.drill, owns('polarnatt') ? 1 : 0, owns('fjordpaket') ? 4 : 0);
+// bästa betet man har (fjordpaketet ger Sillbiten, och därmed alla beten under den)
+export const baitTop = () => Math.max(save.baitMax, owns('fjordpaket') ? 6 : 0);
 
 // ---------- stugan ----------
 export const CABIN = [
@@ -105,7 +113,7 @@ const BASE = [0, 6, 18, 60, 180, 900];
 export const grams = (f, w) => Math.round((f.kmin + (f.kmax - f.kmin) * w) * 1000);
 export const wnorm = (f, g) => Math.max(0, Math.min(1, (g / 1000 - f.kmin) / Math.max(0.001, f.kmax - f.kmin)));
 export const starsFor = (f, g) => { const w = wnorm(f, g); return w < 0.4 ? 1 : w < 0.8 ? 2 : 3; };
-export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1)));
+export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1) * (save.bod >= 1 && ZONE[f.zon].lake === 'f' ? 1.1 : 1)));
 export const fmtKg = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 1 : 2).replace('.', DEC) + ' kg' : g + ' g');
 
 // ---------- vilken fisk nappar ----------
@@ -117,6 +125,7 @@ export function pool(zone, bait = save.bait, ms = Date.now(), passive = false) {
     let w = RAR_W[f.rar] * (aur && f.rar >= 3 ? 2 : 1);
     if (!save.journal[f.id]) w *= 1.6;
     if (f.bete === bait && bait > 1) w *= 1.8;   // betet passar arten särskilt
+    if (save.bod >= 3 && f.rar >= 3 && ZONE[f.zon].lake === 'f') w *= 1.5;   // fyren lockar
     return [f, w];
   });
 }
@@ -222,10 +231,10 @@ export function collectLines(now = Date.now(), rnd = Math.random) {
 function pay(p) { if (save.coins < p) return 'pengar'; save.coins -= p; return 'ok'; }
 export function upgradeInfo() {
   return [
-    linesOwned() - (owns('polarnatt') ? 1 : 0) < MAX_LINES ? { k: 'line', icon: 'line', name: 'Sax nr {0}', arg: save.lines + 1, desc: 'En sax till som fiskar medan du är borta.', price: LINE_PRICES[save.lines + 1] } : null,
+    save.lines < MAX_LINES ? { k: 'line', icon: 'line', name: 'Sax nr {0}', arg: save.lines + 1, desc: 'En sax till som fiskar medan du är borta.', price: LINE_PRICES[save.lines + 1] } : null,
     BOXES[save.box + 1] ? { k: 'box', icon: 'bucket', name: 'Större isbox', desc: 'Saxarna får fånga {0} fiskar innan fångsten står still.', arg: BOXES[save.box + 1].cap * (owns('vedkamin') ? 2 : 1), price: BOXES[save.box + 1].price } : null,
     DRILLS[drillLevel() + 1] ? { k: 'drill', icon: DRILLS[drillLevel() + 1].icon, name: DRILLS[drillLevel() + 1].name, desc: 'Tar sig genom tjockare is: nya zoner och snabbare borrning.', price: DRILLS[drillLevel() + 1].price } : null,
-    BAITS[save.baitMax + 1] ? { k: 'bait', icon: BAITS[save.baitMax + 1].icon, name: BAITS[save.baitMax + 1].name, desc: 'Nytt bete: nya och större arter nappar.', price: BAITS[save.baitMax + 1].price } : null,
+    BAITS[baitTop() + 1] ? { k: 'bait', icon: BAITS[baitTop() + 1].icon, name: BAITS[baitTop() + 1].name, desc: 'Nytt bete: nya och större arter nappar.', price: BAITS[baitTop() + 1].price } : null,
     REELS[save.reel + 1] ? { k: 'reel', icon: REELS[save.reel + 1].icon, name: REELS[save.reel + 1].name, desc: 'Starkare lina och snabbare inrullning.', price: REELS[save.reel + 1].price } : null,
   ].filter(Boolean);
 }
@@ -235,7 +244,7 @@ export function buyUpgrade(k) {
   if (k === 'line') save.lines++;
   else if (k === 'box') save.box++;
   else if (k === 'drill') save.drill = drillLevel() + 1;
-  else if (k === 'bait') { save.baitMax++; save.bait = save.baitMax; }
+  else if (k === 'bait') { save.baitMax = baitTop() + 1; save.bait = save.baitMax; }
   else if (k === 'reel') save.reel++;
   questEvent('kop', 1);
   persist();
@@ -246,6 +255,62 @@ export function buildCabin() {
   if (speciesCount() < n.art) return 'art';
   const r = pay(n.price); if (r !== 'ok') return r;
   save.cabin++; persist(); return 'ok';
+}
+
+// ---------- 1.1: sjöboden vid fjorden (tre steg) ----------
+export const BOD = [
+  { name: 'Ingen sjöbod', perk: '', price: 0 },
+  { name: 'Sjöboden', perk: 'Fjordfisk säljs för 10 % mer.', price: 5000 },
+  { name: 'Nätlagret', perk: 'En sax till, för alltid.', price: 12000 },
+  { name: 'Fyren', perk: 'Fyren lyser: de sällsynta fjordarterna nappar oftare.', price: 25000 },
+];
+export const nextBod = () => BOD[save.bod + 1] || null;
+export const fjordOpen = () => zoneOpen('z7');
+export function buildBod() {
+  const n = nextBod(); if (!n) return 'max';
+  if (!fjordOpen()) return 'las';
+  const r = pay(n.price); if (r !== 'ok') return r;
+  save.bod++; questEvent('kop', 1); persist(); return 'ok';
+}
+
+// ---------- 1.1: garderoben (mössor och följeslagare) och samlingarna ----------
+// mössor: price = köps för mynt i garderoben, saml = fås när samlingen är komplett, kop = ingår i köpet
+export const HATS = [
+  { id: 'red', name: 'Röd tofsmössa', price: 0 },
+  { id: 'blue', name: 'Blå mössa', price: 1500, kop: 'garderob' },
+  { id: 'fur', name: 'Pälsmössa', price: 4000, kop: 'garderob' },
+  { id: 'light', name: 'Fyrmössa', saml: 'n', kop: 'garderob' },
+  { id: 'deep', name: 'Djuphavsmössa', saml: 'd', kop: 'garderob' },
+  { id: 'gold', name: 'Guldmössa', saml: 'alla' },
+];
+export const PETS = [
+  { id: 'cat', name: 'Katten Morris', art: 40 },
+  { id: 'dog', name: 'Hunden Lajka', saml: 'f' },
+  { id: 'seal', name: 'Sälungen Pricken', kop: 'garderob' },
+];
+// samlingarna: en hel sjö (eller alla arter) ger en sak och mynt, en gång
+export const SAMLINGAR = [
+  { id: 'n', name: 'Norrsjön', coins: 1000, hat: 'light' },
+  { id: 'd', name: 'Djupsjön', coins: 2000, hat: 'deep' },
+  { id: 'f', name: 'Ishavsfjorden', coins: 3000, pet: 'dog' },
+  { id: 'alla', name: 'Alla arter', coins: 5000, hat: 'gold' },
+];
+export const samlingFish = (id) => (id === 'alla' ? FISKAR : lakeFish(id));
+export const samlingDone = (id) => speciesCount(samlingFish(id)) >= samlingFish(id).length;
+// samlingar som är kompletta men inte har gett sin belöning än
+export const samlingarNya = () => SAMLINGAR.filter((s) => samlingDone(s.id) && !save.samlat[s.id]);
+export function claimSamling(id) {
+  const s = SAMLINGAR.find((x) => x.id === id);
+  if (!s || save.samlat[id] || !samlingDone(id)) return null;
+  save.samlat[id] = 1; save.coins += s.coins; persist();
+  return s;
+}
+export const hatOwned = (h) => !h.price && !h.saml ? true : !!(save.hatsKopt[h.id] || (h.saml && save.samlat[h.saml]) || (h.kop && owns(h.kop)));
+export const petOwned = (p) => !!((p.art && speciesCount() >= p.art) || (p.saml && save.samlat[p.saml]) || (p.kop && owns(p.kop)));
+export function buyHat(id) {
+  const h = HATS.find((x) => x.id === id); if (!h || !h.price || hatOwned(h)) return 'max';
+  const r = pay(h.price); if (r !== 'ok') return r;
+  save.hatsKopt[id] = 1; save.hat = id; questEvent('kop', 1); persist(); return 'ok';
 }
 // ---------- dagens fångstuppdrag (samma för alla: dagnumret avgör) ----------
 const QTYPES = [

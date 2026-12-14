@@ -10,8 +10,12 @@ export const PRODUCTS = {
   vedkamin: { once: true, usd: '4.99 USD', name: 'Vedkaminen', desc: 'Saxarna får fånga dubbelt så mycket medan du är borta, för alltid', icon: 'wood' },
   djupsjon: { once: true, usd: '3.99 USD', name: 'Sjökort: Djupsjön', desc: 'Öppnar Djupsjön direkt med 15 nya arter', icon: 'chart' },
   mynthink: { usd: '1.99 USD', coins: 2000, name: 'Mynthink', desc: '2 000 mynt till bättre borr, bete och stugan', icon: 'coinbag' },
+  // 1.1: Ishavsfjorden
+  fjordkort: { once: true, usd: '3.99 USD', name: 'Sjökort: Ishavsfjorden', desc: 'Öppnar Ishavsfjorden direkt med 20 nya arter', icon: 'iap_fjord', nytt: true },
+  fjordpaket: { once: true, usd: '4.99 USD', coins: 3000, name: 'Fjordpaketet', desc: 'Isbrytarborren, Sillbiten och 3 000 mynt', icon: 'iap_fjordpaket', nytt: true },
+  garderob: { once: true, usd: '2.99 USD', name: 'Garderoben', desc: 'Fyra mössor och Sälungen Pricken som följeslagare', icon: 'iap_garderob', nytt: true },
 };
-export const ORDER = ['polarnatt', 'vedkamin', 'djupsjon', 'mynthink'];
+export const ORDER = ['polarnatt', 'fjordpaket', 'vedkamin', 'djupsjon', 'fjordkort', 'garderob', 'mynthink'];
 
 function read() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = read();
@@ -26,6 +30,7 @@ export function grantProduct(k) {
   if (p.once) kop.own[k] = true;
   if (p.coins) save.coins += p.coins;
   if (k === 'polarnatt' && save.drill < 1) save.drill = 1;
+  if (k === 'fjordpaket') { save.drill = Math.max(save.drill, 4); save.baitMax = Math.max(save.baitMax, 6); save.bait = 6; }
   persist(); persistKop();
   return true;
 }
