@@ -390,15 +390,12 @@ export function makeLake(G) {
   // följeslagaren sitter på isen bakom fiskaren (manifest-b anchors.pet, räknat från fiskarens fötter)
   function drawPet(ctx, axp, ayp, A) {
     const n = 'pet_' + save.pet, s = spr(n); if (!s) return;
-    const P = assets.anchors?.pet || [-14, 0];
-    drawFoot(ctx, n, axp + A.feet[0] + P[0], ayp + A.feet[1] + P[1], Math.floor(time * 1.5) % 2);
+    const P = assets.anchors?.angler?.pet || [-7, 36];   // fotpunkten, räknat från fiskarbildens övre vänstra hörn
+    drawFoot(ctx, n, axp + P[0], ayp + P[1], animFrame(n, 'idle', time));
   }
-  // mössan ritas ovanpå fiskarens egen (manifest-b anchors.angler.hat: per bildruta eller en punkt)
+  // mössan: ett lager lika stort som fiskaren med samma bildrutor (angler_hat_<id>), ritat ovanpå den röda mössan
   function drawHat(ctx, axp, ayp, fr) {
-    const n = 'hat_' + save.hat; if (!spr(n)) return;
-    const H = assets.anchors?.angler?.hat; if (!H) return;
-    const [hx, hy] = Array.isArray(H[0]) ? H[fr % H.length] : H;
-    draw(ctx, n, axp + hx, ayp + hy);
+    const n = 'angler_hat_' + save.hat; if (spr(n)) draw(ctx, n, axp, ayp, fr);
   }
 
   function drawBar(ctx, L, w) {

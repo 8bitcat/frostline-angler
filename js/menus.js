@@ -382,7 +382,7 @@ export function makeMenus(G) {
       nine(c, 'panel_paper', p.x, p.y, p.w, p.h);
       const lvl = save.bod, s = spr('boathouse_' + lvl);
       if (s) c.drawImage(s.img, 0, 0, s.w, s.h, Math.round(p.x + (p.w - s.w * 2) / 2), p.y + 4, s.w * 2, s.h * 2);
-      draw(c, 'sigge', p.x + p.w - 44, p.y + 4);
+      draw(c, 'sigge_neutral', p.x + p.w - 44, p.y + 4);
       const cy = p.y + 4 + (s ? s.h * 2 : 70) + 4;
       text(c, lvl ? t(BOD[lvl].name) : t('Sigges tomt vid fjorden'), x + w / 2, cy, { font: 'big', align: 'center', color: C.ink });
       para(c, lvl ? t(BOD[lvl].perk) : t('Sigge har en tomt vid fjorden. Bygg en sjöbod så får du bättre betalt för fjordfisken.'), p.x + 6, cy + 16, p.w - 12, { align: 'center', color: C.blue2, font: 'small', lh: 8 });
@@ -421,8 +421,8 @@ export function makeMenus(G) {
         const isHat = 'hat' in it, o = isHat ? it.hat : it.pet;
         const own = isHat ? hatOwned(o) : (o ? petOwned(o) : true), on = isHat ? save.hat === o.id : save.pet === (o?.id || null);
         nine(c, on ? 'panel_ice' : 'panel_paper', p.x + 2, yy, p.w - 4, RH - 3);
-        const ic = isHat ? 'hat_' + o.id : o ? 'pet_' + o.id : null;
-        if (ic) { if (!own) c.globalAlpha = 0.35; draw(c, 'w_' + ic, p.x + 5, yy + 3) || draw(c, ic, p.x + 5, yy + 3); c.globalAlpha = 1; }
+        const ic = isHat ? 'hat_' + o.id : o ? 'face_' + o.id : null;
+        if (ic) { if (!own) c.globalAlpha = 0.35; icon(c, ic, p.x + 6, yy + 5); c.globalAlpha = 1; }
         text(c, fit(o ? t(o.name) : t('Ingen följeslagare'), p.w - 110), p.x + 30, yy + 5, { color: own ? C.ink : C.grey });
         const how = own ? '' : o.price ? '' : o.saml ? t('Samling: {0}', t(SAMLINGAR.find((sm) => sm.id === o.saml).name)) : o.art ? t('Hitta {0} arter', o.art) : o.kop ? t('Ingår i Garderoben') : '';
         if (how) text(c, fit(how, p.w - 110), p.x + 30, yy + 15, { font: 'small', color: C.blue2 });
@@ -445,7 +445,7 @@ export function makeMenus(G) {
       const d = eventDay(), w = PW(), h = 250, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Fjorden öppnar'), close, 'panel_ice');
       nine(c, 'panel_paper', p.x, p.y, p.w, p.h);
       if (d < 0) { para(c, t('Händelsen är slut. Tack för att du var med!'), p.x + 6, p.y + 10, p.w - 12, { align: 'center', color: C.ink }); return; }
-      draw(c, 'sigge', p.x + 4, p.y + 4);
+      draw(c, 'sigge_happy', p.x + 4, p.y + 4);
       para(c, t('Isen har lagt sig på Ishavsfjorden! Sju dagar med gåvor och en fjordutmaning varje dag.'), p.x + 50, p.y + 6, p.w - 56, { font: 'small', color: C.ink, lh: 8 });
       text(c, t('Dag {0} av {1}', d + 1, EVENT_DAYS), p.x + 50, p.y + 36, { color: C.blue2 });
       // gåvorna
