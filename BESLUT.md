@@ -33,3 +33,29 @@ rekommenderade valet, och här står en rad om varför.
   stället för att någon av grafikerna ritar om.
 - **Isen och vattnet har ingen egen nattbild.** De mörknar med strandens nattblå (n5/n4) med multiply, som grafikerns
   översikt visar.
+
+## Checklistan före inskick (2026-12-14)
+
+**De tio grundreglerna**
+1. Egna menyer: ✓ nyritade (journalpapper, stickat, plankor, is), inget från syskonen (tools/pix/c).
+2. Korta vägar: ✓ FISKA och alla rutor nås direkt från sjön (sju runda knappar, mynt → kiosken, zonen → sjökortet).
+3. Ljud från lokal AI: ⏳ ACE-Step och Stable Audio står i grafikkortskön (gpu:33, plats 16). Till dess spelar syntljud
+   som spelet räknar fram själv, inget köpt ljud. AI-ljudet levereras med OTA (tools/slapp.mjs). Rekommenderat val:
+   inskicket väntar inte på kön.
+4. Notiser: ✓ full isbox, norrsken, rökt fisk, gåva, streak, tillbaka 3/7 dagar, roterande texter, högst två om dagen.
+5. Servernotiser: ✓ frostline.8bitcat.io (vänpush «drog just upp …», kom-tillbaka), servertestet grönt, push på App ID:t.
+6. Progression: ✓ sex zoner, journal 60 arter, stugans fem steg, uppgraderingar, belöningar per zon.
+7. Köp i 1.0: ✓ fyra köp READY_TO_SUBMIT, skickas i samma reviewSubmission.
+8. Betygsfrågan: ✓ happyMoment vid ny sällsynt art, ny zon och nytt stugsteg; «Betygsätt spelet» i inställningarna länkar.
+9. Fler spel: ✓ i inställningarna, kampanjkod ct=frostline-flerspel, appen själv visas inte.
+10. Statistik: ✓ stats8 «frostline», provat med ?stats8=1 (forsta_kast, forsta_vinst, kiosk_oppnad till /p, fångade),
+    App Privacy Product Interaction + Device ID (Analytics), integritetssidan har meningen.
+Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i inställningarna, svenska och engelska.
+
+**APPLE-FEL.md**
+- ITMS-90725/90683/90189/90163: inskickskoll.py i bygget (SDK, syftessträngar, byggnummer, entitlements mot profil).
+- iPad 13": UIDeviceFamily 1,2 och iPad-bilderna (2064×2752) är uppladdade på båda språken.
+- 2.3.10: inga andra plattformars enheter eller varumärken. 2.3.3: alla skärmbilder från riktigt spel.
+- 2.1(a): spelet startar utan nät (allt ligger i appen; servern behövs bara för vänner).
+- 2.1 ATT: ingen ATT, ingen IDFA. 3.1.1: köpen följer med versionen. Kina avstängt (174 länder).
+- Förlagans ikon/startbild: utbytta mot Frostlines (AppIcon-512@2x och Splash) före första bygget.
