@@ -24,7 +24,9 @@ def pxw(im, x, y, c):
 
 
 def bay(x, y):
-    return (BAYER[int(y) & 3][int(x) & 3] + 0.5) / 16.0
+    # Drömgården-stilen: inga ditherövergångar. Tröskeln är fast, så toningar blir platta band och
+    # mönster som byggde på rutnätet blir hela ytor eller försvinner.
+    return 0.5
 
 
 def mix(a, b, t, alpha=255):
@@ -110,20 +112,8 @@ def layer(im):
 
 
 def outline_wrap(im, c='ink', diagonal=False):
-    """Som common.outline men lindar runt i sidled (söm-fri kontur på kaklade bilder)."""
-    c = col(c)
-    src = im.copy(); w, hh = im.size; a = src.load(); out = im.load()
-    nb = [(1, 0), (-1, 0), (0, 1), (0, -1)] + ([(1, 1), (-1, 1), (1, -1), (-1, -1)] if diagonal else [])
-    for y in range(hh):
-        for x in range(w):
-            if a[x, y][3] != 0:
-                continue
-            for dx, dy in nb:
-                xx, yy = (x + dx) % w, y + dy
-                if 0 <= yy < hh and a[xx, yy][3] != 0:
-                    out[x, y] = c
-                    break
-    return im
+    """Som common.outline men lindar runt i sidled (söm-fri kontur på kaklade bilder). Sel-out som common.outline."""
+    return outline(im, c, diagonal, wrap=True)
 
 
 def commit(im, lay, oc='ink', diagonal=False, wrap=False):

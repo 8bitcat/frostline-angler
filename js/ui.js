@@ -5,9 +5,9 @@ import { assets, spr, draw } from './assets.js';
 import { play } from './sound.js';
 
 export const C = {
-  ink: '#14213d', ink2: '#0b1428', warm: '#3a2316', cream: '#e8f1f7', cream2: '#c3d6e6', paper: '#f8fbfe', sand: '#9cb8d3',
-  green: '#3fcf8f', green2: '#7cf2b5', green3: '#22966b', mint: '#7cf2b5', leaf: '#b4fbd8', sun: '#ffc14d', sun2: '#ffe08a', gold: '#e0962c',
-  terra: '#ff6b4a', terra2: '#d9452f', red: '#d9452f', blue: '#4a6fa5', blue2: '#2f4b7c', sky: '#bfeaf5', white: '#ffffff', grey: '#7393bd', dark: '#0b1428',
+  ink: '#2a1c1e', ink2: '#1c1a30', warm: '#2a1c1e', cream: '#eef0ea', cream2: '#cddce6', paper: '#fff8ec', sand: '#a4bed4',
+  green: '#86c04a', green2: '#a8d65a', green3: '#4c8a36', mint: '#a8d65a', leaf: '#c8f08a', sun: '#f6d050', sun2: '#fff0a0', gold: '#d8a030',
+  terra: '#e8604c', terra2: '#c23e3a', red: '#c23e3a', blue: '#56719a', blue2: '#3c4c78', sky: '#a8e4f0', white: '#fff8ec', grey: '#7896b4', dark: '#1c1a30',
 };
 
 // ---------- text ----------
@@ -153,7 +153,7 @@ const isDownAt = (x, y, w, h) => !!(down && down.x === x && down.y === y && down
 // ---------- knappar ----------
 const TXT = { green: C.ink, terra: C.paper, yellow: C.ink, cream: C.ink, blue: C.paper };
 const SHD = { green: null, terra: null, yellow: null, cream: null, blue: null };
-const FALL = { green: ['#7cf2b5', '#22966b'], terra: ['#ff6b4a', '#a12f24'], yellow: ['#ffc14d', '#a8661c'], cream: ['#e8f1f7', '#7393bd'], blue: ['#4a6fa5', '#1f3159'] };
+const FALL = { green: ['#a8d65a', '#4c8a36'], terra: ['#e8604c', '#8c2636'], yellow: ['#f6d050', '#a87020'], cream: ['#eef0ea', '#7896b4'], blue: ['#56719a', '#2c3058'] };
 // button(ctx, x, y, w, h, label, onTap, { color, icon, font, disabled, sub, sound, dot })
 export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   x = Math.round(x); y = Math.round(y);
@@ -193,7 +193,7 @@ export function panel(ctx, x, y, w, h, title, onClose, kind = 'panel_paper') {
   let top = y + 8;
   if (title) {
     const tw0 = Math.min(w - 30, tw(title, 'big') + 22);
-    nine(ctx, 'panel_wood', x + ((w - tw0) >> 1), y - 9, tw0, 24, (c, X, Y, W, H) => box(c, X, Y, W, H, '#b5793f', C.warm));
+    nine(ctx, 'panel_wood', x + ((w - tw0) >> 1), y - 9, tw0, 24, (c, X, Y, W, H) => box(c, X, Y, W, H, '#c98e52', C.warm));
     text(ctx, title, x + (w >> 1), y - 3, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
     top = y + 20;
   }

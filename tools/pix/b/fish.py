@@ -616,7 +616,7 @@ def draw_fish_w(fid, form, sz, frame, W, H):
             else:
                 c = sp['belly']
             # mjuk övergång (dithering) på större fiskar
-            if big and n >= 6:
+            if False:  # Drömgården-stilen: platta ytor, ingen dither
                 if abs(v - vb) < 0.07 and (x + y) % 2 == 0:
                     c = sp['back'] if v >= vb else sp['side']
                 if abs(v - vl) < 0.06 and (x + y) % 2 == 0:
@@ -667,7 +667,7 @@ def draw_fish_w(fid, form, sz, frame, W, H):
             n = len(rows)
             for y in rows:
                 v = (y + 0.5 - rows[0]) / n
-                if big and sp['side'] != sp['belly'] and 0.45 < v < 0.75 and x > xg and n >= 4:
+                if False:  # Drömgården-stilen: ingen dither mot buken
                     if get(im, x, y) == col(sp['side']) and (x + y) % 2 == 0:
                         px(im, x, y, sp['belly'])
         rows = body[xg]

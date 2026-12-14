@@ -169,3 +169,27 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
 ![Fjorden öppnar (fi)](docs/e1-e6/e-handelse-fi.png)
 ![Butiken med de nya köpen (sv)](docs/e1-e6/e-butik-sv.png)
 ![Eventkortet i App Store](app/store/event/fjorden/kort.jpg)
+
+## Drömgården-stilen (grenen grafik/dromgarden, sessionen frostline-angler-51, 2026-12-15)
+
+Carl 2026-12-15: «D:\GamesProjects\grafikstilar\dromgarden\README.md följ denna grafiska stil». Grafiken ritas fortfarande
+i kod (tools/pix), men stilreglerna är Drömgårdens.
+
+- **Paletten byttes centralt.** `tools/pix/common.py` har samma nycklar som förut (`ink`, `n1`–`n9`, `w1`–`w7` …), men
+  tonerna kommer från Drömgårdens ramper: vatten, trä, tegel, gul, lila, gräs och sten. Snön är gräddvit (`#fff8ec`),
+  silvret är varm sten och grönt drar åt gult, också norrskenet. Polarnatten är blålila och inte svartblå. De gamla
+  tonerna står i `FORE`, och `tools/pix/dromgarden_js.py` byter samma färger i js/ (56 ställen).
+- **Sel-out-kontur.** `outline()` (och `outline_wrap`, stugornas `smart_outline`) ritar mörka konturer som grannfärgen
+  × 0,42 blandad 40 % mot `#2a1c1e`. Konturen är aldrig svart. Andra konturfärger (`n4`, `w5` …) lämnas som de är.
+- **Inga ditherövergångar.** `bay()` i a/lib.py ger en fast tröskel, så himmel, vatten och is blir platta band.
+  Fiskarnas dither mellan rygg, sida och buk och appikonens rutiga himmel är borttagna.
+- **Gränssnittet är pergament och trä.** `panel_paper` är Drömgårdens pergament (`#fff4dc`) med 1 px mörkbrun kant.
+  `panel_dark` (HUD-rutorna) är mörkt trä med guldnitar i stället för polarnatt, så att den ljusa texten står kvar.
+- **Markskugga** under fiskaren, följeslagaren, saxarna, stugan och kiosken (`skugga()` i js/lake.js,
+  `rgba(30,26,20,.26)`, platt pixelellips, ritad före figuren).
+- **Pixelskalan var redan enhetlig** (en skärm på 264 punkter, heltalsskala, ingen utjämning) och har inte ändrats.
+- **Omkört efter bytet:** Game Center-medaljerna (gc_bilder.py, med varm silverring och platt himmel), händelsebilderna
+  (event_bilder.py; rok-raden står nu överst i filen) och App Store-skärmbilderna på sv och en (tur.mjs --butik).
+- **Appikonen i iOS (AppIcon.appiconset) är inte bytt.** Rekommenderat val: ett ikonbyte i App Store är ett eget beslut.
+  Den nya ikonen finns i assets/logo/icon_1024.png. Kör `node app/tools/ikon.mjs` om 1.1 ska ha den.
+- **docs/e1–e6 visar den gamla stilen.** De är arbetsbilder och inte butiksbilder, så de är inte omtagna.

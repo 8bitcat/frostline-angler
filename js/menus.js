@@ -33,7 +33,7 @@ const sil = new Map();
 function silhouette(ctx, name, x, y) {
   const s = spr(name); if (!s) return false;
   let c = sil.get(name);
-  if (!c) { c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const g = c.getContext('2d'); g.drawImage(s.img, 0, 0, s.w, s.h, 0, 0, s.w, s.h); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#2f4b7c'; g.fillRect(0, 0, s.w, s.h); sil.set(name, c); }
+  if (!c) { c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const g = c.getContext('2d'); g.drawImage(s.img, 0, 0, s.w, s.h, 0, 0, s.w, s.h); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#3c4c78'; g.fillRect(0, 0, s.w, s.h); sil.set(name, c); }
   ctx.drawImage(c, Math.round(x), Math.round(y)); return true;
 }
 // fisken förstorad (heltalsskala)
@@ -91,7 +91,7 @@ export function makeMenus(G) {
       dim(c, Math.min(0.5, el));
       const p = panel(c, x, y, w, h, null, null, 'panel_paper');
       nine(c, 'ribbon', x + 16, y - 8, w - 32, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = C.terra; cc.fillRect(X, Y, W2, H2); });
-      text(c, r.ny ? t('Ny art!') : r.rekord ? t('Nytt rekord!') : t('Fångad!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, outline: '#651d1a' });
+      text(c, r.ny ? t('Ny art!') : r.rekord ? t('Nytt rekord!') : t('Fångad!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, outline: '#5a1c26' });
       // fisken med glitter för sällsynta
       if (f.rar >= 3) for (let i = 0; i < 5; i++) { const a = i * 1.26 + time; draw(c, 'fx_sparkle', x + w / 2 + Math.cos(a) * 60 - 4, y + 44 + Math.sin(a) * 18 - 4, Math.floor(time * 8 + i)); }
       bigFish(c, f, x + w / 2, y + 44, fishScale(f), Math.floor(time * 3));

@@ -15,27 +15,8 @@ def is_snow(c):
 
 
 def smart_outline(lay, wood='inkwarm', snow='ink', green='inkgreen'):
-    """1 px kontur; färgen väljs efter grannpixeln (snö/is = ink, gran = inkgreen, annars inkwarm)."""
-    src = lay.copy(); a = src.load(); out = lay.load(); w, hh = lay.size
-    cw, cs, cg = col(wood), col(snow), col(green)
-    for y in range(hh):
-        for x in range(w):
-            if a[x, y][3]:
-                continue
-            best = None
-            for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)):
-                xx, yy = x + dx, y + dy
-                if 0 <= xx < w and 0 <= yy < hh and a[xx, yy][3]:
-                    c = a[xx, yy]
-                    if is_snow(c) or (c[2] > 140 and c[2] > c[0] + 30):
-                        best = cs if best is None else best
-                    elif c[1] > c[0] + 15 and c[1] > c[2]:
-                        best = cg
-                    else:
-                        best = cw
-            if best is not None:
-                out[x, y] = best
-    return lay
+    """1 px sel-out-kontur (Drömgården-stilen): en mörkare ton av grannfärgen, aldrig svart."""
+    return outline(lay, 'ink')
 
 
 def put(lay, layer_im, oc=True):

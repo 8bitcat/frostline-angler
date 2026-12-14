@@ -178,11 +178,11 @@ def scene(N=128):
             if y < 18:
                 c = 'n9'
             elif y < 22:
-                c = 'n8' if (x + y) % 2 else 'n9'
+                c = 'n9'
             elif y < 40:
                 c = 'n8'
             elif y < 44:
-                c = 'n7' if (x + y) % 2 else 'n8'
+                c = 'n8'
             else:
                 c = 'n7'
             px(im, x, y, c)

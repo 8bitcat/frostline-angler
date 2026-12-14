@@ -9,18 +9,18 @@ src = open(os.path.join(ROOT, 'js', 'prestationer.js'), encoding='utf-8').read()
 grupper = re.findall(r"\{ id: '(\w+)', icon: '(\w+)'.*?mal: \[([^\]]*)\]", src)
 master = re.search(r"MASTER = \{ id: '(\w+)', icon: '(\w+)'", src).groups()
 STEG = [((150, 92, 52), (214, 140, 84), (96, 56, 30)),      # brons
-        ((150, 164, 184), (228, 236, 246), (92, 102, 120)),  # silver
+        ((176, 168, 152), (255, 248, 236), (100, 94, 88)),   # silver (varm sten, Drömgården-stilen)
         ((196, 146, 30), (255, 222, 96), (122, 84, 14))]     # guld
-BG1, BG2, INNER = (22, 30, 56), (34, 48, 86), (14, 20, 40)
+BG1, BG2, INNER = (44, 48, 88), (60, 76, 120), (34, 30, 60)   # polarnatt n8/n7/n9 i Drömgården-paletten
 out = os.path.join(ROOT, 'app', 'gc'); os.makedirs(out, exist_ok=True)
 
 def medalj(ikon, steg, pricka):
     im = Image.new('RGB', (64, 64), BG1)
     d = ImageDraw.Draw(im)
-    for y in range(64):  # mjuk himmel i band
-        if (y // 4) % 2 == 0 and y < 32: d.line([(0, y), (63, y)], fill=BG2 if y < 16 else BG1)
+    for y in range(14):  # himlen: ett platt ljusare band överst (Drömgården: inga ränder eller toningar)
+        d.line([(0, y), (63, y)], fill=BG2)
     for x, y in [(6, 7), (55, 10), (10, 52), (57, 49), (48, 4), (4, 30)]:
-        d.point((x, y), fill=(200, 214, 240))
+        d.point((x, y), fill=(205, 220, 230))
     mid, ljus, mork = STEG[steg]
     d.ellipse([5, 5, 58, 58], fill=mork)
     d.ellipse([6, 6, 57, 57], fill=mid)

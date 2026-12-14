@@ -22,7 +22,7 @@ export function makeMap(G, focus) {
     draw(ctx, dt) {
       time += dt;
       music('meny');
-      ctx.fillStyle = '#2f4b7c'; ctx.fillRect(0, 0, ui.W, ui.H);
+      ctx.fillStyle = '#3c4c78'; ctx.fillRect(0, 0, ui.W, ui.H);
       const bgN = page === 'f' && spr('map_bg_f') ? 'map_bg_f' : 'map_bg';
       const mb = spr(bgN), mw = mb?.w || 232, mh = mb?.h || 320;
       const top = ui.safeT + 30, mx = Math.round((ui.W - mw) / 2), my = top;
