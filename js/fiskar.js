@@ -1,10 +1,11 @@
-// De 60 arterna i Frostline Angler. En rad per art:
+// De 80 arterna i Frostline Angler (1.1: +20 i Ishavsfjorden, z7–z9). En rad per art:
 //   id | svenska | engelska | zon | form | storlek | sällsynthet | kg min | kg max | beteende | bete | natt
-// zon: z1 Grundet, z2 Vassen, z3 Djupet, z4 Silverviken (Norrsjön), z5 Kallkällan, z6 Avgrunden (Djupsjön)
+// zon: z1 Grundet, z2 Vassen, z3 Djupet, z4 Silverviken (Norrsjön), z5 Kallkällan, z6 Avgrunden (Djupsjön),
+//      z7 Fjordmynningen, z8 Tångskogen, z9 Ishavsdjupet (Ishavsfjorden, 1.1)
 // form = kroppsformen som grafiken ritar (perch roach pike bream trout burbot eel sculpin minnow zander grayling
-//        whitefish char salmon), storlek = S (16×8) M (24×10) L (32×12) XL (40×16) i spelpixlar.
+//        whitefish char salmon, 1.1: cod flat shark lump wolf), storlek = S (16×8) M (24×10) L (32×12) XL (40×16) i spelpixlar.
 // sällsynthet 1–5 (5 = sägenfisk), beteende = hur fisken drar i spänningsspelet (lugn ryck tung snabb vild),
-// bete = lägsta bete som fungerar (1 mask, 2 räka, 3 blänke, 4 glimmerjigg, 5 norrskensfluga),
+// bete = lägsta bete som fungerar (1 mask, 2 räka, 3 blänke, 4 glimmerjigg, 5 norrskensfluga, 6 sillbit),
 // natt: '' = alltid, n = bara på kvällen (18–06), a = bara när norrskenet brinner.
 const RADER = `
 abborre|Abborre|Perch|z1|perch|M|1|0.1|0.9|ryck|1|
@@ -67,6 +68,26 @@ spokmort|Spökmört|Ghost Roach|z6|roach|S|3|0.2|0.8|snabb|3|n
 fossilsik|Fossilsik|Fossil Whitefish|z6|whitefish|M|4|1|4|tung|4|
 urgadda|Urgädda|Elder Pike|z6|pike|XL|4|5|16|vild|4|
 djupkungen|Djupkungen|The Deep King|z6|burbot|XL|5|8|22|tung|5|a
+sill|Sill|Herring|z7|minnow|S|1|0.05|0.3|snabb|2|
+skarpsill|Skarpsill|Sprat|z7|minnow|S|1|0.01|0.03|snabb|2|
+lodda|Lodda|Capelin|z7|minnow|S|1|0.02|0.06|snabb|2|
+vitling|Vitling|Whiting|z7|cod|M|1|0.2|1|ryck|2|
+torsk|Torsk|Cod|z7|cod|L|2|1|10|tung|3|
+skrubba|Skrubbskädda|Flounder|z7|flat|M|2|0.3|2|lugn|2|
+tanglake|Tånglake|Eelpout|z7|eel|M|2|0.1|0.5|lugn|2|
+stenbit|Stenbit|Lumpsucker|z7|lump|M|3|1|5|tung|4|
+kolja|Kolja|Haddock|z8|cod|L|2|0.5|4|ryck|3|
+sej|Sej|Saithe|z8|cod|L|2|1|8|snabb|3|
+lyrtorsk|Lyrtorsk|Pollack|z8|cod|L|2|1|7|snabb|3|
+polartorsk|Polartorsk|Polar Cod|z8|cod|S|2|0.05|0.3|snabb|3|n
+rodspatta|Rödspätta|Plaice|z8|flat|M|2|0.3|3|lugn|3|
+kungsfisk|Kungsfisk|Redfish|z8|perch|M|3|0.5|3|ryck|4|
+havskatt|Havskatt|Wolffish|z8|wolf|L|3|2|12|vild|4|
+piggvar|Piggvar|Turbot|z9|flat|L|3|2|12|tung|5|
+frostsej|Frostsej|Frost Saithe|z9|cod|L|3|2|10|snabb|5|
+halleflundra|Hälleflundra|Halibut|z9|flat|XL|4|10|40|tung|6|
+norrskenstorsk|Norrskenstorsk|Aurora Cod|z9|cod|L|4|3|12|vild|6|a
+ishavshajen|Ishavshajen|The Arctic Shark|z9|shark|XL|5|40|120|tung|6|a
 `;
 export const FISKAR = RADER.trim().split('\n').map((r, i) => {
   const [id, sv, en, zon, form, stl, rar, kmin, kmax, typ, bete, natt] = r.split('|');
