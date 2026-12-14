@@ -4,6 +4,7 @@ import { save, persist } from './state.js';
 import { FISKAR, FISK } from './fiskar.js';
 import { owns } from './kop.js';
 import { DEC } from './i18n.js';
+import { stat, presReady } from './prestationer.js';
 
 export const MIN = 60000, HOUR = 3600000, DAY = 864e5;
 
@@ -143,6 +144,9 @@ export function addCatch(f, g) {
   questEvent('fisk', 1, f);
   if (g >= 2000) questEvent('stor', 1, f);
   if (f.rar >= 2) questEvent('ovanlig', 1, f);
+  if (st >= 3) questEvent('stjarna', 1, f);
+  questEvent('art', 1, f);
+  if (ZONE[f.zon]?.lake === 'f') { questEvent('fjord', 1, f); questEvent('fjordart', 1, f); if (g >= 3000) questEvent('fjordstor', 1, f); }
   persist();
   return out;
 }
@@ -151,7 +155,7 @@ export const newSpeciesBonus = (f) => [0, 10, 25, 60, 150, 500][f.rar];
 export const bucketValue = (list = save.bucket) => list.reduce((a, [i, g]) => a + priceFor(FISKAR[i], g), 0);
 export function sellAll() {
   const v = bucketValue(); if (!v) return 0;
-  save.coins += v; save.bucket = []; questEvent('salj', v); persist();
+  save.coins += v; save.bucket = []; questEvent('salj', v); stat('salt', v); persist();
   return v;
 }
 
@@ -162,12 +166,12 @@ export function smokeStart(now = Date.now()) {
   const best = save.bucket.map((x, k) => [k, priceFor(FISKAR[x[0]], x[1])]).sort((a, b) => b[1] - a[1]).slice(0, SMOKE_MAX).map(([k]) => k);
   const fisk = best.map((k) => save.bucket[k]);
   save.bucket = save.bucket.filter((_, k) => !best.includes(k));
-  save.smoker = { klar: now + SMOKE_TIME, fisk }; persist();
+  save.smoker = { klar: now + SMOKE_TIME, fisk }; questEvent('rok', fisk.length); persist();
   return fisk.length;
 }
 export const smokeReady = (now = Date.now()) => !!save.smoker && now >= save.smoker.klar;
 export const smokeValue = () => (save.smoker ? save.smoker.fisk.reduce((a, [i, g]) => a + priceFor(FISKAR[i], g, true), 0) : 0);
-export function smokeCollect(now = Date.now()) { if (!smokeReady(now)) return 0; const v = smokeValue(); save.coins += v; save.smoker = null; questEvent('salj', v); persist(); return v; }
+export function smokeCollect(now = Date.now()) { if (!smokeReady(now)) return 0; const v = smokeValue(); save.coins += v; save.smoker = null; questEvent('salj', v); stat('salt', v); persist(); return v; }
 
 // ---------- hålen och saxarna ----------
 export const SLOTS = 5;
@@ -248,33 +252,58 @@ export function buildCabin() {
   save.cabin++; persist(); return 'ok';
 }
 // ---------- dagens fångstuppdrag (samma för alla: dagnumret avgör) ----------
+// Fyra svårighetssteg efter hur många fiskar man landat (0–40, 41–150, 151–400, över 400). Klarar man alla tre
+// uppdragen får man dagens bonus. ok: uppdraget kan bara komma när spelaren kan klara det.
 const QTYPES = [
-  { typ: 'fisk', mal: [5, 8, 12], text: 'Landa {0} fiskar', pris: [40, 70, 110] },
-  { typ: 'ovanlig', mal: [2, 3, 4], text: 'Fånga {0} ovanliga fiskar', pris: [60, 90, 130] },
-  { typ: 'stor', mal: [1, 1, 1], text: 'Fånga {0} fisk över 2 kg', pris: [90, 110, 140] },
-  { typ: 'salj', mal: [100, 250, 500], text: 'Sälj fisk för {0} mynt', pris: [40, 70, 110] },
-  { typ: 'saxar', mal: [2, 2, 3], text: 'Ta in saxarnas fångst {0} gånger', pris: [40, 60, 60] },
-  { typ: 'borra', mal: [2, 2, 3], text: 'Borra {0} nya hål', pris: [30, 50, 70] },
+  { typ: 'fisk', mal: [5, 8, 12, 18], text: 'Landa {0} fiskar', pris: [40, 70, 110, 160] },
+  { typ: 'ovanlig', mal: [2, 3, 4, 6], text: 'Fånga {0} ovanliga fiskar', pris: [60, 90, 130, 190] },
+  { typ: 'stor', mal: [1, 1, 1, 2], text: 'Fånga {0} fisk över 2 kg', pris: [90, 110, 140, 220] },
+  { typ: 'salj', mal: [100, 250, 500, 1000], text: 'Sälj fisk för {0} mynt', pris: [40, 70, 110, 160] },
+  { typ: 'saxar', mal: [2, 2, 3, 4], text: 'Ta in saxarnas fångst {0} gånger', pris: [40, 60, 60, 90] },
+  { typ: 'borra', mal: [2, 2, 3, 4], text: 'Borra {0} nya hål', pris: [30, 50, 70, 90] },
+  { typ: 'art', mal: [3, 4, 5, 6], text: 'Fånga {0} olika arter', pris: [50, 80, 110, 160] },
+  { typ: 'perfekt', mal: [2, 3, 5, 8], text: 'Landa {0} fiskar i det gröna', pris: [50, 80, 120, 170] },
+  { typ: 'stjarna', mal: [1, 1, 2, 3], text: 'Fånga {0} fisk med tre stjärnor', pris: [80, 100, 140, 200], ok: () => save.caught >= 10 },
+  { typ: 'rok', mal: [3, 5, 8, 10], text: 'Lägg {0} fiskar i rökeriet', pris: [40, 60, 90, 120], ok: () => save.cabin >= 3 },
+  // Ishavsfjorden: när fjorden är öppen är första uppdraget alltid ett fjorduppdrag
+  { typ: 'fjord', fjord: true, mal: [3, 5, 8, 12], text: 'Fånga {0} fiskar i Ishavsfjorden', pris: [70, 110, 160, 220], ok: () => fjordUppdrag() },
+  { typ: 'fjordart', fjord: true, mal: [2, 3, 4, 5], text: 'Fånga {0} olika arter i Ishavsfjorden', pris: [80, 120, 170, 240], ok: () => fjordUppdrag() },
+  { typ: 'fjordstor', fjord: true, mal: [1, 1, 2, 3], text: 'Fånga {0} fjordfisk över 3 kg', pris: [100, 140, 200, 280], ok: () => fjordUppdrag() },
 ];
+const fjordUppdrag = () => ZONES.some((z) => ZONE[z.id].lake === 'f' && zoneOpen(z.id));   // fjorduppdragen: någon fjordzon öppen
+export const DAILY_BONUS = [40, 70, 110, 160];
+export const questLevel = () => Math.min(3, (save.caught > 40 ? 1 : 0) + (save.caught > 150 ? 1 : 0) + (save.caught > 400 ? 1 : 0));
 export function quests(dn = dayNo()) {
   if (save.quests?.dag === dn) return save.quests.lista;
-  const h = hash(dn * 13 + 5), used = new Set(), lista = [];
+  const h = hash(dn * 13 + 5), used = new Set(), lista = [], lv = questLevel();
+  const free = (x) => !used.has(x.typ) && (!x.ok || x.ok());
+  const fj = QTYPES.filter((x) => x.fjord && free(x));
+  if (fj.length) { const q = fj[h % fj.length]; used.add(q.typ); lista.push({ typ: q.typ, mal: q.mal[lv], pris: q.pris[lv], n: 0, tagen: false }); }
   for (let i = 0; lista.length < 3 && i < 12; i++) {
-    let q = QTYPES[(h >>> (i * 3)) % QTYPES.length]; if (used.has(q.typ)) q = QTYPES.find((x) => !used.has(x.typ));
+    let q = QTYPES[(h >>> (i * 3)) % QTYPES.length]; if (!free(q)) q = QTYPES.find(free);
+    if (!q) break;
     used.add(q.typ);
-    const lv = Math.min(2, (save.caught > 40 ? 1 : 0) + (save.caught > 150 ? 1 : 0));
     lista.push({ typ: q.typ, mal: q.mal[lv], pris: q.pris[lv], n: 0, tagen: false });
   }
-  save.quests = { dag: dn, lista }; persist();
+  save.quests = { dag: dn, lista, lv, bonus: false }; persist();
   return lista;
 }
 export const questText = (q) => QTYPES.find((x) => x.typ === q.typ)?.text || '';
-export function questEvent(typ, n = 1) {
+export function questEvent(typ, n = 1, f) {
   const L = quests();
-  for (const q of L) if (q.typ === typ && !q.tagen) q.n = Math.min(q.mal, q.n + n);
+  for (const q of L) {
+    if (q.typ !== typ || q.tagen) continue;
+    if (typ === 'art' || typ === 'fjordart') { const ids = (q.ids ||= []); if (!f || ids.includes(f.id)) continue; ids.push(f.id); }
+    q.n = Math.min(q.mal, q.n + n);
+  }
 }
-export const questsReady = () => quests().filter((q) => q.n >= q.mal && !q.tagen).length;
-export function claimQuest(k) { const q = quests()[k]; if (!q || q.tagen || q.n < q.mal) return 0; q.tagen = true; save.coins += q.pris; persist(); return q.pris; }
+// dagens bonus: alla tre uppdragen hämtade
+export const bonusValue = () => DAILY_BONUS[save.quests?.lv ?? questLevel()] || DAILY_BONUS[0];
+export const bonusReady = () => { const L = quests(); return L.length > 0 && L.every((q) => q.tagen) && !save.quests.bonus; };
+export function claimBonus() { if (!bonusReady()) return 0; save.quests.bonus = true; const v = bonusValue(); save.coins += v; persist(); return v; }
+// pricken på uppdragsknappen: uppdrag, dagens bonus och prestationer att hämta
+export const questsReady = () => quests().filter((q) => q.n >= q.mal && !q.tagen).length + (bonusReady() ? 1 : 0) + presReady();
+export function claimQuest(k) { const q = quests()[k]; if (!q || q.tagen || q.n < q.mal) return 0; q.tagen = true; save.coins += q.pris; stat('uppdrag'); persist(); return q.pris; }
 
 // ---------- spänningsspelet: hur fisken drar ----------
 // typ → { pull: grunddrag, spike: ryckens storlek, freq: hur ofta, speed: svängningens fart }

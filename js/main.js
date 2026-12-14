@@ -24,6 +24,8 @@ import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V } from './vanner.js';
 import { MORE } from './more.js';
 import { owns } from './kop.js';
+import { stat, newlyReached, presInit } from './prestationer.js';
+import { questEvent } from './game.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -76,6 +78,9 @@ const G = {
   // en fisk är landad med pimpelspöt
   landed(f, g) {
     save.caught++;
+    if (fightMax < 0.9) { stat('perfekt'); questEvent('perfekt', 1); }   // nålen nådde aldrig det röda
+    fightRef = null; fightMax = 0;
+    if (auroraNow()) stat('norrsken');
     const r = addCatch(f, g);
     const bonus = r.ny ? newSpeciesBonus(f) : 0;
     if (bonus) save.coins += bonus;
@@ -99,6 +104,7 @@ const G = {
   collect() {
     const w = waiting(); if (!w.n) return;
     const list = collectLines();
+    stat('saxar');
     let bonus = 0; for (const x of list) if (x.ny) bonus += newSpeciesBonus(x.f);
     if (bonus) { save.coins += bonus; persist(); }
     play('collect'); setTimeout(() => play('flop'), 300);
@@ -169,7 +175,10 @@ window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 // ---------- rita ----------
-let last = performance.now(), ambT = 14, aurWas = null;
+let last = performance.now(), ambT = 14, aurWas = null, presT = 2;
+// högsta spänningen i pågående kamp (lake.js visar sin kamp i window.__fa.F) → «utan att nålen når det röda»
+let fightRef = null, fightMax = 0;
+presInit();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -179,6 +188,7 @@ function frame(now) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
   G.scene?.draw(ctx, dt);
+  const Fk = window.__fa?.F; if (Fk?.ph === 'fight') { if (Fk !== fightRef) { fightRef = Fk; fightMax = 0; } fightMax = Math.max(fightMax, Fk.T); }
   G.menus.draw(ctx, dt);
   if (G.flash) {
     G.flash.life -= dt;
@@ -191,6 +201,15 @@ function frame(now) {
   const aur = auroraNow();
   if (aurWas === false && aur) { play('aurora'); lake.say?.(t('Norrskenet tänds! Nu nappar de sällsynta arterna.'), 4); G.st8Once('norrsken_sett'); }
   aurWas = aur;
+  // nya prestationer: en gång i sekunden, när ingen ruta är öppen och man inte fiskar
+  presT -= dt;
+  if (presT <= 0) {
+    presT = 1;
+    if (G.sceneName === 'lake' && !G.menus.open && !lake.fishing) {
+      const nya = newlyReached();
+      if (nya.length) { play('coins'); lake.say?.(nya.length > 1 ? t('{0} nya prestationer! Hämta mynten under uppdragen.', nya.length) : t('Ny prestation! Hämta mynten under uppdragen.'), 3.5); }
+    }
+  }
   requestAnimationFrame(frame);
 }
 
