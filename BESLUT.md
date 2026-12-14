@@ -99,7 +99,7 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
   - Ett fjärde svårighetssteg för spelare med över 400 fiskar.
   - Dagens bonus när alla tre är hämtade (40–160 mynt).
 - **Fjorden:** tre fjorduppdrag. När en fjordzon är öppen är dagens första uppdrag alltid ett fjorduppdrag.
-- **Balans:** prestationerna ger 17 000 mynt för allt, inklusive Mästerfiskaren. De är utspridda över hundratals fiskar
+- **Balans:** prestationerna ger 19 080 mynt för allt, inklusive Mästerfiskaren. De är utspridda över hundratals fiskar
   och dagar, så köpen behåller sitt värde. Mynthinken (2 000 mynt) motsvarar ungefär guldsteget för arter plus fjorden.
 - «I det gröna» betyder att nålen aldrig nådde det röda under kampen. Det mäts i main.js via `window.__fa.F`, eftersom
   lake.js ändras i v1.1.
