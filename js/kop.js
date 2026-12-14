@@ -6,10 +6,10 @@ export const KOP_KEY = 'frostline.kop';
 
 // usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)
 export const PRODUCTS = {
-  polarnatt: { once: true, usd: '$2.99', coins: 500, name: 'Startpaket Polarnatt', desc: 'Järnborr, en extra sax och 500 mynt', icon: 'polar' },
-  vedkamin: { once: true, usd: '$4.99', name: 'Vedkaminen', desc: 'Saxarna får fånga dubbelt så mycket medan du är borta, för alltid', icon: 'wood' },
-  djupsjon: { once: true, usd: '$3.99', name: 'Sjökort: Djupsjön', desc: 'Öppnar Djupsjön direkt med 15 nya arter', icon: 'chart' },
-  mynthink: { usd: '$1.99', coins: 2000, name: 'Mynthink', desc: '2 000 mynt till bättre borr, bete och stugan', icon: 'coinbag' },
+  polarnatt: { once: true, usd: '2.99 USD', coins: 500, name: 'Startpaket Polarnatt', desc: 'Järnborr, en extra sax och 500 mynt', icon: 'polar' },
+  vedkamin: { once: true, usd: '4.99 USD', name: 'Vedkaminen', desc: 'Saxarna får fånga dubbelt så mycket medan du är borta, för alltid', icon: 'wood' },
+  djupsjon: { once: true, usd: '3.99 USD', name: 'Sjökort: Djupsjön', desc: 'Öppnar Djupsjön direkt med 15 nya arter', icon: 'chart' },
+  mynthink: { usd: '1.99 USD', coins: 2000, name: 'Mynthink', desc: '2 000 mynt till bättre borr, bete och stugan', icon: 'coinbag' },
 };
 export const ORDER = ['polarnatt', 'vedkamin', 'djupsjon', 'mynthink'];
 

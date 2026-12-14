@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fonts = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/manifest-c.json'), 'utf8')).fonts;
 const glyphSet = (f) => new Set([' ', ...(Array.isArray(f.glyphs) ? f.glyphs.map((g) => g.ch ?? g.c ?? g) : typeof f.glyphs === 'string' ? [...f.glyphs] : Object.keys(f.glyphs))]);
 const GL = glyphSet(fonts.font_med);
-const missing = (s) => [...new Set([...s].filter((ch) => ch !== '\n' && !GL.has(ch)))];
+const missing = (s) => [...new Set([...s.replace(/\{\d\}/g, '')].filter((ch) => ch !== '\n' && !GL.has(ch)))];
 const show = (chs) => chs.map((ch) => `«${ch}» U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`).join(' ');
 const ph = (s) => (s.match(/\{\d\}/g) || []).sort().join('');
 

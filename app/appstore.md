@@ -9,44 +9,47 @@ Frostline Angler
 
 **Subtitle**
 ```
-Led regnet till takträdgården
+Mysigt pimpelfiske vid stugan
 ```
 
 **Promotional Text**
 ```
-Vrid kopparrännor, fäll ut stora blad och öppna luckor så att varje regndroppe hittar fram till de törstiga plantorna på Drizzlewicks tak. Odla sedan ditt eget växthus.
+Borra ett hål, sänk pimpeln och känn nappet. 60 arter under isen, saxar som fiskar medan du är borta och ett norrsken som väcker de mest sällsynta fiskarna.
 ```
 
 **Description**
 ```
-Frostline Angler är ett lugnt vattenpussel i pixelstil. I den regniga staden Drizzlewick odlar grannarna små trädgårdar på varje tak, men regnet rinner alltid åt fel håll. Du är Wren, takrörmokaren i gul regnrock. Tryck för att vrida rännor, fälla blad och öppna luckor, släpp sedan regnet och se varje droppe rulla längs vägen du byggt.
+Frostline Angler är ett mysigt isfiskespel i pixelgrafik. Morfar har lämnat sin röda stuga vid en frusen sjö i norr till dig. Borra hål i isen, sänk pimpeln och dra upp abborre, gädda, röding och 57 andra arter, ett lugnt kast i taget.
 
-BYGG VÄGEN, SLÄPP SEDAN REGNET
-Varje tak är ett litet pussel. Se var krukorna står, vrid bitarna och tryck på Släpp regnet. Vattnet rinner på riktigt: dropparna rullar längs rännorna, studsar mot bladen och fyller krukorna en efter en. När alla krukor är fulla blommar taket.
+KÄNN FISKEN PÅ LINAN
+Tryck på FISKA för att sänka linan. När fisken nappar håller du fingret på skärmen för att rulla in och håller nålen i det gröna. Håll för hårt så brister linan, släpp för länge så slinker fisken. Varje art drar på sitt sätt: lugn mört, ryckig abborre, tung sutare och vild öring.
 
-FYRA KVARTER, FYRA NYA BITAR
-Kopparbacken lär ut rännorna. Bladgränd har stora blad som fälls ut och ihop, Luckhusen har luckor som delar vattnet åt båda hållen och Stuprörstorget har snurrande stuprör som sprutar vattnet åt sidan. 60 tak i grundspelet, alla bevisat lösbara.
+SAXAR SOM FISKAR MEDAN DU ÄR BORTA
+Sätt ut saxar i isen så fortsätter de fiska när appen är stängd. Kom tillbaka till en hink fisk på isen, sälj den i Ingas strandkiosk eller rök den för dubbla priset.
 
-TRE STJÄRNOR I GULDKANNAN
-Fyll alla krukor så räddar du taket. Fånga de sista dropparna i guldkannan också, så får du alla tre stjärnorna.
+60 ARTER, TVÅ SJÖAR, EN JOURNAL
+Norrsjön har fyra zoner, från det sandiga Grundet till det glittrande Silverviken. Djupsjön har två till, med arter som inte finns någon annanstans. Varje ny fisk hamnar i journalen med rekordvikt och stjärnor. Hittar du alla fem sägenfiskar?
 
-DITT EGET VÄXTHUS
-Varje räddat tak ger frön. Plantera solrosor, tomater, rosor, regnliljor och mer i ditt växthus högst upp i staden. De växer i verklig tid medan du är borta, och du skördar dem för fler frön.
+NORRSKENET
+Fyra kvällar i veckan brinner norrskenet över sjön från klockan 19. Då vaknar de sällsynta fiskarna, och Silvergäddan stiger ur djupet.
 
-DAGENS SKUR
-Ett nytt tak varje dag, samma för alla. Dela ditt resultat utan att avslöja lösningen och jämför med vänner med en enkel vänkod.
+BYGG UT MORFARS STUGA
+Tänd kaminen, sätt in ett fönster, bygg ett rökeri och till sist ett helt litet fiskeläge vid bryggan. Varje steg ger något nytt på isen.
 
-GJORT FÖR LUGNT SPELANDE
-Ingen klocka, inga liv och ingen reklam. Börja om ett tak så ofta du vill. Fastnat? Ett tips visar en bit som står fel.
+VARJE DAG PÅ ISEN
+Tre nya uppdrag om dagen, en daglig gåva med en förlåtande svit och dagens storfisk att jämföra med vänner via en enkel vänkod.
 
-Inget konto behövs. Köpen är frivilliga: alla tak i grundspelet och Dagens skur är gratis. Svenska och engelska.
+GJORT FÖR LUGNT SPEL
+Inga tider att slå, inga liv och ingen reklam. Några minuter på isen när du vill.
+
+Inget konto behövs. Köpen är frivilliga: alla 60 arter, båda sjöarna och alla uppgraderingar går att nå genom att spela. Svenska och engelska.
 
 Gjort av 8bitcat.
 ```
 
 **Keywords**
 ```
-vatten,regn,pussel,fysik,rör,ränna,trädgård,växthus,växter,pixel,mysigt,lugnt,dagens,hjärngympa
+fiske,isfiske,pimpla,fisk,mysig,vinter,stuga,sjö,norrsken,pixel,samla,lugn,offline,angler,idle
 ```
 
 **Support URL**

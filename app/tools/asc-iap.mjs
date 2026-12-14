@@ -1,6 +1,6 @@
 // Frostline Angler köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // santa-surfer/app/tools/asc-iap.mjs. Priser i USD med USA som basland (Apple räknar om övriga länder), priserna
-// ur betalplanen i KONCEPT.md. Alla länder utom Kina. Spelets sida: js/kop.js (PRODUCTS) + js/shop.js.
+// ur betalplanen i KONCEPT.md. Alla länder utom Kina. Spelets sida: js/kop.js (PRODUCTS) + js/menus.js (butiken).
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
 // (köpen följer med 1.0 i samma reviewSubmission: node app/tools/asc-app.mjs skicka).
 //   node app/tools/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846837547';   // Frostline Angler
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/shot.mjs --en --size iap --only butik)
-const REVIEW = 'Open the shop with the shop button (the stall) in the round button row on the start screen. Storm District (non-consumable) opens a fifth district with 30 extra hard roofs and its own thunderstorm theme; it is the last page of the city map (city button, arrow to the right four times) and shows a button to the shop. Greenhouse Floor (non-consumable) adds a second floor with six more boxes in the greenhouse (house button) and makes everything grow twice as fast. Raincoat (consumable) gives 10 hints and 300 seeds; a hint is used with the water drop button at the top right of a roof and shows one piece that is set wrong. Non-consumables can be restored with Restore purchases in the shop. The 60 roofs of the base game and the Daily Shower are free and can be finished without buying anything. No account needed.';
+const REVIEW = 'Open the shop with the shop button (the sixth round button in the bottom row of the lake screen). Polar Night Starter Pack (non-consumable) gives the iron drill, one extra tip-up and 500 coins; from the third session it is also offered in the shore kiosk (tap the kiosk on the right) for 72 hours. Wood Stove (non-consumable) doubles how many fish the tip-ups can catch while the player is away (the ice box limit). Deep Lake Chart (non-consumable) opens the two zones of Deep Lake on the lake chart (map button) right away; without it they open by playing (polar drill and 26 species). Coin Bucket (consumable) gives 2,000 coins to spend in the kiosk. Non-consumables can be restored with Restore purchases in the shop. All 60 species, both lakes and every upgrade can be reached without buying anything. No account needed.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -43,12 +43,14 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 // ---------- köpen (1.0, betalplanen i KONCEPT.md; innehållet som i js/kop.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
 const PFX = 'io.eightbitcat.frostlineangler.';
 const PRODUKTER = [
-  { sku: PFX + 'storm', typ: 'NON_CONSUMABLE', usd: 7.99, loc: {
-    'en-US': ['Storm District', '30 extra hard roofs in a thunderstorm'], sv: ['Stormkvarteret', '30 extra svåra tak i åskvädret'] } },
-  { sku: PFX + 'floor', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
-    'en-US': ['Greenhouse Floor', 'Six more boxes, everything grows 2x'], sv: ['Växthusvåning', 'Sex lådor till, allt växer dubbelt'] } },
-  { sku: PFX + 'raincoat', typ: 'CONSUMABLE', usd: 2.99, loc: {
-    'en-US': ['Raincoat', '10 hints and 300 seeds'], sv: ['Regnrock', '10 tips och 300 frön'] } },
+  { sku: PFX + 'polarnatt', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
+    'en-US': ['Polar Night Starter Pack', 'Iron drill, extra tip-up and 500 coins'], sv: ['Startpaket Polarnatt', 'Järnborr, en extra sax och 500 mynt'] } },
+  { sku: PFX + 'vedkamin', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
+    'en-US': ['Wood Stove', 'Tip-ups catch twice as much while away'], sv: ['Vedkaminen', 'Saxarna fångar dubbelt medan du är borta'] } },
+  { sku: PFX + 'djupsjon', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
+    'en-US': ['Deep Lake Chart', 'Opens Deep Lake with 15 new species'], sv: ['Sjökort: Djupsjön', 'Öppnar Djupsjön med 15 nya arter'] } },
+  { sku: PFX + 'mynthink', typ: 'CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Coin Bucket', '2,000 coins for drills, bait and the cabin'], sv: ['Mynthink', '2 000 mynt till borr, bete och stugan'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
