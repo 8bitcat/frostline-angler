@@ -91,3 +91,18 @@ Priserna följer butiken: 1,99 / 2,99 / 3,99 / 4,99. Befintliga köp ändras int
 ## Släpp
 Bygget går via `_lock/BYGGKO.md` och sedan TestFlight. Inskicket sker med AFTER_APPROVAL och med de tre nya köpen,
 när 1.0 inte längre ligger i granskning.
+
+## Checklista när 1.1 släpps
+1. 1.0.1-självuppdateringen släpps från **master** med `tools/slapp.mjs`, som skriver `version.json`. Den har språken, nappen
+   och AI-ljudet. Gör det före sammanslagningen nedan, så att master fortfarande är 1.0-kompatibel.
+2. När 1.0 är godkänd:
+   - Skapa 1.1 i ASC.
+   - `node app/tools/asc-iap.mjs allt` skapar de tre nya köpen.
+   - `asc-gamecenter.mjs allt`.
+   - `asc-app.mjs` med texter på 15 språk.
+3. Bygg via BYGGKO och lägg ut i TestFlight. Skicka in med AFTER_APPROVAL och de nya köpen i samma reviewSubmission.
+4. När 1.1 är godkänd:
+   - Slå ihop v1.1 med master.
+   - Därefter skriver `tools/slapp.mjs` till `version-1.1.json`. `version.json` rörs aldrig mer.
+5. Sätt `NY_VARLD` i server/wrangler.toml till dagen då 1.1 släpps, och kör `bash tools/server-deploy.sh`.
+6. In-App Event «Fjorden öppnar» (`asc-event.mjs`) med start samma dag.
