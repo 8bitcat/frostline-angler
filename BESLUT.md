@@ -59,3 +59,12 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
 - 2.1(a): spelet startar utan nät (allt ligger i appen; servern behövs bara för vänner).
 - 2.1 ATT: ingen ATT, ingen IDFA. 3.1.1: köpen följer med versionen. Kina avstängt (174 länder).
 - Förlagans ikon/startbild: utbytta mot Frostlines (AppIcon-512@2x och Splash) före första bygget.
+
+## Inskicket (2026-12-14)
+- **1.0 bygge 1 inskickad till App Review** (inskick 27396c54, AFTER_APPROVAL) med köpen polarnatt, vedkamin, djupsjon
+  och mynthink i samma reviewSubmission.
+- **AI-ljudet:** ljudjobbet ligger redan i grafikkortets kö (job-000049, gpu:33, fa_kedja.sh startad och väntar själv).
+  När det är klart väljs ljuden med ai-ljud/fa_valj.py och släpps som självuppdatering med tools/slapp.mjs efter
+  godkännandet (tornet 08:20).
+- **15 språk:** spelet har svenska och engelska. De 13 språk som fattas läggs till i appen (i18n) och i App Store-texterna
+  i nästa självuppdatering eller version, enligt tornets regelkoll 08:20. Inskicket väntade inte på det.
