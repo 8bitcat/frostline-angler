@@ -127,7 +127,7 @@ export const EN = {
   "Järnborr": "Iron Drill",
   "Järnborr, en extra sax och 500 mynt": "Iron drill, an extra tip-up and 500 coins",
   "Järnborr, en extra sax och 500 mynt. Finns i kiosken i 72 timmar.": "Iron drill, an extra tip-up and 500 coins. In the kiosk for 72 hours.",
-  "Järnborr, en sax och 500 mynt • {0} h kvar": "Iron drill, a tip-up and 500 coins • {0} h left",
+  "{0} h kvar": "{0} h left",
   "Järnborren, en extra sax och 500 mynt är dina.": "The iron drill, an extra tip-up and 500 coins are yours.",
   "Kallkällan": "Cold Spring",
   "Kaminen": "The Stove",

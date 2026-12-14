@@ -148,7 +148,7 @@ export function makeMenus(G) {
         const s = spr('fish_' + f.id), fx = cx + (cw >> 1) - ((s?.w || 16) >> 1), fy = cy + 14 - ((s?.h || 8) >> 1);
         if (j) draw(c, 'fish_' + f.id, fx, fy); else silhouette(c, 'fish_' + f.id, fx, fy);
         text(c, fit(j ? fishName(f) : '???', cw - 6, 'small'), cx + (cw >> 1), cy + 25, { font: 'small', align: 'center', color: j ? C.ink : C.grey });
-        if (j) for (let k = 0; k < 3; k++) draw(c, k < j.s ? 's_star' : 's_lock', cx + (cw >> 1) - 13 + k * 9, cy + 32) || 0;
+        if (j) for (let k = 0; k < 3; k++) { if (k >= j.s) c.globalAlpha = 0.25; draw(c, 's_star', cx + (cw >> 1) - 13 + k * 9, cy + 32); c.globalAlpha = 1; }
         else if (f.natt === 'a') draw(c, 's_star', cx + (cw >> 1) - 4, cy + 32);
         ui.hit(cx, cy, cw, chh, () => { jsel = on ? null : f.i; play('page'); }, { sound: false });
       });
@@ -203,12 +203,14 @@ export function makeMenus(G) {
           else if (smokeReady(now)) { text(c, t('Den rökta fisken är klar!'), p.x + 24, ry + 5, { color: C.ink }); button(c, p.x + 24, ry + 17, p.w - 28, 20, t('Sälj rökt fisk: +{0}', fmtNum(smokeValue())), () => { const k = smokeCollect(); if (k) { play('coins'); say(t('+{0} mynt!', fmtNum(k))); } }, { color: 'yellow', icon: 'coin', font: 'med' }); }
           else { const mins = Math.ceil((save.smoker.klar - now) / MIN); text(c, t('Fisken röks …'), p.x + 24, ry + 5, { color: C.ink }); text(c, t('Klar om {0} min ({1} fiskar)', mins, save.smoker.fisk.length), p.x + 24, ry + 18, { font: 'small', color: C.blue2 }); bar(c, p.x + 24, ry + 28, p.w - 32, 1 - (save.smoker.klar - now) / HOUR); }
         } else if (r === 'starter') {
-          nine(c, 'panel_knit', p.x, ry, p.w, RH - 3);
-          icon(c, 'polar', p.x + 4, ry + 4);
-          text(c, t('Startpaket Polarnatt'), p.x + 24, ry + 5, { color: C.paper, outline: C.ink });
+          nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
+          c.fillStyle = C.terra; c.fillRect(p.x + 3, ry + 3, 3, RH - 9);
+          icon(c, 'polar', p.x + 7, ry + 5);
+          text(c, fit(t('Startpaket Polarnatt'), p.w - 90), p.x + 26, ry + 5, { color: C.terra });
           const left = Math.max(0, (G.starterEnds() - Date.now()) / HOUR);
-          text(c, t('Järnborr, en sax och 500 mynt • {0} h kvar', Math.ceil(left)), p.x + 24, ry + 18, { font: 'small', color: C.paper, outline: C.ink });
-          button(c, p.x + p.w - 60, ry + 22, 56, 18, priceText('polarnatt') || t('Visa'), () => M.show('shop', 'polarnatt'), { color: 'yellow', font: 'small' });
+          para(c, t('Järnborr, en extra sax och 500 mynt'), p.x + 26, ry + 16, p.w - 90, { font: 'small', color: C.blue2, lh: 8 });
+          text(c, t('{0} h kvar', Math.ceil(left)), p.x + p.w - 32, ry + 5, { font: 'small', align: 'center', color: C.terra });
+          button(c, p.x + p.w - 60, ry + 16, 56, 20, priceText('polarnatt') || t('Visa'), () => M.show('shop', 'polarnatt'), { color: 'yellow', font: 'med' });
         } else {
           const u = r, can = save.coins >= u.price;
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
@@ -264,7 +266,7 @@ export function makeMenus(G) {
       const now = Date.now();
       if (save.cabin >= 2) {
         text(c, t('Norrsken de närmaste kvällarna:'), p.x + 6, yy, { font: 'small', color: C.ink });
-        for (let k = 0; k < 7; k++) { const dn = dayNo(now + k * DAY), on = auroraNight(dn), bx = p.x + 6 + k * ((p.w - 12) / 7); icon(c, on ? 'aurora' : 's_lock', bx, yy + 8) ; text(c, k === 0 ? t('i kväll') : dayName(now + k * DAY), bx + 8, yy + 26, { font: 'small', align: 'center', color: C.blue2 }); }
+        for (let k = 0; k < 7; k++) { const dn = dayNo(now + k * DAY), on = auroraNight(dn), bx = p.x + 6 + k * ((p.w - 12) / 7); if (on) icon(c, 'aurora', bx, yy + 8); else { c.globalAlpha = 0.2; icon(c, 'aurora', bx, yy + 8); c.globalAlpha = 1; } text(c, k === 0 ? t('i kväll') : dayName(now + k * DAY), bx + 8, yy + 26, { font: 'small', align: 'center', color: C.blue2 }); }
       } else {
         const na = nextAurora(now);
         para(c, na ? (na.k === 0 ? t('Norrskenet kommer i kväll kl 19.') : t('Bygg fönstret för att se vilka kvällar norrskenet kommer.')) : '', p.x + 6, yy, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });

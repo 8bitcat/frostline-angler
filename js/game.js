@@ -3,6 +3,7 @@
 import { save, persist } from './state.js';
 import { FISKAR, FISK } from './fiskar.js';
 import { owns } from './kop.js';
+import { LANG } from './i18n.js';
 
 export const MIN = 60000, HOUR = 3600000, DAY = 864e5;
 
@@ -105,7 +106,7 @@ export const grams = (f, w) => Math.round((f.kmin + (f.kmax - f.kmin) * w) * 100
 export const wnorm = (f, g) => Math.max(0, Math.min(1, (g / 1000 - f.kmin) / Math.max(0.001, f.kmax - f.kmin)));
 export const starsFor = (f, g) => { const w = wnorm(f, g); return w < 0.4 ? 1 : w < 0.8 ? 2 : 3; };
 export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1)));
-export const fmtKg = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 1 : 2) + ' kg' : g + ' g');
+export const fmtKg = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 1 : 2).replace('.', LANG === 'sv' ? ',' : '.') + ' kg' : g + ' g');
 
 // ---------- vilken fisk nappar ----------
 const RAR_W = [0, 60, 28, 9, 3, 0.7];
@@ -250,10 +251,10 @@ export function buildCabin() {
 const QTYPES = [
   { typ: 'fisk', mal: [5, 8, 12], text: 'Landa {0} fiskar', pris: [40, 70, 110] },
   { typ: 'ovanlig', mal: [2, 3, 4], text: 'Fånga {0} ovanliga fiskar', pris: [60, 90, 130] },
-  { typ: 'stor', mal: [1, 1, 2], text: 'Fånga {0} fisk över 2 kg', pris: [90, 90, 160] },
+  { typ: 'stor', mal: [1, 1, 1], text: 'Fånga {0} fisk över 2 kg', pris: [90, 110, 140] },
   { typ: 'salj', mal: [100, 250, 500], text: 'Sälj fisk för {0} mynt', pris: [40, 70, 110] },
-  { typ: 'saxar', mal: [1, 2, 2], text: 'Ta in saxarnas fångst {0} gånger', pris: [40, 60, 60] },
-  { typ: 'borra', mal: [1, 2, 3], text: 'Borra {0} nya hål', pris: [30, 50, 70] },
+  { typ: 'saxar', mal: [2, 2, 3], text: 'Ta in saxarnas fångst {0} gånger', pris: [40, 60, 60] },
+  { typ: 'borra', mal: [2, 2, 3], text: 'Borra {0} nya hål', pris: [30, 50, 70] },
 ];
 export function quests(dn = dayNo()) {
   if (save.quests?.dag === dn) return save.quests.lista;
