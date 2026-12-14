@@ -205,15 +205,18 @@ export function makeLake(G) {
       draw(ctx, skyN, 0, 0) && tileX(ctx, skyN, L.HZ - 150);
       if (sky !== 'day') tileX(ctx, 'stars', L.HZ - 150, 0, Math.floor(time * 1.3) % 2) && sky === 'night' && tileX(ctx, 'stars', L.HZ - 214, 0, Math.floor(time * 1.3 + 1) % 2);
       if (aur) { tileX(ctx, 'env_aurora', L.HZ - 118, time * 4, Math.floor(time * 2.5) % 6); }
-      tileX(ctx, 'hills', L.HZ - 46, 0);
       const fjord = ZONE[save.zone].lake === 'f';
-      if (!(fjord && tileX(ctx, night ? 'shore_f_night' : 'shore_f', L.HZ - 42, 0))) tileX(ctx, night ? 'shore_night' : 'shore', L.HZ - 42, 0);
+      // fjorden: klipporna och fyren täcker kullarna (bildens nederkant hamnar på HZ + 2, som sjöns strand)
+      if (!(fjord && tileX(ctx, night ? 'shore_f_night' : 'shore_f', L.HZ - 78, 0))) { tileX(ctx, 'hills', L.HZ - 46, 0); tileX(ctx, night ? 'shore_night' : 'shore', L.HZ - 42, 0); }
       // stugan (vid fjorden: sjöboden) och kiosken
-      const cabN = fjord ? (night ? 'boathouse_n' : 'boathouse_') + Math.max(1, save.bod) : (night ? 'cabin_n' : 'cabin_') + save.cabin, cs = spr(cabN);
-      if (fjord && !save.bod) ctx.globalAlpha = 0.35;
+      const cabN = fjord ? (night ? 'boathouse_n' : 'boathouse_') + save.bod : (night ? 'cabin_n' : 'cabin_') + save.cabin, cs = spr(cabN);
       drawFoot(ctx, cabN, 46, L.HZ + 4);
-      ctx.globalAlpha = 1;
-      if (fjord && save.bod >= 3 && cs && assets.points?.lighthouse_lamp) { const [lx, ly] = assets.points.lighthouse_lamp; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 3); draw(ctx, 'fx_glow', 46 - (cs.w >> 1) + lx - 8, L.HZ + 4 - cs.h + ly - 8); ctx.globalAlpha = 1; }
+      if (fjord && save.bod >= 1 && cs) {
+        const bx0 = 46 - (cs.w >> 1), by0 = L.HZ + 4 - cs.h, P = assets.points || {};
+        if (P.boathouse) draw(ctx, 'env_smoke', bx0 + P.boathouse[0] - 6, by0 + P.boathouse[1] - 28, Math.floor(time * 6));
+        // fyrens ljus blinkar i mörkret
+        if (save.bod >= 3 && night && P.lighthouse_lamp && Math.floor(time * 1.2) % 3 === 0) { ctx.fillStyle = 'rgba(255,236,150,0.55)'; ctx.fillRect(bx0 + P.lighthouse_lamp[0] - 3, by0 + P.lighthouse_lamp[1] - 3, 7, 7); }
+      }
       // röken: fotpunkten på skorstenens topp (manifest-a points, räknat från stugbildens övre vänstra hörn)
       if (!fjord && save.cabin >= 1 && cs) {
         const cx0 = 46 - (cs.w >> 1), cy0 = L.HZ + 4 - cs.h, P = assets.points || {};

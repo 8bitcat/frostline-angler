@@ -13,6 +13,8 @@ import {
   auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS,
 } from './game.js';
 import { eventInit, eventCatch } from './handelse.js';
+import { GC, gcLogin, gcScore } from './gamecenter.js';
+import { veckaMynt } from './game.js';
 import { makeLake, fishName } from './lake.js';
 import { makeMap } from './map.js';
 import { makeMenus } from './menus.js';
@@ -279,6 +281,15 @@ window.addEventListener('pagehide', () => { save.lastSeen = Date.now(); persist(
 { const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (!save.days.includes(k)) { save.days.push(k); if (save.days.length > 90) save.days.shift(); persist(); } }
 if (!save.firstAt) { save.firstAt = Date.now(); persist(); }
 eventInit();   // 1.1: «Fjorden öppnar» – sju dagar från första starten med 1.1
+// 1.1: Game Center – tyst inloggning, spelet väntar aldrig; topplistorna skickas när värdena har ändrats
+gcLogin();
+const gcSent = {};
+function gcRapport() {
+  const big = Object.values(save.journal).reduce((a, j) => Math.max(a, j.g | 0), 0);
+  for (const [b, v] of [[GC.lb.storsta, big], [GC.lb.arter, speciesCount()], [GC.lb.vecka, veckaMynt()]]) if (v > 0 && gcSent[b] !== v) { gcSent[b] = v; gcScore(b, v); }
+}
+G.gcRapport = gcRapport;
+setInterval(gcRapport, 20000);
 
 // ---------- start ----------
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }

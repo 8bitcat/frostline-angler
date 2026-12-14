@@ -158,9 +158,13 @@ export function addCatch(f, g) {
 // journalens belöning för en ny art
 export const newSpeciesBonus = (f) => [0, 10, 25, 60, 150, 500][f.rar];
 export const bucketValue = (list = save.bucket) => list.reduce((a, [i, g]) => a + priceFor(FISKAR[i], g), 0);
+// 1.1: mynt från försäljning den här veckan (Game Center-topplistan «Veckans fångst», veckan börjar måndag)
+export const veckaNr = (ms = Date.now()) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayNo(d.getTime()); };
+export function veckaSalj(v) { const w = veckaNr(); if (save.vecka?.v !== w) save.vecka = { v: w, n: 0 }; save.vecka.n += v; }
+export const veckaMynt = () => (save.vecka?.v === veckaNr() ? save.vecka.n : 0);
 export function sellAll() {
   const v = bucketValue(); if (!v) return 0;
-  save.coins += v; save.bucket = []; questEvent('salj', v); persist();
+  save.coins += v; save.bucket = []; veckaSalj(v); questEvent('salj', v); persist();
   return v;
 }
 
@@ -176,7 +180,7 @@ export function smokeStart(now = Date.now()) {
 }
 export const smokeReady = (now = Date.now()) => !!save.smoker && now >= save.smoker.klar;
 export const smokeValue = () => (save.smoker ? save.smoker.fisk.reduce((a, [i, g]) => a + priceFor(FISKAR[i], g, true), 0) : 0);
-export function smokeCollect(now = Date.now()) { if (!smokeReady(now)) return 0; const v = smokeValue(); save.coins += v; save.smoker = null; questEvent('salj', v); persist(); return v; }
+export function smokeCollect(now = Date.now()) { if (!smokeReady(now)) return 0; const v = smokeValue(); save.coins += v; save.smoker = null; veckaSalj(v); questEvent('salj', v); persist(); return v; }
 
 // ---------- hålen och saxarna ----------
 export const SLOTS = 5;

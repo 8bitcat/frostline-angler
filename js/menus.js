@@ -380,8 +380,8 @@ export function makeMenus(G) {
       dim(c);
       const w = PW(), h = Math.min(maxH(), 300), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Sjöboden'), close, 'panel_wood');
       nine(c, 'panel_paper', p.x, p.y, p.w, p.h);
-      const lvl = save.bod, s = spr('boathouse_' + Math.max(1, lvl));
-      if (s) { if (!lvl) c.globalAlpha = 0.35; c.drawImage(s.img, 0, 0, s.w, s.h, Math.round(p.x + (p.w - s.w * 2) / 2), p.y + 4, s.w * 2, s.h * 2); c.globalAlpha = 1; }
+      const lvl = save.bod, s = spr('boathouse_' + lvl);
+      if (s) c.drawImage(s.img, 0, 0, s.w, s.h, Math.round(p.x + (p.w - s.w * 2) / 2), p.y + 4, s.w * 2, s.h * 2);
       draw(c, 'sigge', p.x + p.w - 44, p.y + 4);
       const cy = p.y + 4 + (s ? s.h * 2 : 70) + 4;
       text(c, lvl ? t(BOD[lvl].name) : t('Sigges tomt vid fjorden'), x + w / 2, cy, { font: 'big', align: 'center', color: C.ink });

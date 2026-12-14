@@ -1,0 +1,43 @@
+{
+  "_om": "Game Center för Frostline Angler. Läses av app/tools/asc-gamecenter.mjs (koll | allt). id blir vendorIdentifier frostline.<id> i App Store Connect och i spelet (js/gamecenter.js, tabellen GC). Texter per språk: sv, en (= en-US) och fler spelspråk (de, fr, es, it, nl, pl, pt, fi, da, nb, tr, cs, id) eller ett ASC-språk som en-GB. Topplistor: format = INTEGER m.fl., sort = DESC|ASC, typ = BEST_SCORE|MOST_RECENT_SCORE, min/max = poänggränser (fusk stoppas av Apple), enhet/enhetEtt = suffix efter talet (plural/singular), recurring = {start (UTC, 2026-12-20T23:00:00Z = måndag 00:00 svensk tid), duration (ISO 8601 med tid, t.ex. PT168H – P7D avvisas), rule (bara FREQ=MINUTELY|HOURLY|DAILY;INTERVAL=n, en vecka = FREQ=DAILY;INTERVAL=7)}. Prestationer: {id, poang (högst 100, summa högst 1000), namn, fore (text innan den tagits), efter (text efteråt), dold (true = syns inte förrän den tagits), upprepbar, bild (PNG/JPEG 512x512 eller 1024x1024, sökväg från app/)}.",
+  "leaderboards": [
+    {
+      "id": "storsta",
+      "referens": "Största fisken (gram)",
+      "namn": { "sv": "Största fisken", "en": "Biggest Fish" },
+      "format": "INTEGER",
+      "sort": "DESC",
+      "typ": "BEST_SCORE",
+      "min": 1,
+      "max": 500000,
+      "enhet": { "sv": " g", "en": " g" },
+      "enhetEtt": { "sv": " g", "en": " g" }
+    },
+    {
+      "id": "arter",
+      "referens": "Arter i journalen",
+      "namn": { "sv": "Arter i journalen", "en": "Species Logged" },
+      "format": "INTEGER",
+      "sort": "DESC",
+      "typ": "BEST_SCORE",
+      "min": 1,
+      "max": 200,
+      "enhet": { "sv": " arter", "en": " species" },
+      "enhetEtt": { "sv": " art", "en": " species" }
+    },
+    {
+      "id": "vecka",
+      "referens": "Veckans fångst (mynt, varje vecka)",
+      "namn": { "sv": "Veckans fångst", "en": "Catch of the Week" },
+      "format": "INTEGER",
+      "sort": "DESC",
+      "typ": "BEST_SCORE",
+      "min": 1,
+      "max": 100000000,
+      "enhet": { "sv": " mynt", "en": " coins" },
+      "enhetEtt": { "sv": " mynt", "en": " coin" },
+      "recurring": { "start": "2026-12-20T23:00:00Z", "duration": "PT168H", "rule": "FREQ=DAILY;INTERVAL=7" }
+    }
+  ],
+  "achievements": []
+}

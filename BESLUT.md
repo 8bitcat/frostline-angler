@@ -85,3 +85,12 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
 - **Fel i butikstexten:** beskrivningen säger «alla fem sägenfiskar», men spelet har bara två (Silvergäddan och
   Djupkungen). Rättat till «båda» i alla 15 språkfiler. Den inskickade 1.0 är låst medan den granskas. Rekommenderat val:
   inskicket dras inte tillbaka för det, och texten rättas i ASC med nästa version.
+- **Game Center (1.1, 14 dec): egen lokal plugin i stället för en färdig.** Ingen underhållen plugin passade:
+  @openforge/capacitor-game-connect finns bara för Capacitor 5 (CocoaPods, inget Package.swift), och
+  @mpgd/capacitor-game-services (0.10) har ingen GameKit-kod alls (topplistor svarar «unavailable»). Pluginen
+  app/plugins/frostline-gamecenter (~150 rader Swift, GameKit) kopplas in som `file:`-beroende, så cap sync och
+  ios-linux/forbered.sh tar den precis som de andra. Inloggningsrutan visas aldrig vid start, bara när spelaren själv
+  öppnar Game Center.
+- **Veckotopplistan återkommer var 7:e dag från måndag 21 dec 00:00 svensk tid.** ASC API:t tar bara
+  `FREQ=MINUTELY|HOURLY|DAILY;INTERVAL=n` och en längd med tid (`PT168H`; `P7D` avvisas), så en vecka är
+  `FREQ=DAILY;INTERVAL=7`.
