@@ -119,3 +119,53 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
 ![Prestationerna](docs/e5/e5-prestationer-sv.png)
 ![Prestationerna på tyska](docs/e5/e5-prestationer-de.png)
 ![Meddelandet på sjön](docs/e5/e5-ny-prestation-sv.png)
+
+## Utbyggnaden E1–E6 = version 1.1 (branchen v1.1, kontrolltornet-9d 14:18, 2026-12-14)
+- **Ny version, inte självuppdatering (rekommenderat val):** Game Center och de nya köpen kräver ett nytt bygge, och 1.0
+  ligger hos App Review. Den dras inte tillbaka. Utbyggnaden blir 1.1 och skickas in när 1.0 är godkänd (PLAN-1.1.md
+  har ordningen). master är kvar på 1.0, så att självuppdateringen 1.0.1 (språk, napp, AI-ljud) kan gå ut först.
+  v1.1 läser sina självuppdateringar ur version-1.1.json, så de två linjerna inte krockar.
+- **E1 Ishavsfjorden:** en tredje värld med tre zoner (Fjordmynningen, Tångskogen, Ishavsdjupet) och 20 havsarter.
+  Det ger 80 arter i stället för 60, alltså +33 %. Svårigheten stiger: zonerna kräver polarborr (Ishavsdjupet
+  isbrytarborren) och 38, 46 respektive 54 arter, och Ishavshajen är den tredje sägenfisken. Nytt bete
+  (Sillbit) och ny borr (Isbrytarborr). Sjökortet har en andra sida för fjorden (pilen uppe till höger).
+- **E2 nya figurer:** Gamle Sigge med sjöboden vid fjorden (fyra miner). Följeslagare: katten Morris, huskyn Laika och
+  sälungen Pricken, som går bredvid fiskaren på isen.
+- **E3 föremål, samlingar, kosmetika:** sjöboden byggs i tre steg för mynt (Sjöboden +10 % för fjordfisk, Nätlagret
+  ger en sax till, Fyren lockar de sällsynta fjordarterna). Garderoben har sex mössor och tre följeslagare. Fyra
+  samlingar i journalen (Norrsjön, Djupsjön, fjorden, alla arter) ger mynt plus en mössa eller huskyn när de är
+  kompletta.
+- **E4 köp (priser som butikens nivåer, befintliga köp oförändrade):** Sjökort: Ishavsfjorden 3,99 USD, Fjordpaketet
+  4,99 USD (isbrytarborr, sillbit, 3 000 mynt, även som 72-timmarserbjudande i kiosken när Djupsjön nås) och Garderoben
+  2,99 USD (bara kosmetika). Allt går att nå genom att spela. Köpen skickas i samma reviewSubmission som 1.1
+  (`asc-iap.mjs allt` körs när 1.1 finns i ASC).
+- **E5 uppdrag, prestationer, topplistor:** se avsnittet E5 ovan. Kopplingen till Game Center är gjord: 43 prestationer på
+  1 000 poäng med bilder (app/gc/, tools/pix/gc_bilder.py) och texter på 15 språk (tools/gc-prestationer.mjs läser
+  js/prestationer.js), tre topplistor (största fisken, arter, veckans fångst), och knappen Game Center i
+  inställningarna när Game Center finns. In-App Event «Fjorden öppnar» (app/tools/asc-event.mjs, 15 språk, bilder
+  utan text i app/store/event/fjorden/) skapas med `--start <släppdagen>` och gäller 14 dagar.
+- **E6 nyhetsmärken och återkomst:** märket NY på kartknappen, butiken, garderoben och händelseknappen tills man tittat.
+  Händelsen «Fjorden öppnar» pågår i sju dagar från första starten med 1.1, med en gåva per dag (150–1 000 mynt) och en
+  daglig fiskeutmaning. Servern skickar en push «En ny värld är öppen!» till den som varit borta i minst tre dagar.
+  Pushen går ut en gång, kl. 17–19 lokal tid, och bara de första 14 dagarna efter att `NY_VARLD` satts. Den sätts när
+  1.1 är ute. «Nyheter i versionen» och butikstexterna för 1.1 finns på alla 15 språk
+  (app/appstore*.md), och asc-app.mjs skickar nu alla 15 språken.
+- **Översättningarna:** 82 nya texter per språk (62 menytexter och 20 fisknamn), gjorda av fyra agenter med spelets
+  egna ord och inlagda med tools/i18n-lagg-in.mjs. i18n-koll och i18n-sprak är gröna. Ishavsfjorden heter
+  Arctic Fjord, Eismeerfjord, fjord arctique, Fiordo Ártico/Artico, Fiorde Ártico, IJszeefjord, Jäämeren vuono,
+  Fiord Arktyczny, Buz Denizi Fiyordu, Fjord Arktik och Arktický fjord.
+- **Provspelat (Playwright):** npm test (fiskebot + rundturen) och rundturerna på finska och tyska gav «inga fel». Varje ny
+  ruta har rökprovats på flera språk (bilderna nedan). tools/rok.mjs väntar nu på `__fa.ready`: förut kunde spelets
+  start stänga en meny som provet just öppnat.
+- **Kvar till inskick:** se checklistan i PLAN-1.1.md. Swift-pluginen är inte kompilerad än, eftersom WSL inte svarade.
+  Det sker i hemmabygget via BYGGKO.
+
+![Översikt 1.1](docs/e1-e6/oversikt.png)
+![Fjorden en dag (sv)](docs/e1-e6/e-fjord-sv.png)
+![Fjorden en norrskensnatt (en)](docs/e1-e6/e-fjord-natt-en.png)
+![Sjökortet för fjorden (de)](docs/e1-e6/e-karta-de.png)
+![Sjöboden (sv)](docs/e1-e6/e-bod-sv.png)
+![Garderoben (fr)](docs/e1-e6/e-garderob-fr.png)
+![Fjorden öppnar (fi)](docs/e1-e6/e-handelse-fi.png)
+![Butiken med de nya köpen (sv)](docs/e1-e6/e-butik-sv.png)
+![Eventkortet i App Store](app/store/event/fjorden/kort.jpg)

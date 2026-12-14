@@ -15,7 +15,7 @@ p.on('pageerror', (e) => fel.push('pageerror: ' + e.message + '\n' + (e.stack ||
 p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') fel.push(m.type() + ': ' + m.text()); });
 await p.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204 }));
 await p.goto(`http://localhost:${PORT}/index.html?utannat${process.argv[2] ? '&' + process.argv[2] : ''}`);
-await p.waitForFunction(() => window.__fa?.lake, null, { timeout: 15000 }).catch(() => fel.push('spelet startade inte'));
+await p.waitForFunction(() => window.__fa?.lake && window.__fa?.ready, null, { timeout: 15000 }).catch(() => fel.push('spelet startade inte'));
 if (process.argv[4]) await p.evaluate(process.argv[4]);
 await p.waitForTimeout((+process.argv[3] || 3) * 1000);
 await p.screenshot({ path: path.join(ROOT, `shots/${process.argv[5] || 'rok'}.png`) });
