@@ -2,7 +2,7 @@
 // egna namn: telefonen har ett slumpat spelar-id (hemligt) och får en vänkod och ett namn som servern hittar på
 // («Glada Solrosen 42»). Allt fungerar utan nät – då visas bara det som finns sparat.
 import { SERVER } from './config.js';
-import { LANG } from './i18n.js';
+import { LANG, NAMN } from './i18n.js';
 import { pushToken } from './notify.js';
 import { ADJ, VAXT } from './namn.js';
 
@@ -12,7 +12,11 @@ export const V = read();
 function persistV() { try { localStorage.setItem(KEY, JSON.stringify(V)); } catch { /* ingen lagring */ } }
 if (!/^[0-9a-f]{32}$/.test(V.id)) { const b = new Uint8Array(16); crypto.getRandomValues(b); V.id = [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); persistV(); }
 
-export const nameText = (n) => (n ? `${(ADJ[LANG] || ADJ.en)[n.a] || ''} ${(VAXT[LANG] || VAXT.en)[n.v] || ''} ${n.n}`.trim() : '');
+export const nameText = (n) => {
+  if (!n) return '';
+  const a = (NAMN?.adj || ADJ[LANG] || ADJ.en)[n.a] || '', d = (NAMN?.djur || VAXT[LANG] || VAXT.en)[n.v] || '';
+  return (NAMN?.ordning === 'djur' ? `${d} ${a} ${n.n}` : `${a} ${d} ${n.n}`).replace(/\s+/g, ' ').trim();
+};
 const off = () => { try { return new URLSearchParams(location.search).has('utannat'); } catch { return false; } };
 async function post(path, body) {
   if (off()) return { ok: false, fel: 'nat' };

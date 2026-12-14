@@ -1,6 +1,7 @@
 // Engelska texter. Nyckeln är den svenska texten som spelet skickar genom t() (js/i18n.js).
 // Kolla med: node tools/i18n-koll.mjs
 export const EN = {
+  "Språk": "Language",
   "{0} dagar i rad": "{0} days in a row",
   "{0} dagar i rad på isen": "{0} days in a row on the ice",
   "{0} dagar i rad!": "{0} days in a row!",

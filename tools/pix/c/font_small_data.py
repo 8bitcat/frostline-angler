@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """font_small: versalhöjd 5, x-höjd 4, radavstånd 8. Små etiketter: smala, raka stammar, rundade skuldror.
 Remsan: 2 rader luft överst (prickar och ringar), 5 versalrader, 2 rader under baslinjen."""
+from fontlib import latin, dotless, rot180
+
 CAP, BASE, H, LH, SPACE = 5, 7, 9, 8, 2
 
 DATA = r'''
@@ -102,7 +104,32 @@ _ 5 ###
 ♥ 1 ##.##/#####/.###./..#..
 → 0 ..#../...#./#####/...#./..#..
 ✓ 1 ...#/..#./#.#./.#..
+Æ 0 .####/#.#../####./#.#../#.###
+Œ 0 .####/#.#../#.##./#.#../.####
+æ 1 .###./#.###/#.#../.####
+œ 1 .#.#./#.###/#.#../.#.##
+ß 0 .##./#..#/#.#./#..#/#.#.
+Ł 0 .#../.#../.##./##../.###
+ł 0 .#./.##/##./.#./..#
+Ø 0 .###/#..#/#.##/##.#/###.
+ø 1 .##/###/#.#/##.
 '''
+
+# Märken (rader, översta rad relativt versaltoppen, läge). Versalerna har bara 2 rader luft och radavståndet 8
+# låter raden ovanför nå ned i den översta: enkla märken tar 1 rad med en rad luft (som Ä, É), de som behöver
+# 2 rader (^ ˇ ~ ˘ °) vilar direkt på bokstaven (som Å).
+MARKS = {
+    'cap': {'grave': (['#.'], -2, -1), 'acute': (['.#'], -2, 1), 'uml': ({4: ['#..#'], 0: ['#.#']}, -2, 0),
+            'dot': (['#'], -2, 0), 'circ': (['.#.', '#.#'], -2, 0), 'caron': (['#.#', '.#.'], -2, 0),
+            'tilde': ({4: ['.#.#', '#.#.'], 0: ['.##', '##.']}, -2, 0), 'ring': (['.##.', '#..#'], -2, 0),
+            'breve': ({4: ['#..#', '.##.'], 0: ['#.#', '.#.']}, -2, 0)},
+    'low': {'grave': (['#.'], -1, -1), 'acute': (['.#'], -1, 1), 'uml': (['#.#'], -1, 0), 'dot': (['#'], -1, 0),
+            'circ': (['.#.', '#.#'], -2, 0), 'caron': (['#.#', '.#.'], -2, 0), 'tilde': (['.#.#', '#.#.'], -2, 0),
+            'ring': (['.#.', '#.#', '.#.'], -2, 0), 'breve': (['#.#', '.#.'], -2, 0)},
+    'below': {'cedilla': (['.#', '#.'], None, 0), 'ogonek': (['#.', '.#'], None, 'r')},
+    'apos': (['#', '#'], 0, 'a'),
+}
+EXTRA = {'ì': (['#.'], -1, ('left', -1)), 'í': (['.#'], -1, ('left', 0))}
 
 
 def accents(g, compose):
@@ -116,3 +143,7 @@ def accents(g, compose):
     g['ü'] = compose(g, 'u', ['#.#'], -1)
     g['å'] = compose(g, 'a', ['.#.', '#.#', '.#.'], -2)
     g['é'] = compose(g, 'e', ['.#'], -1, shift=1)
+    g['ı'] = dotless(g)
+    g['¡'] = rot180(g, '!', 1)
+    g['¿'] = rot180(g, '?', 1)
+    latin(g, CAP, MARKS, EXTRA)

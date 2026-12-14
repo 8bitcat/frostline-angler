@@ -3,7 +3,7 @@
 import { save, persist } from './state.js';
 import { FISKAR, FISK } from './fiskar.js';
 import { owns } from './kop.js';
-import { LANG } from './i18n.js';
+import { DEC } from './i18n.js';
 
 export const MIN = 60000, HOUR = 3600000, DAY = 864e5;
 
@@ -106,7 +106,7 @@ export const grams = (f, w) => Math.round((f.kmin + (f.kmax - f.kmin) * w) * 100
 export const wnorm = (f, g) => Math.max(0, Math.min(1, (g / 1000 - f.kmin) / Math.max(0.001, f.kmax - f.kmin)));
 export const starsFor = (f, g) => { const w = wnorm(f, g); return w < 0.4 ? 1 : w < 0.8 ? 2 : 3; };
 export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1)));
-export const fmtKg = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 1 : 2).replace('.', LANG === 'sv' ? ',' : '.') + ' kg' : g + ' g');
+export const fmtKg = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 1 : 2).replace('.', DEC) + ' kg' : g + ' g');
 
 // ---------- vilken fisk nappar ----------
 const RAR_W = [0, 60, 28, 9, 3, 0.7];

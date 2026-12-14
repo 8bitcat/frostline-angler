@@ -1,5 +1,5 @@
 // Rundtur: alla rutor och sjökortet i ett mitt-i-spelet-läge → shots/tur-<namn>.png. Hittar konsolfel och visar layouten.
-//   node tools/tur.mjs [--en] [--only namn] [--size iphone|mini|ipad|iap]
+//   node tools/tur.mjs [--en | --lang de] [--only namn] [--size iphone|mini|ipad|iap]
 //   node tools/tur.mjs --butik [--en]   App Store-bilderna ur riktigt spel (APPLE-FEL 2.3.3) →
 //     app/store/skarmbilder/<sv|en>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
 import { chromium } from 'playwright';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (n) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : null);
-const lang = process.argv.includes('--en') ? 'en' : 'sv', only = arg('only');
+const lang = arg('lang') || (process.argv.includes('--en') ? 'en' : 'sv'), only = arg('only');
 const SIZES = { iap: { width: 414, height: 736, s: 3 }, iphone: { width: 402, height: 874, s: 2 }, mini: { width: 375, height: 667, s: 2 }, ipad: { width: 1032, height: 1376, s: 1 } };
 const BUTIK = process.argv.includes('--butik');
 SIZES.iphone69 = { width: 440, height: 956, s: 3 }; SIZES.iphone65 = { width: 414, height: 896, s: 3 }; SIZES.ipadb = { width: 1032, height: 1376, s: 2 };

@@ -28,7 +28,7 @@ TIP-UPS THAT FISH WHILE YOU ARE AWAY
 Set tip-ups in the ice and they keep fishing when the app is closed. Come back to a bucket of fish waiting on the ice, sell them at Inga's shore kiosk, or smoke them for double the price.
 
 60 SPECIES, TWO LAKES, ONE JOURNAL
-North Lake has four zones, from the sandy Shallows to the glittering Silver Bay. Deep Lake has two more, with species found nowhere else. Every new fish goes into your journal, with its record weight and stars. Can you find all five legendary fish?
+North Lake has four zones, from the sandy Shallows to the glittering Silver Bay. Deep Lake has two more, with species found nowhere else. Every new fish goes into your journal, with its record weight and stars. Can you find both legendary fish?
 
 THE AURORA
 Four evenings a week the northern lights burn over the lake from 7 pm. That is when the rare fish wake up, and the Silver Pike rises from the deep.

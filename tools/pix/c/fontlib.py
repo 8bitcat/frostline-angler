@@ -16,7 +16,27 @@ from cutil import new, col, px
 
 # specens lista (GRAFIK-SPEC C1) + tre extra pilar/bock som spelets texter använder (→ ←) eller kan använda (✓)
 CHARSET = (' ' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' + 'abcdefghijklmnopqrstuvwxyz' + '0123456789' + 'ÅÄÖåäöÉéÜü'
-           + '!"#%&\'()*+,-./:;<=>?@[]_«»•…–—’‘“”×°★♥' + '→←✓')
+           + '!"#%&\'()*+,-./:;<=>?@[]_«»•…–—’‘“”×°★♥' + '→←✓'
+           # de fr es it pt nl nb da fi pl tr id cs (läggs sist så att de gamla tecknens platser i remsan står kvar)
+           + 'ÀÁÂÃÆÇÈÊËÌÍÎÏÑÒÓÔÕØÙÚÛÝŸŒ' + 'ĄĆĘŁŃŚŹŻĞİŞČĎĚŇŘŠŤŮŽ'
+           + 'ßàáâãæçèêëìíîïñòóôõøùúûýÿœ' + 'ąćęłńśźżğışčďěňřšťůž' + '¡¿')
+
+# tecken -> (grundbokstav, märke). Gemener med i byggs på ı (i utan prick).
+LATIN = {}
+for _cs, _b, _ms in [
+        ('ÀÁÂÃĄ', 'A', 'grave acute circ tilde ogonek'), ('ÇĆČ', 'C', 'cedilla acute caron'), ('Ď', 'D', 'caron'),
+        ('ÈÊËĘĚ', 'E', 'grave circ uml ogonek caron'), ('Ğ', 'G', 'breve'), ('ÌÍÎÏİ', 'I', 'grave acute circ uml dot'),
+        ('ÑŃŇ', 'N', 'tilde acute caron'), ('ÒÓÔÕ', 'O', 'grave acute circ tilde'), ('Ř', 'R', 'caron'),
+        ('ŚŞŠ', 'S', 'acute cedilla caron'), ('Ť', 'T', 'caron'), ('ÙÚÛŮ', 'U', 'grave acute circ ring'),
+        ('ÝŸ', 'Y', 'acute uml'), ('ŹŻŽ', 'Z', 'acute dot caron'),
+        ('àáâãą', 'a', 'grave acute circ tilde ogonek'), ('çćč', 'c', 'cedilla acute caron'), ('ď', 'd', 'apos'),
+        ('èêëęě', 'e', 'grave circ uml ogonek caron'), ('ğ', 'g', 'breve'), ('ìíîï', 'ı', 'grave acute circ uml'),
+        ('ñńň', 'n', 'tilde acute caron'), ('òóôõ', 'o', 'grave acute circ tilde'), ('ř', 'r', 'caron'),
+        ('śşš', 's', 'acute cedilla caron'), ('ť', 't', 'apos'), ('ùúûů', 'u', 'grave acute circ ring'),
+        ('ýÿ', 'y', 'acute uml'), ('źżž', 'z', 'acute dot caron')]:
+    assert len(_cs) == len(_ms.split()), _cs
+    for _ch, _m in zip(_cs, _ms.split()):
+        LATIN[_ch] = (_b, _m)
 
 MIRROR = {')': '(', ']': '[', '>': '<', '»': '«', '←': '→'}
 
@@ -92,6 +112,75 @@ def compose(g, base, acc, top, shift=0):
     if gap < 0:
         raise ValueError('accent krockar med %s (gap %d)' % (base, gap))
     return (top, a + ['.' * w] * gap + list(rows))
+
+
+def stamp(g, base, acc, top, left=None, shift=0):
+    """Lägger märket acc (rader) ovanpå bokstaven med översta raden på top (relativt versaltoppen) och vänsterkanten
+    på kolumn left (None = centrerat + shift). Märket får gå utanför bokstaven: då blir tecknet bredare/högre."""
+    dy, rows = g[base]
+    w, aw = len(rows[0]), len(acc[0])
+    if left is None:
+        left = (w - aw) // 2 + shift
+        if aw <= w:
+            left = max(0, min(w - aw, left))
+    x0, x1 = min(0, left), max(w, left + aw)
+    y0, y1 = min(dy, top), max(dy + len(rows), top + len(acc))
+    grid = [['.'] * (x1 - x0) for _ in range(y1 - y0)]
+    for src, sx, sy in ((rows, 0, dy), (acc, left, top)):
+        for j, r in enumerate(src):
+            for i, c in enumerate(r):
+                if c == '#':
+                    grid[sy - y0 + j][sx - x0 + i] = '#'
+    return (y0, [''.join(r) for r in grid])
+
+
+def dotless(g):
+    """ı: i utan prick (allt under den första tomma raden)."""
+    dy, rows = g['i']
+    k = next(j for j, r in enumerate(rows) if '#' not in r)
+    return (dy + k + 1, rows[k + 1:])
+
+
+def rot180(g, src, dy):
+    """¡ och ¿: ! och ? upp och ned."""
+    return (dy, [r[::-1] for r in g[src][1][::-1]])
+
+
+def latin(g, cap, marks, extra=None):
+    """Bygger alla tecken i LATIN som saknas. marks = {'cap': {märke: spec}, 'low': {...}, 'below': {...}, 'apos': spec},
+    spec = (rader, top, läge): rader = lista eller {bokstavsbredd: lista, 0: standard}; top = översta raden relativt
+    versaltoppen (None = direkt under baslinjen); läge = heltal (förskjutning från mitten), 'r' (högerkant) eller
+    'a' (efter bokstaven med en kolumns luft). extra = {tecken: spec} för enskilda tecken."""
+    extra = extra or {}
+    for ch, (b, m) in LATIN.items():
+        if ch in g:
+            continue
+        if ch in extra:
+            spec = extra[ch]
+        elif m in ('cedilla', 'ogonek'):
+            spec = marks['below'][m]
+        elif m == 'apos':
+            spec = marks['apos']
+        else:
+            spec = marks['cap' if b.isupper() else 'low'][m]
+        rows, top, pos = spec
+        w = len(g[b][1][0])
+        if isinstance(rows, dict):
+            rows = rows.get(w, rows[0])
+        if top is None:
+            top = cap
+        aw = len(rows[0])
+        if isinstance(pos, tuple):                   # ('left', n): vänsterkant på kolumn n
+            g[ch] = stamp(g, b, rows, top, left=pos[1])
+        elif b == 'ı' and pos not in ('r', 'a'):     # ı är smalare än märket: centrera, märket bär sin egen lutning
+            g[ch] = stamp(g, b, rows, top, left=(w - aw) // 2)
+        elif pos == 'r':
+            g[ch] = stamp(g, b, rows, top, left=w - aw)
+        elif pos == 'a':
+            g[ch] = stamp(g, b, rows, top, left=w + 1)
+        else:
+            g[ch] = stamp(g, b, rows, top, shift=pos)
+    return g
 
 
 def finish(g):

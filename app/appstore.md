@@ -28,7 +28,7 @@ SAXAR SOM FISKAR MEDAN DU ÄR BORTA
 Sätt ut saxar i isen så fortsätter de fiska när appen är stängd. Kom tillbaka till en hink fisk på isen, sälj den i Ingas strandkiosk eller rök den för dubbla priset.
 
 60 ARTER, TVÅ SJÖAR, EN JOURNAL
-Norrsjön har fyra zoner, från det sandiga Grundet till det glittrande Silverviken. Djupsjön har två till, med arter som inte finns någon annanstans. Varje ny fisk hamnar i journalen med rekordvikt och stjärnor. Hittar du alla fem sägenfiskar?
+Norrsjön har fyra zoner, från det sandiga Grundet till det glittrande Silverviken. Djupsjön har två till, med arter som inte finns någon annanstans. Varje ny fisk hamnar i journalen med rekordvikt och stjärnor. Hittar du båda sägenfiskarna?
 
 NORRSKENET
 Fyra kvällar i veckan brinner norrskenet över sjön från klockan 19. Då vaknar de sällsynta fiskarna, och Silvergäddan stiger ur djupet.

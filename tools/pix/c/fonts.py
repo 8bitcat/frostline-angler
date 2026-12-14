@@ -55,8 +55,16 @@ SAMPLES = [
     '[OK] 07:45 «Silvergäddan» ♥',
     'Café Über-kall… -18°C ✓ → ←',
     '“Napp!” ‘hon’ — #1 @ sjön; _=<>',
+    'Größe Fußball Ærøskøbing Œuvre',
+    '¿Señor? ¡Olé! Łódź Żółć Gęś',
+    'Çağrı İstanbul Kıyı Şeker',
+    'Příliš žluťoučký kůň Ďábel Ňadra',
+    'Ça va ? Où ? Là-bas, à côté.',
+    'Pêche Ação São Ñandú Ýmir Ÿ',
 ]
-CHARLINES = [CHARSET[1:14], CHARSET[14:27], CHARSET[27:40], CHARSET[40:53], CHARSET[53:73], CHARSET[73:94], CHARSET[94:]]
+_N = CHARSET.index('✓') + 1
+CHARLINES = ([CHARSET[1:14], CHARSET[14:27], CHARSET[27:40], CHARSET[40:53], CHARSET[53:73], CHARSET[73:94], CHARSET[94:_N]]
+             + [CHARSET[i:i + 16] for i in range(_N, len(CHARSET), 16)])
 
 
 def sheet(f, lines, fg, bg, w):

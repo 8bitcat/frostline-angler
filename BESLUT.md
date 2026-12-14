@@ -73,3 +73,15 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
   godkännandet**, ihop med AI-ljudet. Rekommenderat val: appen ska inte byta spel medan App Review provar 1.0.
   OBS: slapp.mjs kör `git add -A`. Stasha byggresterna från cap sync (app/ios/App/App/capacitor.config.json och public/)
   innan skriptet körs.
+- **De 13 språken (tornet 13:01, rekommenderat val):** de fr es it pt nl nb da fi pl tr id cs, alla med latinskt alfabet.
+  Arabiska, vietnamesiska och asiatiska skriftspråk valdes bort, eftersom pixeltypsnittet inte kan rita dem.
+  - Typsnittet får de accenter som behövs. Språket väljs i inställningarna (knappen Språk); utan val gäller enhetens språk,
+    annars engelska.
+  - Språkfilerna ligger i js/i18n/<id>.js och kollas med `node tools/i18n-sprak.mjs`.
+  - Vännernas namn översätts i appen (spanska, franska, italienska, portugisiska och indonesiska sätter djuret först).
+    Serverns push-texter är fortfarande svenska eller engelska; övriga språk får engelska.
+  - Butikstexterna (app/appstore-<id>.md) laddas upp med nästa butiksversion, eftersom 1.0 är låst medan den granskas.
+    Då ska också raden «English and Swedish.» i sv/en-texterna och i granskningsanteckningen ändras till 15 språk.
+- **Fel i butikstexten:** beskrivningen säger «alla fem sägenfiskar», men spelet har bara två (Silvergäddan och
+  Djupkungen). Rättat till «båda» i alla 15 språkfiler. Den inskickade 1.0 är låst medan den granskas. Rekommenderat val:
+  inskicket dras inte tillbaka för det, och texten rättas i ASC med nästa version.

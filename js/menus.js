@@ -4,7 +4,7 @@
 import { ui, C, text, tw, nine, button, roundButton, panel, bar, stars, dim, para, paraH, wrap, lineH, icon, fit } from './ui.js';
 import { draw, animFrame, spr } from './assets.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
-import { t, LANG, setLang } from './i18n.js';
+import { t, LANG, LANGS, setLang, dayShort } from './i18n.js';
 import { save, persist, resetSave } from './state.js';
 import { FISKAR, FISK } from './fiskar.js';
 import {
@@ -266,7 +266,7 @@ export function makeMenus(G) {
       const now = Date.now();
       if (save.cabin >= 2) {
         text(c, t('Norrsken de närmaste kvällarna:'), p.x + 6, yy, { font: 'small', color: C.ink });
-        for (let k = 0; k < 7; k++) { const dn = dayNo(now + k * DAY), on = auroraNight(dn), bx = p.x + 6 + k * ((p.w - 12) / 7); if (on) icon(c, 'aurora', bx, yy + 8); else { c.globalAlpha = 0.2; icon(c, 'aurora', bx, yy + 8); c.globalAlpha = 1; } text(c, k === 0 ? t('i kväll') : dayName(now + k * DAY), bx + 8, yy + 26, { font: 'small', align: 'center', color: C.blue2 }); }
+        for (let k = 0; k < 7; k++) { const dn = dayNo(now + k * DAY), on = auroraNight(dn), bx = p.x + 6 + k * ((p.w - 12) / 7); if (on) icon(c, 'aurora', bx, yy + 8); else { c.globalAlpha = 0.2; icon(c, 'aurora', bx, yy + 8); c.globalAlpha = 1; } const lbl = k === 0 ? t('i kväll') : dayName(now + k * DAY); text(c, lbl, k === 0 ? Math.max(bx + 8, p.x + 4 + tw(lbl, 'small') / 2) : bx + 8, yy + 26, { font: 'small', align: 'center', color: C.blue2 }); }
       } else {
         const na = nextAurora(now);
         para(c, na ? (na.k === 0 ? t('Norrskenet kommer i kväll kl 19.') : t('Bygg fönstret för att se vilka kvällar norrskenet kommer.')) : '', p.x + 6, yy, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });
@@ -378,7 +378,7 @@ export function makeMenus(G) {
         yy += 24;
       }
       const b = (label, f, o = {}) => { button(c, p.x + 4, yy, p.w - 8, 20, label, f, { color: 'cream', font: 'med', ...o }); yy += 24; };
-      b(LANG === 'sv' ? 'English' : 'Svenska', () => setLang(LANG === 'sv' ? 'en' : 'sv'), { icon: 'globe' });
+      b((LANGS.find((l) => l[0] === LANG) || LANGS[0])[1], () => M.show('lang'), { icon: 'globe' });
       b(t('Fler spel från 8bitcat'), () => M.show('more'), { icon: 'more' });
       b(t('Visa guiden igen'), () => { guide.restart(); M.hide(); G.goto('lake'); }, { icon: 'book' });
       b(t('Betygsätt spelet'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { icon: 'heart' });
@@ -389,6 +389,16 @@ export function makeMenus(G) {
       sayBelow(c, x, y + h + 4, w);
     },
 
+    // ---------- språken (15) ----------
+    lang(c) {
+      dim(c);
+      const w = PW(), rows = Math.ceil(LANGS.length / 2), h = 40 + rows * 24, [x, y] = center(w, h);
+      const p = panel(c, x, y, w, h, t('Språk'), () => M.show('settings'), 'panel_paper');
+      LANGS.forEach(([id, namn], i) => {
+        const bw = (p.w - 6) >> 1, bx = p.x + (i % 2) * (bw + 6), by = p.y + 4 + Math.floor(i / 2) * 24;
+        button(c, bx, by, bw, 20, namn, () => { if (id !== LANG) setLang(id); else M.show('settings'); }, { color: id === LANG ? 'green' : 'cream', font: 'med' });
+      });
+    },
     confirm(c) {
       dim(c);
       const w = 180, h = 116, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Börja om?'), close, 'panel_paper');
@@ -493,4 +503,4 @@ export function makeMenus(G) {
   M._ = { get arg() { return arg; }, fr };
   return M;
 }
-function dayName(ms) { const d = new Date(ms).getDay(); return (LANG === 'sv' ? ['sö', 'må', 'ti', 'on', 'to', 'fr', 'lö'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'])[d]; }
+function dayName(ms) { return dayShort(new Date(ms).getDay()); }

@@ -4,7 +4,7 @@
 import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, paraH, wrap } from './ui.js';
 import { assets, draw, drawFoot, animFrame, spr } from './assets.js';
 import { play, loop, music } from './sound.js';
-import { t, LANG } from './i18n.js';
+import { t, LANG, fishLang, TUS } from './i18n.js';
 import { save, persist } from './state.js';
 import { FISKAR } from './fiskar.js';
 import {
@@ -16,7 +16,7 @@ import { giftReady, streakNow } from './gavor.js';
 import { owns } from './kop.js';
 import { guide, arrow } from './guide.js';
 
-const name = (f) => (LANG === 'sv' ? f.sv : f.en);
+const name = (f) => fishLang(f);
 export const fishName = name;
 
 // ---------- layout (räknas om varje bildruta) ----------
@@ -409,4 +409,4 @@ export function makeLake(G) {
 }
 // skorstenens topp i stugbilden (x, y från bildens övre vänstra hörn) per steg – justeras efter grafiken
 export const CHIMNEY = [56, 9];   // reserv om manifestet saknar points.chimney
-export const fmtNum = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'sv' ? ' ' : ',');
+export const fmtNum = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, TUS);
