@@ -98,11 +98,16 @@ när 1.0 inte längre ligger i granskning.
 2. När 1.0 är godkänd:
    - Skapa 1.1 i ASC.
    - `node app/tools/asc-iap.mjs allt` skapar de tre nya köpen.
-   - `asc-gamecenter.mjs allt`.
-   - `asc-app.mjs` med texter på 15 språk.
+   - `node app/tools/asc-gamecenter.mjs allt` laddar upp topplistor och 43 prestationer med bilder (15 språk × 43 bilder,
+     tar en stund). Ändras js/prestationer.js: kör `node tools/gc-prestationer.mjs` och `python tools/pix/gc_bilder.py` först.
+     Därefter `asc-gamecenter.mjs version --version 1.1` (Game Center på appversionen).
+   - `asc-app.mjs info` och `version` skickar texterna och «Nyheter i versionen» på 15 språk.
 3. Bygg via BYGGKO och lägg ut i TestFlight. Skicka in med AFTER_APPROVAL och de nya köpen i samma reviewSubmission.
 4. När 1.1 är godkänd:
    - Slå ihop v1.1 med master.
    - Därefter skriver `tools/slapp.mjs` till `version-1.1.json`. `version.json` rörs aldrig mer.
 5. Sätt `NY_VARLD` i server/wrangler.toml till dagen då 1.1 släpps, och kör `bash tools/server-deploy.sh`.
-6. In-App Event «Fjorden öppnar» (`asc-event.mjs`) med start samma dag.
+6. In-App Event «Fjorden öppnar» med start samma dag:
+   `node app/tools/asc-event.mjs skapa fjorden --start <släppdag>T08:00:00Z`,
+   `node app/tools/asc-event.mjs bilder fjorden app/store/event/fjorden` och `node app/tools/asc-event.mjs skicka fjorden`.
+   Ta nya bilder vid behov med `node tools/rok.mjs` (se tools/pix/event_bilder.py) och `python tools/pix/event_bilder.py`.
