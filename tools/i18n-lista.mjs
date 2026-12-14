@@ -45,6 +45,9 @@ export async function collectKeys() {
   grab('js/guide.js', new RegExp('\\b\\w+: ' + Q, 'g'), /const TEXT = \{[\s\S]*?\n\};/);
   grab('js/map.js', new RegExp('\\b\\w+: ' + Q, 'g'), /const DESC = \{[\s\S]*?\n\};/);
   grab('js/menus.js', new RegExp(Q, 'g'), /const RAR = \[[^\n]*\];/);
+  // prestationerna (E5): text och namn per grupp, och namnlistorna per steg
+  grab('js/prestationer.js', new RegExp('\\b(?:text|namn): ' + Q, 'g'));
+  { const src = rd('js/prestationer.js'); for (const b of src.matchAll(/namn: \[([^\]]*)\]/g)) for (const m of b[1].matchAll(new RegExp(Q, 'g'))) add(unq(m[2]), 'js/prestationer.js:' + lineOf(src, b.index)); }
   // 2c. sakerna i rummen
   for (const l of ['a', 'b', 'c']) {
     const f = `assets/manifest-${l}.json`; if (!fs.existsSync(path.join(ROOT, f))) continue;

@@ -10,7 +10,7 @@ import { FISKAR, FISK } from './fiskar.js';
 import {
   ZONES, ZONE, LAKES, zoneFish, speciesCount, lakeFish, zoneLock, BAITS, DRILLS, REELS, CABIN, nextCabin, buildCabin,
   upgradeInfo, buyUpgrade, sellAll, bucketValue, priceFor, fmtKg, starsFor, smokeStart, smokeReady, smokeValue,
-  smokeCollect, SMOKE_MAX, quests, questText, claimQuest, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
+  smokeCollect, SMOKE_MAX, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
   BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish,
 } from './game.js';
 import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
@@ -23,6 +23,7 @@ import { MORE, moreUrl } from './more.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { fishName, fmtNum } from './lake.js';
 import { guide } from './guide.js';
+import { GRUPPER, MASTER, reached, taken, claimPres, allGold, masterTaken, presReady, presDone, presTotal, malText } from './prestationer.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const RAR = ['', 'Vanlig', 'Ovanlig', 'Sällsynt', 'Mycket sällsynt', 'Sägenfisk'];
@@ -289,7 +290,7 @@ export function makeMenus(G) {
     // ---------- dagens uppdrag ----------
     quests(c) {
       dim(c);
-      const L = quests(), w = PW(), h = 72 + L.length * 40 + 48, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Dagens uppdrag'), close, 'panel_paper');
+      const L = quests(), w = PW(), h = 72 + L.length * 40 + 48 + 50, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Dagens uppdrag'), close, 'panel_paper');
       text(c, t('Nya uppdrag varje dag, samma för alla.'), x + w / 2, p.y + 1, { font: 'small', align: 'center', color: C.blue2 });
       let yy = p.y + 12;
       L.forEach((q, k) => {
@@ -302,6 +303,18 @@ export function makeMenus(G) {
         else button(c, p.x + p.w - 62, yy + 14, 58, 18, '+' + q.pris, () => { const v = claimQuest(k); if (v) { play('coins'); say(t('+{0} mynt!', v)); G.st8Once?.('uppdrag_klart'); } }, { color: q.n >= q.mal ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: q.n < q.mal });
         yy += 40;
       });
+      // dagens bonus: alla tre klara
+      const bonusTagen = L.every((q) => q.tagen) && !bonusReady();
+      nine(c, 'panel_ice', p.x, yy, p.w, 22);
+      icon(c, bonusTagen ? 'check' : 'gift', p.x + 3, yy + 3);
+      text(c, fit(t('Bonus för alla tre'), p.w - 92), p.x + 22, yy + 8, { color: C.ink });
+      if (bonusTagen) text(c, t('Klart!'), p.x + p.w - 6, yy + 8, { align: 'right', color: C.green3 });
+      else button(c, p.x + p.w - 62, yy + 2, 58, 18, '+' + bonusValue(), () => { const v = claimBonus(); if (v) { play('coins'); say(t('+{0} mynt!', v)); G.st8Once?.('dagsbonus'); } }, { color: bonusReady() ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !bonusReady() });
+      yy += 26;
+      // prestationerna
+      const pr = presReady();
+      button(c, p.x, yy, p.w, 20, t('Prestationer {0}/{1}', presDone(), presTotal()), () => M.show('pres'), { color: pr ? 'yellow' : 'blue', icon: 'trophy', font: 'med', dot: pr > 0 });
+      yy += 24;
       // dagens storfisk
       const td = save.today?.dag === dayNo() && save.today.f >= 0 ? save.today : null;
       nine(c, 'panel_dark', p.x, yy + 2, p.w, 30);
@@ -310,6 +323,36 @@ export function makeMenus(G) {
       button(c, p.x + p.w - 60, yy + 6, 56, 22, t('Vänner'), () => M.show('friends'), { color: 'blue', font: 'med', icon: 'friends' });
       yy += 36;
       if (td) button(c, p.x + 30, yy, p.w - 60, 18, t('Dela dagens fisk'), () => G.shareToday(), { color: 'cream', icon: 'share', font: 'med' });
+      sayBelow(c, x, y + h + 4, w);
+    },
+
+    // ---------- prestationerna (E5) ----------
+    pres(c) {
+      dim(c);
+      const rows = [...GRUPPER, MASTER], RH = 46;
+      const w = PW(), h = Math.min(maxH(), 44 + rows.length * RH + 8), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Prestationer'), () => M.show('quests'), 'panel_paper');
+      text(c, t('{0} av {1} klara', presDone(), presTotal()), x + w / 2, p.y + 1, { font: 'small', align: 'center', color: C.blue2 });
+      const top = p.y + 12, lh = p.h - 12, sc = ui.scroll('pres', p.x, top, p.w, lh, rows.length * RH);
+      ui.clip(c, p.x, top, p.w, lh);
+      let yy = top - Math.round(sc.y);
+      for (const g of rows) {
+        const m = g === MASTER, n = m ? 1 : g.mal.length, tk = m ? (masterTaken() ? 1 : 0) : taken(g), rc = m ? (allGold() ? 1 : 0) : reached(g);
+        const k = Math.min(tk, n - 1), klar = tk >= n, kan = rc > tk, dolt = !m && g.dold && rc === 0;
+        nine(c, kan ? 'panel_wood' : 'panel_ice', p.x, yy, p.w, RH - 4);
+        icon(c, dolt ? 's_lock' : g.icon, p.x + 3, yy + 4);
+        text(c, fit(dolt ? '???' : t(m ? g.namn : g.namn[k]), p.w - 92), p.x + 22, yy + 5, { color: kan ? C.paper : C.ink, shadow: kan ? C.warm : null });
+        text(c, fit(m ? t(g.text) : dolt ? t('En hemlig prestation') : malText(g, k), p.w - 26), p.x + 22, yy + 16, { font: 'small', color: kan ? C.cream : C.blue2 });
+        if (!m) {
+          const v = Math.min(g.v(), g.mal[k]), mv = g.mal[k], f = g.kg ? fmtKg : fmtNum;
+          bar(c, p.x + 22, yy + 25, p.w - 90, klar ? 1 : v / mv, 7);
+          text(c, klar ? t('Klart!') : `${f(v)}/${f(mv)}`, p.x + 22, yy + 34, { font: 'small', color: kan ? C.cream : C.blue2 });
+          for (let i = 0; i < n; i++) icon(c, i < tk ? 's_star' : 's_lock', p.x + p.w - 36 + (i - n + 1) * 10 + 20, yy + 3);
+        }
+        if (klar) icon(c, 'check', p.x + p.w - 22, yy + 20);
+        else button(c, p.x + p.w - 62, yy + 20, 58, 18, '+' + fmtNum(m ? g.pris : g.pris[k]), () => { const v = claimPres(g.id); if (v) { play('coins'); say(t('+{0} mynt!', fmtNum(v))); G.st8Once?.('pres_hamtad'); } }, { color: kan ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !kan });
+        yy += RH;
+      }
+      ui.unclip(c);
       sayBelow(c, x, y + h + 4, w);
     },
 
