@@ -39,6 +39,13 @@ const API = 'https://api.appstoreconnect.apple.com';
 // högst ~1 anrop per sekund och 60 s paus vid 429 (tornet 2026-12-15: nyckeln delas av alla sessioner)
 let senast = 0;
 async function call(method, p, body, forsok = 0) {
+  // tornets gemensamma paus (D:/GamesProjects/_lock/asc-paus.json, {till: ms}) gäller även mitt i en körning
+  for (;;) {
+    let till = 0; try { till = JSON.parse(fs.readFileSync('D:/GamesProjects/_lock/asc-paus.json', 'utf8')).till || 0; } catch { /* ingen paus */ }
+    if (Date.now() >= till) break;
+    console.log(`ASC-paus (tornet) till ${new Date(till).toLocaleTimeString('sv-SE')} – väntar`);
+    await new Promise((res) => setTimeout(res, Math.min(till - Date.now() + 1000, 60000)));
+  }
   const vanta = senast + 1000 - Date.now(); if (vanta > 0) await new Promise((res) => setTimeout(res, vanta));
   senast = Date.now();
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
