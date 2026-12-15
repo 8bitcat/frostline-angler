@@ -223,3 +223,9 @@ i kod (tools/pix), men stilreglerna är Drömgårdens.
     15 språk. Resten laddas upp efteråt och följer med nästa version.
   - Spelet fungerar utan dem, eftersom ett anrop till en prestation som inte är ute inte gör något.
 - **AI-ljudet** (gpu:33) väntar inte och släpps som självuppdatering när det är klart.
+- **1.1 inskickad 2026-12-15 kl. 03:4x:** inskick e54de01d, AFTER_APPROVAL, WAITING_FOR_REVIEW.
+  - Med i inskicket: version 1.1 med bygge 3 och de tre köpen fjordkort, fjordpaket och garderob.
+  - Game Center är på för 1.1. Inskicket har topplistorna storsta, arter och vecka och 16 av 43 prestationer, de som
+    var klara med bild på alla språk.
+  - De 27 andra laddas upp efteråt (`asc-gamecenter.mjs allt`, ett anrop var 3:e sekund). De skickas in med nästa
+    appversion: `asc-gamecenter.mjs inskick --version <nästa>`.
