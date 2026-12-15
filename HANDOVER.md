@@ -102,6 +102,10 @@ Det som följer är kvar som referens:
    node app/tools/asc-ppo.mjs skicka 1.1
    node app/tools/asc-ppo.mjs starta 1.1     # när Apple har godkänt experimentet
    ```
+   **Variantbilderna laddas upp fristående** (tools/ppo-start.cmd, startad 15 dec eftermiddag, eftersom ASC-nyckeln
+   gav 429). Loggen ligger i `ppo-uppladdning.log`, och raden `klart, kod 0` betyder att den är klar. Kontrollera
+   sedan med `asc-ppo.mjs bilder`: varje rad ska säga «redan uppladdade», som nu jämför md5 och inte filnamn. Apple
+   kopierar originalets bilder till varianterna med samma filnamn.
    Låt testet gå minst 14 dagar och skicka inte in en ny App Store-version under tiden (självuppdateringar går bra),
    eftersom en ny version avbryter testet. Bilderna görs om med `node tools/tur.mjs --butik --ppo fjord|natt --lang sv|en`.
 
