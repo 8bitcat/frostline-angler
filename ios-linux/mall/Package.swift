@@ -18,6 +18,8 @@ let package = Package(
         .package(name: "CapacitorPushNotifications", path: "plugins/push-notifications"),
         .package(name: "CapgoCapacitorUpdater", path: "plugins/capacitor-updater"),
         .package(name: "CapgoNativePurchases", path: "plugins/native-purchases"),
+        // 1.1: iOS delningsruta (flerspel8.dela, tornet 2026-12-15)
+        .package(name: "CapacitorShare", path: "plugins/share"),
         // 1.1: Game Center, lokal plugin i app/plugins/frostline-gamecenter (forbered.sh kopierar den hit)
         .package(name: "FrostlineGamecenter", path: "plugins/frostline-gamecenter"),
     ],
@@ -33,6 +35,7 @@ let package = Package(
                 .product(name: "CapacitorPushNotifications", package: "CapacitorPushNotifications"),
                 .product(name: "CapgoCapacitorUpdater", package: "CapgoCapacitorUpdater"),
                 .product(name: "CapgoNativePurchases", package: "CapgoNativePurchases"),
+                .product(name: "CapacitorShare", package: "CapacitorShare"),
                 .product(name: "FrostlineGamecenter", package: "FrostlineGamecenter"),
             ]
         ),

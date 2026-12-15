@@ -20,7 +20,7 @@ import { buy, restore, priceText, canBuy } from './shop.js';
 import { CARDS, gv, giftReady, streakNow, claim, freezes, nextMilestone } from './gavor.js';
 import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify.js';
 import { V, nameText, addFriend, removeFriend, loadFriends, hello } from './vanner.js';
-import { MORE, moreUrl } from './more.js';
+import { fler, laddaFler, flerLista } from './more.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { fishName, fmtNum } from './lake.js';
 import { guide } from './guide.js';
@@ -566,19 +566,21 @@ export function makeMenus(G) {
 
     more(c) {
       dim(c);
-      const list = MORE.filter((m) => !m.only || m.only === LANG);
+      laddaFler();
+      const list = flerLista();
       const w = PW(), rowH = 28, vis = Math.min(list.length, Math.floor((ui.H - ui.safeT - ui.safeB - 70) / rowH)), h = 36 + vis * rowH, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Fler spel'), close, 'panel_paper');
       const sc = ui.scroll('more', p.x, p.y, p.w, vis * rowH, list.length * rowH);
       ui.clip(c, p.x, p.y, p.w, vis * rowH);
       list.forEach((m, i) => {
         const yy = p.y + i * rowH - Math.round(sc.y);
         if (yy < p.y - rowH || yy > p.y + vis * rowH) return;
-        const im = G.moreIcons[m.id];
-        if (im) c.drawImage(im, p.x + 2, yy + 2, 24, 24); else { c.fillStyle = C.cream2; c.fillRect(p.x + 2, yy + 2, 24, 24); }
-        text(c, fit(m[LANG] || m.en, p.w - 52), p.x + 31, yy + 10, { color: C.ink });
+        const im = fler.ikoner[m.id] || G.moreIcons[m.id];
+        // Apples ikoner är 512 px: mjuk nedskalning, annars blir de grynigt pixliga
+        if (im) { const s = c.imageSmoothingEnabled; c.imageSmoothingEnabled = true; c.drawImage(im, p.x + 2, yy + 2, 24, 24); c.imageSmoothingEnabled = s; } else { c.fillStyle = C.cream2; c.fillRect(p.x + 2, yy + 2, 24, 24); }
+        text(c, fit(m.namn, p.w - 52), p.x + 31, yy + 10, { color: C.ink });
         icon(c, 'arrow_r', p.x + p.w - 18, yy + 6);
         c.fillStyle = C.cream2; c.fillRect(p.x + 30, yy + rowH - 1, p.w - 32, 1);
-        ui.hit(p.x, yy, p.w, rowH, () => { G.st8Once?.('flerspel_tryck'); openUrl(moreUrl(m.id)); });
+        ui.hit(p.x, yy, p.w, rowH, () => { G.st8Once?.('flerspel_tryck'); openUrl(m.url); });
       });
       ui.unclip(c);
     },

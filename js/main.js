@@ -178,14 +178,16 @@ const G = {
   shareToday() {
     const td = save.today; if (!td || td.f < 0) return;
     const f = FISKAR[td.f];
-    G.share(t('Dagens storfisk i Frostline Angler: {0} på {1}! Slå mig?', fishName(f), fmtKg(td.g)) + `\n${'🐟'.repeat(starsFor(f, td.g))}\nhttps://apps.apple.com/app/id${APP_STORE_ID}` + (V.kod ? '\n' + t('Min vänkod: {0}', V.kod) : ''));
+    G.share(t('Dagens storfisk i Frostline Angler: {0} på {1}! Slå mig?', fishName(f), fmtKg(td.g)) + `\n${'🐟'.repeat(starsFor(f, td.g))}` + (V.kod ? '\n' + t('Min vänkod: {0}', V.kod) : ''));
     G.st8Once('dagens_delad');
   },
-  shareInvite() { G.share(t('Isfiska med mig i Frostline Angler! Min vänkod: {0}', V.kod) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`); G.st8Once('van_inbjudan'); },
+  shareInvite() { G.share(t('Isfiska med mig i Frostline Angler! Min vänkod: {0}', V.kod)); G.st8Once('van_inbjudan'); },
   async share(textS) {
-    try { if (navigator.share) { await navigator.share({ text: textS }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(textS); G.flash = { s: t('Kopierat!'), life: 2 }; } catch { /* ok */ }
-    window.__fa.shared = textS;
+    // alltid den riktiga App Store-länken (flerspel8.dela: Capacitor Share → navigator.share → kopiera), tornet 2026-12-15
+    const url = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+    window.__fa.shared = `${textS} ${url}`;
+    const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_STORE_ID, text: textS, titel: 'Frostline Angler' }) : 'avbruten';
+    if (r === 'kopierad') G.flash = { s: t('Kopierat!'), life: 2 };
   },
   deepLink(o) {
     G.goto('lake');
