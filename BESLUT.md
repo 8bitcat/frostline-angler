@@ -212,3 +212,14 @@ i kod (tools/pix), men stilreglerna är Drömgårdens.
   - Granskningsnoterna är satta.
 - **Bygget** går via BYGGKO (bygg:69), sedan TestFlight och inskick med AFTER_APPROVAL. Köpen, topplistorna och
   prestationerna ligger i samma reviewSubmission.
+- **Bygge 3 (Dela + Fler spel, tornets uppdrag):**
+  - Delningen går nu till App Store-länken via flerspel8.dela och Capacitor Share. navigator.share saknas i WKWebView.
+  - Fler spel läser listan från appar.8bitcat.io. Den inbyggda listan finns kvar som reserv utan nät.
+  - Provet `node tools/dela-prov.mjs` ger «inga fel».
+  - Bygge 3 är VALID och ligger i TestFlight. Carl är INSTALLED.
+- **Game Center och ASC-kvoten:** den delade nyckeln fick slut på timkvoten (429).
+  - Uppladdningen skickar nu ett anrop i taget, högst ett var 3:e sekund, och följer tornets _lock/asc-paus.json.
+  - Rekommenderat val, för att inte stanna: 1.1 skickas in med topplistorna och de prestationer som har bild på alla
+    15 språk. Resten laddas upp efteråt och följer med nästa version.
+  - Spelet fungerar utan dem, eftersom ett anrop till en prestation som inte är ute inte gör något.
+- **AI-ljudet** (gpu:33) väntar inte och släpps som självuppdatering när det är klart.
