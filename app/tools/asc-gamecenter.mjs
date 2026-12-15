@@ -239,7 +239,7 @@ async function pool(lista, f, n = 1) {
 // ---------- prestationsbilder (en per språk, Apple kräver det) ----------
 async function bildAv(l) { const j = await tyst404(call('GET', `/v2/gameCenterAchievementLocalizations/${l.id}/image`)); return j?.data || null; }
 async function bilderSaknas(ls, onskat) {
-  for (const [loc] of onskat) { const l = ls.find((y) => y.attributes.locale === loc); if (!l || !(await bildAv(l))) return true; }
+  for (const [loc] of onskat) { const l = ls.find((y) => y.attributes.locale === loc); const im = l && (await bildAv(l)); if (!im || !['COMPLETE', 'UPLOAD_COMPLETE'].includes(im.attributes?.assetDeliveryState?.state)) return true; }
   return false;
 }
 async function bild(l, fil) {
