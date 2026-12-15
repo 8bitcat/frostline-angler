@@ -36,10 +36,14 @@ function jwt() {
 }
 const API = 'https://api.appstoreconnect.apple.com';
 // 429: alla sessioner delar nyckeln – vänta och försök igen (som asc-xtool.mjs)
+// högst ~1 anrop per sekund och 60 s paus vid 429 (tornet 2026-12-15: nyckeln delas av alla sessioner)
+let senast = 0;
 async function call(method, p, body, forsok = 0) {
+  const vanta = senast + 1000 - Date.now(); if (vanta > 0) await new Promise((res) => setTimeout(res, vanta));
+  senast = Date.now();
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  if (r.status === 429 && forsok < 8) {
-    const vant = 60 + 30 * forsok;
+  if (r.status === 429 && forsok < 40) {
+    const vant = 60;
     console.log(`ASC svarar 429 (för många anrop) – väntar ${vant} s och försöker igen`);
     await new Promise((res) => setTimeout(res, vant * 1000));
     return call(method, p, body, forsok + 1);
@@ -219,8 +223,8 @@ async function texter(s, res, x, textAv) {
   });
 }
 
-// högst 3 anrop åt gången: nyckeln delas av alla sessioner, och 15 parallella gav 429 (2026-12-15)
-async function pool(lista, f, n = 3) {
+// ett i taget (n = 1): nyckeln delas av alla sessioner, och 15 parallella gav 429 (2026-12-15)
+async function pool(lista, f, n = 1) {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, lista.length) }, async () => { while (i < lista.length) await f(lista[i++]); }));
 }
