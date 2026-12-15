@@ -214,7 +214,8 @@ export function music(name) {
     cur = null;
   }
   if (!name) return;
-  loadMusic(name).then((b) => {
+  // finns inget nattspår (än) spelas sjöspåret under norrskenet i stället för tystnad
+  loadMusic(name).then((b) => b || (name === 'natt' ? loadMusic('sjo') : null)).then((b) => {
     if (!b || my !== token) return;
     const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime;
     src.buffer = b; src.loop = true;
