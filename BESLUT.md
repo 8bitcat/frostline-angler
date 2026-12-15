@@ -229,3 +229,14 @@ i kod (tools/pix), men stilreglerna är Drömgårdens.
     var klara med bild på alla språk.
   - De 27 andra laddas upp efteråt (`asc-gamecenter.mjs allt`, ett anrop var 3:e sekund). De skickas in med nästa
     appversion: `asc-gamecenter.mjs inskick --version <nästa>`.
+
+## AI-ljudet ute som 1.0.2 (2026-12-15 08:2x)
+
+- Ljudkedjan job-000049 blev klar 08:09 med 25 effekter och musiken meny och sjo.
+- Nattspåret dödades fyra gånger av minnestaket på 6 GB. **Valt:** släpp utan det. Sjöspåret spelas under norrskenet
+  (en rad i `js/sound.js`). Att vänta på ett femte försök hade hållit kvar grafikkortskön, och spelet tystnar ändå inte.
+- 1.1 står i WAITING_FOR_REVIEW. Därför släpptes ljudet från master som 1.0.2 (f691522), enligt HANDOVER.
+- Samma commit har tagits in i v1.1 (b9a469d). Där behövs 1.1.1 direkt efter godkännandet, eftersom bygge 3 saknar
+  ljud.
+- Prov: npm test «inga fel», alla 27 filer laddas i webbläsaren och sidan ger inga fel. Pages serverar version.json
+  1.0.2 med samma sha256 (37410c14…).

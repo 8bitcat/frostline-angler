@@ -6,6 +6,7 @@
 |---|---|
 | 1.0 | READY_FOR_SALE sedan 14 dec (inskick 27396c54) |
 | OTA 1.0.1 (master, version.json) | Ute 15 dec (c895c09): 15 språk och tydligare napp |
+| OTA 1.0.2 (master, version.json) | Ute 15 dec 08:2x (f691522): AI-ljudet (25 effekter, meny- och sjömusik) |
 | 1.1 bygge 3 (branchen v1.1) | Inskickad 15 dec 03:4x, inskick `e54de01d-3379-4218-bc6a-fe3a1950d568`, AFTER_APPROVAL, WAITING_FOR_REVIEW |
 
 Med i 1.1:
@@ -38,9 +39,22 @@ Alla 43 prestationer har språk och färdiga bilder på 15 språk. Loggen visar 
   powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ? CommandLine -match 'asc-gamecenter'"
   ```
 
-### 2. AI-ljudet (gpu:33, job-000049)
+### 2. AI-ljudet (gpu:33, job-000049) – KLART 15 dec 08:09, ute som OTA 1.0.2
 
-- 3 låtar × 2 (ACE-Step) och 25 ljud × 3 (Stable Audio). Jobbet väntar på sin tur i grafikkortets kö (`_lock\KO.md`).
+- Jobbet blev klart 08:09 och gav 25 effekter plus musiken `meny` och `sjo`.
+- `natt` saknas. ACE-Step gick över minnestaket på 6 GB i alla fyra försöken. `js/sound.js` spelar därför sjöspåret
+  under norrskenet.
+- Släpptes från master som **1.0.2** (b1797dc + f691522). Pages serverar version.json 1.0.2, och zip-filens sha256 är
+  37410c14….
+- Prov: npm test «inga fel», och 27 filer laddas i webbläsaren.
+- Samma commit ligger i v1.1 (b9a469d).
+- **Bygge 3 av 1.1 har inget ljud.** Släpp därför `node tools/slapp.mjs 1.1.1 "AI-ljud"` direkt efter godkännandet
+  och mergen (steg 1 under «Efter att 1.1 är godkänd»). Annars tystnar spelet för den som går från 1.0.2 till 1.1.
+- Nattspåret görs senare med samma kedja. Färdiga filer hoppas över. Se `audio/README.md`.
+
+Det som följer är kvar som referens:
+
+- 3 låtar × 2 (ACE-Step) och 25 ljud × 3 (Stable Audio).
 - Logg: `D:\GamesProjects\ai-ljud\ut-fa-kedja.log`.
 - Kontrollera att den lever:
   ```
@@ -65,6 +79,11 @@ Alla 43 prestationer har språk och färdiga bilder på 15 språk. Loggen visar 
 ## Efter att 1.1 är godkänd (PLAN-1.1.md, steg 4–6)
 
 1. Merga v1.1 till master. Därefter skriver `tools/slapp.mjs` till `version-1.1.json`, och `version.json` rörs inte mer.
+   - `js/config.js` krockar troligen (master 1.0.2, v1.1 1.1.0). Behåll 1.1.0.
+   - Kör sedan `node tools/slapp.mjs 1.1.1 "AI-ljud"` direkt, så att 1.1-apparna får ljudet.
+   - Det finns en fälla. version.json (1.0-apparna) pekar på `app-paket/frostline-1.0.2.zip`, men `app/paket.mjs`
+     sparar bara de två senaste zip-filerna. Den zip-filen ska därför ligga kvar, eller version.json ska pekas om,
+     från och med 1.1.2.
 2. Sätt `NY_VARLD` i `server/wrangler.toml` till släppdagen och kör `bash tools/server-deploy.sh`. Det skickar
    «Ny värld öppen!» till spelare som slutat.
 3. Skapa In-App Event «Fjorden öppnar»:
@@ -87,7 +106,8 @@ Alla 43 prestationer har språk och färdiga bilder på 15 språk. Loggen visar 
   - Ta bilderna med `node tools/storebilder.mjs <id>`. Kontrollera först att verktyget tar emot språket: `tur.mjs --butik`
     gör bara sv och en i dag. Bilderna hamnar i `app/store/skarmbilder/<id>/`.
   - Ladda upp med `node app/tools/asc-app.mjs bilder`.
-- **AI-ljudet:** se ovan. Det går som självuppdatering och behöver inget nytt bygge.
+- **AI-ljudet:** 1.0.2 är ute. Det som är kvar är 1.1.1 efter godkännandet och nattspåret, båda som
+  självuppdatering.
 
 ## Att tänka på
 
