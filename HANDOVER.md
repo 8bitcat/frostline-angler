@@ -82,18 +82,28 @@ Det som följer är kvar som referens:
 
 1. Merga v1.1 till master. Därefter skriver `tools/slapp.mjs` till `version-1.1.json`, och `version.json` rörs inte mer.
    - `js/config.js` krockar troligen (master 1.0.2, v1.1 1.1.0). Behåll 1.1.0.
-   - Kör sedan `node tools/slapp.mjs 1.1.1 "AI-ljud"` direkt, så att 1.1-apparna får ljudet.
+   - Kör sedan `node tools/slapp.mjs 1.1.1 "AI-ljud"` direkt, så att 1.1-apparna får ljudet. 1.1.1 tar också med
+     rättningen på sjökortet (zonnamnet krockade med «8/8 arter» på svenska, js/map.js).
    - Det finns en fälla. version.json (1.0-apparna) pekar på `app-paket/frostline-1.0.2.zip`, men `app/paket.mjs`
      sparar bara de två senaste zip-filerna. Den zip-filen ska därför ligga kvar, eller version.json ska pekas om,
      från och med 1.1.2.
 2. Sätt `NY_VARLD` i `server/wrangler.toml` till släppdagen och kör `bash tools/server-deploy.sh`. Det skickar
    «Ny värld öppen!» till spelare som slutat.
-3. Skapa In-App Event «Fjorden öppnar»:
+3. In-App Event «Fjorden öppnar»: utkastet finns redan (6847643021, DRAFT, kort och sida på 15 språk, preliminär
+   start 18 dec). Sätt rätt startdag och skicka in:
    ```
    node app/tools/asc-event.mjs skapa fjorden --start <släppdag>T08:00:00Z
-   node app/tools/asc-event.mjs bilder fjorden app/store/event/fjorden
    node app/tools/asc-event.mjs skicka fjorden
    ```
+4. Testet av produktsidan (PPO): experimentet «Skarmbilder: fjorden eller norrskenet (dec 2026)» finns som utkast
+   (db5c8e63, varianterna fjord och natt, en-US och sv). När 1.1 är READY_FOR_SALE och eventet är inskickat och klart
+   (bara ett inskick åt gången):
+   ```
+   node app/tools/asc-ppo.mjs skicka 1.1
+   node app/tools/asc-ppo.mjs starta 1.1     # när Apple har godkänt experimentet
+   ```
+   Låt testet gå minst 14 dagar och skicka inte in en ny App Store-version under tiden (självuppdateringar går bra),
+   eftersom en ny version avbryter testet. Bilderna görs om med `node tools/tur.mjs --butik --ppo fjord|natt --lang sv|en`.
 
 ## Med i nästa version (1.1.1 eller 1.2, ett nytt App Store-bygge)
 

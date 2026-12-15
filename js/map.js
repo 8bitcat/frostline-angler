@@ -50,8 +50,11 @@ export function makeMap(G, focus) {
       const z = ZONE[sel], lock = zoneLock(sel), fish = zoneFish(sel), n = speciesCount(fish);
       const ph = 92, py0 = Math.min(ui.H - ui.safeB - ph - 6, my + mh + 6), w = Math.min(ui.W - 12, 232), x = (ui.W - w) >> 1;
       nine(ctx, 'panel_paper', x, py0, w, ph);
-      text(ctx, `${t(z.name)} • ${t(LAKES[z.lake])}`, x + 10, py0 + 9, { color: C.ink });
-      text(ctx, t('{0}/{1} arter', n, fish.length), x + w - 10, py0 + 9, { align: 'right', color: C.green3 });
+      // zonens namn och sjön till vänster, antalet arter till höger; räcker inte bredden tas sjöns namn bort (står i rubriken)
+      const arter = t('{0}/{1} arter', n, fish.length), plats = w - 20 - tw(arter) - 6;
+      const namn = tw(`${t(z.name)} • ${t(LAKES[z.lake])}`) <= plats ? `${t(z.name)} • ${t(LAKES[z.lake])}` : fit(t(z.name), plats);
+      text(ctx, namn, x + 10, py0 + 9, { color: C.ink });
+      text(ctx, arter, x + w - 10, py0 + 9, { align: 'right', color: C.green3 });
       bar(ctx, x + 10, py0 + 22, w - 20, n / fish.length);
       if (lock) {
         icon(ctx, 'lock', x + 8, py0 + 36);

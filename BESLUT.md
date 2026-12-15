@@ -240,3 +240,29 @@ i kod (tools/pix), men stilreglerna är Drömgårdens.
   ljud.
 - Prov: npm test «inga fel», alla 27 filer laddas i webbläsaren och sidan ger inga fel. Pages serverar version.json
   1.0.2 med samma sha256 (37410c14…).
+
+## Kontrolltornet «Bygg om och skicka in» (2026-12-15 eftermiddag, frostline-angler-29)
+
+1.1 bygge 3 står i WAITING_FOR_REVIEW (e54de01d). Den dras inte tillbaka, så allt nytt läggs i nästa steg.
+
+- **AI-ljudet:** redan klart. Det är ute i 1.0.2 (självuppdatering) och ligger i v1.1 (b9a469d). 1.1.1 släpps direkt
+  efter godkännandet. Tornets «inga ljudfiler» var gammal information.
+- **Expansion E1–E6:** allt finns redan i 1.1 (Ishavsfjorden, figurer och garderob, samlingar, tre nya köp, Game
+  Center och händelsen, «Nytt»-märken, notisen och «Nyheter i versionen» på 15 språk). Inget nytt bygge behövs.
+- **In-App Event «Fjorden öppnar»:** skapad som utkast (6847643021) med kort och sida på 15 språk.
+  - **Valt:** den preliminära starten är 18 dec 08:00 UTC. Datumet sätts om till släppdagen och eventet skickas in
+    efter godkännandet, eftersom det pekar på fjorden, som inte är ute än, och eftersom inskicket av 1.1 inte går att
+    ändra.
+- **Produktsidetest (PPO):** experimentet «Skarmbilder: fjorden eller norrskenet (dec 2026)» är skapat (db5c8e63)
+  med 66 % trafik.
+  - Variant **fjord** visar den nya världen först. Variant **natt** visar norrskenet och Silvergäddan först.
+  - Bilderna tas ur det riktiga spelet med `tools/tur.mjs --butik --ppo <variant>` och finns för en och sv.
+  - **Valt:** bara en-US och sv är med, eftersom de andra 13 språken saknar egna bilder i den nya stilen.
+  - **Valt:** testet skickas in och startas på 1.1 när den är READY_FOR_SALE. Ett test på 1.0 hade avbrutits av
+    släppet av 1.1.
+  - Ikonvarianter kräver alternativa ikoner i bygget och väntar till nästa App Store-version.
+- **Rättning:** på sjökortet krockade «Fjordmynningen • Ishavsfjorden» med «8/8 arter» på svenska. Nu tas sjöns namn
+  bort när bredden inte räcker (js/map.js). Rättningen följer med 1.1.1.
+- tur.mjs väntar nu upp till 5 minuter på att sidan laddar. Disken D: var så belastad (kö 39) att 30 s inte räckte.
+
+![PPO-varianterna (fjord sv/en, natt sv/en)](docs/ppo-varianter.png)
