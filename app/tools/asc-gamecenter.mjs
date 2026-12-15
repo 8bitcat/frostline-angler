@@ -199,7 +199,8 @@ async function texter(s, res, x, textAv) {
     console.log(`  ✓ ny version ${v.attributes.version} av ${vendor} (${v.attributes.state})`);
     ({ ls, andra } = await behov(v));
   }
-  for (const [loc, t] of onskat) {
+  // språken och bilderna parallellt (2026-12-15: en i taget tog ~5 min per prestation, 43 prestationer × 15 språk)
+  await pool(onskat, async ([loc, t]) => {
     const l = ls.find((y) => y.attributes.locale === loc);
     try {
       if (!l) {
@@ -211,11 +212,17 @@ async function texter(s, res, x, textAv) {
         if (Object.keys(d).length) { await call('PATCH', `/v2/${S.ltyp}/${l.id}`, { data: { type: S.ltyp, id: l.id, attributes: d } }); console.log(`  ✓ ${loc}: ${Object.keys(d).join(', ')} ändrat`); }
       }
     } catch (e) { console.log(`  ✗ ${vendor} ${loc}: ${kort(e)}`); }
-  }
-  if (s === 'ach' && x.bild) for (const [loc] of onskat) {
+  });
+  if (s === 'ach' && x.bild) await pool(onskat, async ([loc]) => {
     const l = ls.find((y) => y.attributes.locale === loc);
     if (l) await bild(l, path.resolve(APP, x.bild)).catch((e) => console.log(`  ✗ bild ${vendor} ${loc}: ${kort(e)}`));
-  }
+  });
+}
+
+// högst 3 anrop åt gången: nyckeln delas av alla sessioner, och 15 parallella gav 429 (2026-12-15)
+async function pool(lista, f, n = 3) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, lista.length) }, async () => { while (i < lista.length) await f(lista[i++]); }));
 }
 
 // ---------- prestationsbilder (en per språk, Apple kräver det) ----------
@@ -226,7 +233,9 @@ async function bilderSaknas(ls, onskat) {
 }
 async function bild(l, fil) {
   const har = await bildAv(l);
-  if (har && !flagga('nya-bilder')) return;
+  // en bild som aldrig blev uppladdad (t.ex. avbruten körning) räknas inte: ta bort och ladda upp igen
+  const klar = har && ['COMPLETE', 'UPLOAD_COMPLETE'].includes(har.attributes?.assetDeliveryState?.state);
+  if (klar && !flagga('nya-bilder')) return;
   if (har) { await call('DELETE', `/v2/gameCenterAchievementImages/${har.id}`); console.log(`  - gammal bild borttagen (${l.attributes.locale})`); }
   const data = fs.readFileSync(fil);
   const im = (await call('POST', '/v2/gameCenterAchievementImages', { data: { type: 'gameCenterAchievementImages', attributes: { fileName: path.basename(fil), fileSize: data.length }, relationships: { localization: rel('gameCenterAchievementLocalizations', l.id) } } })).data;
