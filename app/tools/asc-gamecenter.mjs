@@ -312,6 +312,14 @@ async function inskick() {
     const gv = (await versioner(s, res.id)).find((x) => REDIGERBAR.includes(x.attributes.state));
     if (!gv) continue;
     if (iInskick.has(gv.id)) { console.log(`✓ redan i inskicket: ${res.attributes.vendorIdentifier}`); continue; }
+    // en prestation utan färdig bild på alla språk ger 409 på hela inskicket: den väntar till nästa version (2026-12-15)
+    if (s === 'ach') {
+      const spec = SPEC.achievements.find((a) => PREFIX + a.id === res.attributes.vendorIdentifier);
+      const ls = await lokaler(s, gv.id);
+      let klar = !!spec && ls.length >= Object.keys(spec.namn || {}).length;
+      for (const l of klar ? ls : []) { const im = await bildAv(l); if (!im || !['COMPLETE', 'UPLOAD_COMPLETE'].includes(im.attributes?.assetDeliveryState?.state)) { klar = false; break; } }
+      if (!klar) { console.log(`- väntar till nästa version (bild eller språk saknas): ${res.attributes.vendorIdentifier}`); continue; }
+    }
     try {
       await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), [SLAG[s].item]: rel(SLAG[s].vtyp, gv.id) } } });
       console.log(`✓ med i inskicket: ${res.attributes.vendorIdentifier} (version ${gv.attributes.version})`);
