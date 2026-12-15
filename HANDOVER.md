@@ -22,7 +22,9 @@ Allt står i BESLUT.md.
 Båda jobben är startade fristående med `Invoke-CimMethod Win32_Process Create`, så de är inte knutna till någon
 Claude-session. De kan startas om, eftersom de hoppar över det som redan är klart.
 
-### 1. Game Center: de 27 andra prestationerna (språk och bilder)
+### 1. Game Center: de 27 andra prestationerna (språk och bilder) – KLART 15 dec 06:43
+
+Alla 43 prestationer har språk och färdiga bilder på 15 språk. Loggen visar två körningar som båda slutade med «klart, kod 0», utan ✗. De 27 nya väntar på nästa appversion. Det som följer gäller bara om något behöver göras om.
 
 - Logg: `D:\GamesProjects\frostline-angler\gc-uppladdning.log`. Raden `klart, kod 0` betyder att uppladdningen är klar.
 - Takt: högst ett anrop var 3:e sekund. Verktyget väntar 60 s vid 429 och följer `_lock\asc-paus.json`.
