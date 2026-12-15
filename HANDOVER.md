@@ -82,8 +82,8 @@ Claude-session. De kan startas om, eftersom de hoppar över det som redan är kl
   - Skicka in: `asc-app.mjs skicka`.
 - **Egna skärmbilder för de 13 språken** (de, fr, es, it, pt, nl, nb, da, fi, pl, tr, id, cs). I dag visar de de
   engelska.
-  - Ta bilderna med `node tools/tur.mjs --butik --lang <id>` eller `node tools/storebilder.mjs <id>`. De hamnar i
-    `app/store/skarmbilder/<id>/`.
+  - Ta bilderna med `node tools/storebilder.mjs <id>`. Kontrollera först att verktyget tar emot språket: `tur.mjs --butik`
+    gör bara sv och en i dag. Bilderna hamnar i `app/store/skarmbilder/<id>/`.
   - Ladda upp med `node app/tools/asc-app.mjs bilder`.
 - **AI-ljudet:** se ovan. Det går som självuppdatering och behöver inget nytt bygge.
 
