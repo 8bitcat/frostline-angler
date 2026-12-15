@@ -36,7 +36,7 @@ function jwt() {
 }
 const API = 'https://api.appstoreconnect.apple.com';
 // 429: alla sessioner delar nyckeln – vänta och försök igen (som asc-xtool.mjs)
-// högst ~1 anrop per sekund och 60 s paus vid 429 (tornet 2026-12-15: nyckeln delas av alla sessioner)
+// högst ett anrop var 3:e sekund (~1 200/h av nyckelns 3 600/h) och 60 s paus vid 429 (tornet 2026-12-15: nyckeln delas av alla sessioner)
 let senast = 0;
 async function call(method, p, body, forsok = 0) {
   // tornets gemensamma paus (D:/GamesProjects/_lock/asc-paus.json, {till: ms}) gäller även mitt i en körning
@@ -46,7 +46,7 @@ async function call(method, p, body, forsok = 0) {
     console.log(`ASC-paus (tornet) till ${new Date(till).toLocaleTimeString('sv-SE')} – väntar`);
     await new Promise((res) => setTimeout(res, Math.min(till - Date.now() + 1000, 60000)));
   }
-  const vanta = senast + 1000 - Date.now(); if (vanta > 0) await new Promise((res) => setTimeout(res, vanta));
+  const vanta = senast + 3000 - Date.now(); if (vanta > 0) await new Promise((res) => setTimeout(res, vanta));
   senast = Date.now();
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 429 && forsok < 40) {
