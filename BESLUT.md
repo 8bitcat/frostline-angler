@@ -193,3 +193,22 @@ i kod (tools/pix), men stilreglerna är Drömgårdens.
 - **Appikonen i iOS (AppIcon.appiconset) är inte bytt.** Rekommenderat val: ett ikonbyte i App Store är ett eget beslut.
   Den nya ikonen finns i assets/logo/icon_1024.png. Kör `node app/tools/ikon.mjs` om 1.1 ska ha den.
 - **docs/e1–e6 visar den gamla stilen.** De är arbetsbilder och inte butiksbilder, så de är inte omtagna.
+
+## Släppet av 1.0.1 och 1.1 (2026-12-15, Carl: «kör upp det till appstore»)
+- **1.0 är godkänd** och READY_FOR_SALE (inskick 27396c54 COMPLETE).
+- **1.0.1-självuppdateringen** gick ut från master (c895c09, tagg v1.0.1, version.json). Den innehåller de 15 språken och
+  den tydligare nappen, och GitHub Pages visar paketet med rätt sha256.
+  - Rekommenderat val: AI-ljudet väntade inte. Jobbet (gpu:33) står kvar långt ner i grafikkortets kö och släpps i en
+    senare självuppdatering.
+- **Drömgården-grafiken** (f9c7dfc) mergades in i v1.1 och master slogs ihop med v1.1 (923e412).
+- **Appikonen:** 1.1 får den nya ikonen i Drömgården-stilen, eftersom hela spelet nu har den stilen
+  (`node app/tools/ikon.mjs`, acea87d). Rekommenderat val.
+- **App Store Connect:**
+  - Version 1.1 skapad.
+  - De tre nya köpen är READY_TO_SUBMIT: fjordkort 3,99, fjordpaket 4,99 och garderob 2,99 USD. De fyra köpen från 1.0
+    har kvar sina priser.
+  - Texterna och «Nyheter i versionen» finns på 15 språk.
+  - Skärmbilderna i den nya stilen är uppladdade för en och sv. De 13 andra språken visar de engelska (rekommenderat val).
+  - Granskningsnoterna är satta.
+- **Bygget** går via BYGGKO (bygg:69), sedan TestFlight och inskick med AFTER_APPROVAL. Köpen, topplistorna och
+  prestationerna ligger i samma reviewSubmission.
