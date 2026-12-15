@@ -1,0 +1,98 @@
+# Frostline Angler – överlämning (2026-12-15 kl. 03:50)
+
+## Läget
+
+| Vad | Läge |
+|---|---|
+| 1.0 | READY_FOR_SALE sedan 14 dec (inskick 27396c54) |
+| OTA 1.0.1 (master, version.json) | Ute 15 dec (c895c09): 15 språk och tydligare napp |
+| 1.1 bygge 3 (branchen v1.1) | Inskickad 15 dec 03:4x, inskick `e54de01d-3379-4218-bc6a-fe3a1950d568`, AFTER_APPROVAL, WAITING_FOR_REVIEW |
+
+Med i 1.1:
+- Drömgården-grafiken och den nya ikonen.
+- Ishavsfjorden (E1–E6).
+- «Dela + Fler spel» (flerspel8.js, @capacitor/share).
+- Köpen fjordkort, fjordpaket och garderob.
+- Game Center: tre topplistor och 16 av 43 prestationer.
+
+Allt står i BESLUT.md.
+
+## Det som körs i bakgrunden (överlever att fönstret stängs)
+
+Båda jobben är startade fristående med `Invoke-CimMethod Win32_Process Create`, så de är inte knutna till någon
+Claude-session. De kan startas om, eftersom de hoppar över det som redan är klart.
+
+### 1. Game Center: de 27 andra prestationerna (språk och bilder)
+
+- Logg: `D:\GamesProjects\frostline-angler\gc-uppladdning.log`. Raden `klart, kod 0` betyder att uppladdningen är klar.
+- Takt: högst ett anrop var 3:e sekund. Verktyget väntar 60 s vid 429 och följer `_lock\asc-paus.json`.
+- Kolla läget: `node app/tools/asc-gamecenter.mjs koll` («UTAN BILD» = inte klart).
+- Starta om, om processen har dött:
+  ```
+  powershell -NoProfile -Command "Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='cmd.exe /c D:\GamesProjects\frostline-angler\tools\gc-start.cmd'}"
+  ```
+- Kontrollera att den lever:
+  ```
+  powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ? CommandLine -match 'asc-gamecenter'"
+  ```
+
+### 2. AI-ljudet (gpu:33, job-000049)
+
+- 3 låtar × 2 (ACE-Step) och 25 ljud × 3 (Stable Audio). Jobbet väntar på sin tur i grafikkortets kö (`_lock\KO.md`).
+- Logg: `D:\GamesProjects\ai-ljud\ut-fa-kedja.log`.
+- Kontrollera att den lever:
+  ```
+  powershell -NoProfile -Command "Get-CimInstance Win32_Process | ? CommandLine -match 'fa_kedja'"
+  ```
+- Starta om, om processen har dött:
+  ```
+  powershell -NoProfile -Command "Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='cmd.exe /c D:\GamesProjects\ai-ljud\fa_start.cmd job-000049'}"
+  ```
+  Om raden är borta ur kön: lägg ett nytt jobb med
+  `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko gpu --session "<namn>" --jobb "Frostline-ljud: fa_kedja.sh" --tid "~55 min"`.
+- När kedjan är klar har `fa_valj.py auto` kodat ljuden till `audio/sfx` och `audio/music`. Kontrollera dem med
+  `ai-ljud\venv-ace\Scripts\python ai-ljud\fa_valj.py kontroll`.
+- Ljudet släpps som självuppdatering:
+  - **Om 1.1 är godkänd och v1.1 är mergad till master:** `node tools/slapp.mjs 1.1.1 "AI-ljud"`. Skriptet skriver
+    version-1.1.json. Ljudet når då bara 1.1-apparna.
+  - **Om 1.1 inte är godkänd än:** släpp det från master som 1.0.2, så att 1.0-apparna får det via version.json.
+    Släpp sedan samma ljud i 1.1-linjen efter godkännandet.
+  - Före slapp: stasha `app/ios/App/App/capacitor.config.json` och `app/ios/App/App/public/`, eftersom slapp kör
+    `git add -A`.
+
+## Efter att 1.1 är godkänd (PLAN-1.1.md, steg 4–6)
+
+1. Merga v1.1 till master. Därefter skriver `tools/slapp.mjs` till `version-1.1.json`, och `version.json` rörs inte mer.
+2. Sätt `NY_VARLD` i `server/wrangler.toml` till släppdagen och kör `bash tools/server-deploy.sh`. Det skickar
+   «Ny värld öppen!» till spelare som slutat.
+3. Skapa In-App Event «Fjorden öppnar»:
+   ```
+   node app/tools/asc-event.mjs skapa fjorden --start <släppdag>T08:00:00Z
+   node app/tools/asc-event.mjs bilder fjorden app/store/event/fjorden
+   node app/tools/asc-event.mjs skicka fjorden
+   ```
+
+## Med i nästa version (1.1.1 eller 1.2, ett nytt App Store-bygge)
+
+- **De 27 Game Center-prestationerna:**
+  - Kolla att `asc-gamecenter.mjs koll` inte visar någon «UTAN BILD».
+  - Skapa versionen: `asc-app.mjs nyversion --version <x>`.
+  - Lägg prestationerna i inskicket: `asc-gamecenter.mjs inskick --version <x>`. Den tar bara med prestationer som
+    har bild på alla språk.
+  - Skicka in: `asc-app.mjs skicka`.
+- **Egna skärmbilder för de 13 språken** (de, fr, es, it, pt, nl, nb, da, fi, pl, tr, id, cs). I dag visar de de
+  engelska.
+  - Ta bilderna med `node tools/tur.mjs --butik --lang <id>` eller `node tools/storebilder.mjs <id>`. De hamnar i
+    `app/store/skarmbilder/<id>/`.
+  - Ladda upp med `node app/tools/asc-app.mjs bilder`.
+- **AI-ljudet:** se ovan. Det går som självuppdatering och behöver inget nytt bygge.
+
+## Att tänka på
+
+- **ASC-nyckeln** har 3 600 anrop i timmen, och alla sessioner delar den. Kör aldrig ASC-verktyg parallellt.
+  Respektera `_lock\asc-paus.json`.
+- **Bygge:** `MSYS_NO_PATHCONV=1 node ../kontrolltorn/app/jobb/jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/frostline-angler/ios-linux/bygg.sh frostline <version>`.
+  Kör `jobb.mjs ny --ko bygg …` först.
+- **Push** med 8bitcat-token: `GH_TOKEN="$(gh auth token --user 8bitcat)"` och credential-helper. Byt inte aktivt
+  gh-konto.
+- **Committa aldrig** `app/ios/App/App/capacitor.config.json` eller `app/ios/App/App/public/`.

@@ -15,3 +15,4 @@ app/ios/App/build/
 __pycache__/
 app/store/*.mp4
 tools/pix/**/__pycache__/
+gc-uppladdning.log
