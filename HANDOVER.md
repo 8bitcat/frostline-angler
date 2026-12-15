@@ -1,5 +1,7 @@
 # Frostline Angler – överlämning (2026-12-15 kl. 03:50)
 
+Stängd 15 dec 08:2x, ljudet ute i 1.0.2.
+
 ## Läget
 
 | Vad | Läge |
