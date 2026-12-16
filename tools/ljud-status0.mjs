@@ -9,7 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // filer som inte finns än (t.ex. nattspåret) får misslyckas: de saknas på webben också
-const saknas = (k) => !fs.existsSync(path.join(ROOT, 'audio', k.startsWith('m_') ? 'music' : 'sfx', k.slice(2) + '.m4a'));
+const MAPP = { m: 'music', a: 'miljo', s: 'sfx' };
+const saknas = (k) => !fs.existsSync(path.join(ROOT, 'audio', MAPP[k[0]] || 'sfx', k.slice(2) + '.m4a'));
 
 const srv = await startServer(8986);
 const b = await chromium.launch();

@@ -39,11 +39,27 @@ const SFX = {
 const LOOPS = { amb: { f: 'vind', v: 0.22 } };
 const MUSIC = { meny: { f: 'meny', v: 0.3 }, sjo: { f: 'sjo', v: 0.26 }, natt: { f: 'natt', v: 0.28 } };
 // Miljöljud i stället för musik (Carl 16 dec: «ute på en frusen sjö, en slinga för vind som blåser lugnt in och is som
-// knakar»; meny och sjo → miljöljud). Inspelade CC0-slingor ur D:\GamesProjects\miljoljud\inspelat, kopieras till
-// audio/miljo/. AVSTÄNGT tills Carl har tryckt OK på slingorna (BESLUT.md): då MILJO_PA = true och filerna in i audio/miljo.
-// Slingorna avlöser varandra med övertoning (slumpad ordning) och ligger ~12 dB under effekterna (gain v, mätt i BESLUT.md).
-const MILJO_PA = false;
-const MILJO = { slingor: ['frusen-sjo-1', 'frusen-sjo-2'], v: 0.25, duck: 0.4 };   // −12 dB, −8 dB under en effekt
+// knakar»; meny och sjo → miljöljud). Godkänt av Carl 16 dec 22:21 («Slingor att godkänna»): frusen-sjo-1 (egen, CC0),
+// isvind_sjo och is_knakar (freesound, CC0), fjall_kvall (Sonniss GDC, inget erkännande krävs). Filerna ligger i
+// audio/miljo/, alla på −26 LUFS. Vilken slinga som spelas beror på plats och tid (skyNow: dag 8–15, skymning 15–18):
+//   skymningen, var som helst            → fjall_kvall
+//   dagen på Norrsjön och Djupsjön       → isvind_sjo, växlar med frusen-sjo-1
+//   annars (natt, norrsken, fjorden, stugan) → frusen-sjo-1 (i stället för sjo.m4a)
+// På isen ligger dessutom is_knakar svagt under hela tiden (−6 dB under grundslingan, under knarr-effekten).
+// Byte av plats eller tid tonar över på 2 s, slingorna avlöser varandra med 4 s övertoning, ~12 dB under effekterna.
+const MILJO_PA = true;
+const MILJO = { v: 0.25, duck: 0.4, byt: 2 };   // −12 dB, −8 dB under en effekt
+// egen nivå där mätningen (tools/miljo_mix.py, BESLUT.md) kräver det: knakandet −18 dB, fjällvinden 1 dB lägre
+const MILJO_V = { is_knakar: 0.125, fjall_kvall: 0.22 };
+const MILJO_FILER = ['frusen-sjo-1', 'isvind_sjo', 'fjall_kvall', 'is_knakar'];
+// name: 'meny' (stugan/kartan), 'sjo' eller 'natt' (isen); plats: { sjo: 'n'|'d'|'f', sky: 'day'|'eve'|'night' }
+function miljoVal(name, plats = {}) {
+  const sky = plats.sky || 'night', is = name !== 'meny';
+  const bas = sky === 'eve' ? ['fjall_kvall']
+    : sky === 'day' && is && (plats.sjo === 'n' || plats.sjo === 'd') ? ['isvind_sjo', 'frusen-sjo-1']
+    : ['frusen-sjo-1'];
+  return { bas, knak: is ? ['is_knakar'] : [] };
+}
 const MILJO_KEY = 'frostline.miljo';
 let miljoOff = false;
 try { miljoOff = localStorage.getItem(MILJO_KEY) === 'av'; } catch { /* ingen lagring */ }
@@ -75,7 +91,7 @@ function preload() {
   const first = miljoPa() ? Promise.resolve() : want && MUSIC[want] ? loadMusic(want) : Promise.resolve();
   first.then(() => Promise.all(Object.values(LOOPS).map((l) => loadSfx(l.f))))
     .then(() => [...new Set(Object.values(SFX).map((s) => s.f))].reduce((p, f) => p.then(() => loadSfx(f)), Promise.resolve()))
-    .then(() => (miljoPa() ? MILJO.slingor.reduce((p, f) => p.then(() => loadMiljo(f)), Promise.resolve()) : Promise.all(Object.keys(MUSIC).map(loadMusic))));
+    .then(() => (miljoPa() ? MILJO_FILER.reduce((p, f) => p.then(() => loadMiljo(f)), Promise.resolve()) : Promise.all(Object.keys(MUSIC).map(loadMusic))));
 }
 
 // ---------- grund ----------
@@ -89,7 +105,7 @@ export function unlockAudio() {
       sfxBus = ac.createGain(); sfxBus.gain.value = 0.36; sfxBus.connect(master);   // som förut (0,32) med volymtabellen
       musicBus = ac.createGain(); musicBus.gain.value = busOff() ? 0 : 1; musicBus.connect(master);
       preload();
-      if (want) { const w = want; want = null; curName = null; music(w); }
+      if (want) { const w = want; want = null; curName = null; music(w, wantPlats); }
     }
     if (ac.state === 'suspended' && !document.hidden) ac.resume();
   } catch { /* inget ljud */ }
@@ -175,7 +191,7 @@ function playFile(name, delay) {   // true om filen spelades (eller ljudet är a
   const src = ac.createBufferSource(), g = ac.createGain();
   src.buffer = b; src.playbackRate.value = 1 + (Math.random() * 2 - 1) * (s.j || 0); g.gain.value = s.v;
   src.connect(g); g.connect(sfxBus); src.start(now + delay);
-  if (duck && cur?.f) {   // miljöslingan viker undan medan effekten låter, så att den aldrig maskerar den
+  if (duck && bas.cur) {   // miljöslingan viker undan medan effekten låter, så att den aldrig maskerar den
     const t1 = now + delay, t2 = t1 + b.duration;
     duck.gain.cancelScheduledValues(t1); duck.gain.setTargetAtTime(MILJO.duck, t1, 0.015);
     if (t2 > duckEnd || duckEnd < now) duckEnd = t2;
@@ -230,12 +246,13 @@ export function loop(name, level = 1) {
 function quietLoops() { for (const n in loops) loop(n, 0); }
 
 // ---------- musik ----------
-let want = null, cur = null, curName = null, token = 0;
+let want = null, wantPlats = null, cur = null, curName = null, token = 0, miljoKey = null;
 const FADE = 1.2;
-// music('sjo') på isen, music('natt') under norrskenet, music('meny') i stugan; byter med övertoning och slingar utan glapp
-export function music(name) {
-  if (name && !MUSIC[name] && name !== 'miljo') name = null;
-  if (name && miljoPa()) name = 'miljo';   // stugan, isen och norrskenet: samma miljöslinga, ingen omstart mellan dem
+// music('sjo') på isen, music('natt') under norrskenet, music('meny') i stugan; byter med övertoning och slingar utan glapp.
+// Med miljöljudet: music(name, { sjo, sky }) väljer slingor efter plats och tid (anropas varje bild, billigt när inget ändrats).
+export function music(name, plats) {
+  if (name && !MUSIC[name]) name = null;
+  if (miljoPa()) return miljoMusic(name, plats);
   if (!ac) { want = name; return; }
   if (name === curName) return;
   curName = name; const my = ++token, t = ac.currentTime;
@@ -245,7 +262,6 @@ export function music(name) {
     cur = null;
   }
   if (!name) return;
-  if (name === 'miljo') return miljoNext(my, null);
   // finns inget nattspår (än) spelas sjöspåret under norrskenet i stället för tystnad
   loadMusic(name).then((b) => b || (name === 'natt' ? loadMusic('sjo') : null)).then((b) => {
     if (!b || my !== token) return;
@@ -256,30 +272,54 @@ export function music(name) {
   });
 }
 
-// miljöslingorna: en spelas, och strax före slutet tonar nästa (slumpad, inte samma igen) in medan den tonar ut
+// ---------- miljöslingorna ----------
+// två kanaler: bas (grundslingan) och knak (isen som knakar). En kanal spelar en slinga ur sin pool, och strax före
+// slutet tonar nästa (slumpad, inte samma igen om poolen har fler) in medan den tonar ut.
 const MFADE = 4;
 let duck = null, duckEnd = 0;   // gemensam ducknivå för slingorna (playFile sänker den under effekterna)
-function miljoNext(my, prev) {
+const bas = { pool: [], cur: null, tok: 0 }, knak = { pool: [], cur: null, tok: 0 };
+function miljoMusic(name, plats) {
+  const sky = plats?.sky || null, key = name ? `${name}|${plats?.sjo || ''}|${sky || ''}` : '';
+  if (!ac) { want = name; wantPlats = plats; return; }
+  if (key === miljoKey) return;
+  miljoKey = key; curName = name ? 'miljo' : null;
+  const val = name ? miljoVal(name, plats || {}) : { bas: [], knak: [] };
+  kanal(bas, val.bas); kanal(knak, val.knak);
+}
+function fadeUt(o, t0, fade) {
+  o.g.gain.cancelScheduledValues(t0); o.g.gain.setValueAtTime(o.g.gain.value, t0); o.g.gain.linearRampToValueAtTime(0, t0 + fade);
+  try { o.src.stop(t0 + fade + 0.05); } catch { /* ok */ }
+}
+function kanal(k, pool) {
+  if (pool.join() === k.pool.join()) return;
+  k.pool = pool;
+  if (k.cur && pool.includes(k.cur.f)) return;   // slingan som spelas passar fortfarande: ingen omstart
+  const my = ++k.tok;
+  if (!pool.length) { if (k.cur) { fadeUt(k.cur, ac.currentTime, MILJO.byt); k.cur = null; } return; }
+  kanalNext(k, my, null, MILJO.byt);
+}
+function kanalNext(k, my, prev, fade) {
   if (!duck) { duck = ac.createGain(); duck.connect(musicBus); }
-  const val = MILJO.slingor.filter((f) => f !== prev), f = val[Math.floor(Math.random() * val.length)] || prev;
+  const val = k.pool.filter((f) => f !== prev), f = val[Math.floor(Math.random() * val.length)] || prev;
+  if (!f) return;
   loadMiljo(f).then((b) => {
-    if (my !== token) return;
-    if (!b) { if (prev === null && MILJO.slingor.length > 1) miljoNext(my, f); return; }   // trasig fil: ta en annan
+    if (my !== k.tok) return;
+    if (!b) { if (prev === null && k.pool.length > 1) kanalNext(k, my, f, fade); return; }   // trasig fil: ta en annan
     const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime;
     src.buffer = b; src.loop = true;   // slingar själv om nästa inte hinner laddas
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(MILJO.v, t0 + MFADE);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(MILJO_V[f] || MILJO.v, t0 + fade);
     src.connect(g); g.connect(duck); src.start(t0, trimLoop(src, b));
-    const o = cur; cur = { src, g, f };
-    if (o) { o.g.gain.cancelScheduledValues(t0); o.g.gain.setValueAtTime(o.g.gain.value, t0); o.g.gain.linearRampToValueAtTime(0, t0 + MFADE); try { o.src.stop(t0 + MFADE + 0.05); } catch { /* ok */ } }
+    const o = k.cur; k.cur = { src, g, f };
+    if (o) fadeUt(o, t0, fade);
     const len = (src.loopEnd || b.duration) - (src.loopStart || 0);
-    setTimeout(() => { if (my === token && cur && cur.src === src) miljoNext(my, f); }, Math.max(10, len - MFADE) * 1000);
+    setTimeout(() => { if (my === k.tok && k.cur && k.cur.src === src) kanalNext(k, my, f, MFADE); }, Math.max(10, len - MFADE) * 1000);
   });
 }
 
 // för testerna: vilka filer som laddats och vilka som inte gick
 window.__faSound = {
   status: () => ({
-    ctx: !!ac, muted, musicOff, miljoOff, miljo: miljoPa(), slinga: cur?.f || null, music: curName, master: master ? master.gain.value : 0,
+    ctx: !!ac, muted, musicOff, miljoOff, miljo: miljoPa(), slinga: bas.cur?.f || null, knak: knak.cur?.f || null, miljoKey, music: curName, master: master ? master.gain.value : 0,
     loaded: Object.keys(buf).filter((k) => buf[k]), failed: Object.keys(buf).filter((k) => !buf[k]),
     loops: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.lv || 0])),
     loopSynth: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.synth])),

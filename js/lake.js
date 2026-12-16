@@ -198,7 +198,7 @@ export function makeLake(G) {
       time += dt;
       const L = layout(), sky = skyNow(), aur = auroraNow(), night = sky === 'night';
       if (swimZone !== save.zone) fillSwim(L);
-      music(aur ? 'natt' : 'sjo');
+      music(aur ? 'natt' : 'sjo', { sjo: ZONE[save.zone].lake, sky });   // miljöslingan väljs efter sjö och tid (sound.js)
       // ---------- himlen ----------
       const skyN = 'sky_' + sky;
       ctx.fillStyle = skyTop(skyN); ctx.fillRect(0, 0, ui.W, L.HZ);

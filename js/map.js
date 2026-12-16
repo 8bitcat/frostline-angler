@@ -5,7 +5,7 @@ import { assets, draw, drawFoot, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
 import { save, persist } from './state.js';
-import { ZONES, ZONE, LAKES, zoneLock, zoneFish, speciesCount, DRILLS, lakeFish } from './game.js';
+import { ZONES, ZONE, LAKES, zoneLock, zoneFish, speciesCount, DRILLS, lakeFish, skyNow } from './game.js';
 import { owns } from './kop.js';
 import { isNytt, seenNytt } from './handelse.js';
 
@@ -21,7 +21,7 @@ export function makeMap(G, focus) {
     name: 'map',
     draw(ctx, dt) {
       time += dt;
-      music('meny');
+      music('meny', { sky: skyNow() });
       ctx.fillStyle = '#3c4c78'; ctx.fillRect(0, 0, ui.W, ui.H);
       const bgN = page === 'f' && spr('map_bg_f') ? 'map_bg_f' : 'map_bg';
       const mb = spr(bgN), mw = mb?.w || 232, mh = mb?.h || 320;
