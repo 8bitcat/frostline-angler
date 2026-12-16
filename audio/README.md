@@ -1,8 +1,11 @@
 # Ljudet i Frostline Angler
 
-Allt ljud är gjort med vår lokala AI på Carls dator. Inga ljud är köpta och inget kommer från molnet.
+Ljudet är gjort med vår lokala AI på Carls dator eller klippt ur CC0-inspelningar. Inga ljud är köpta.
 
-- **Effekterna** (`sfx/`, 25 filer) gjordes med Stable Audio Open.
+- **Effekterna** (`sfx/`, 25 filer) gjordes med Stable Audio Open, utom `sprattel` (16 dec 2026), som är klippt ur en
+  riktig CC0-inspelning (freesound 563593, se `D:\GamesProjects\miljoljud\inspelat\KALLOR-sfx.md`).
+- **Miljöljud** (`miljo/`, väntar på Carls OK): inspelade slingor för frusen sjö som ska ersätta musiken. Koden är klar
+  men avstängd (`MILJO_PA` i `js/sound.js`). Se BESLUT.md.
 - **Musiken** (`music/`) gjordes med ACE-Step: `meny` (stugan) och `sjo` (isen).
 - Allt är kodat som AAC m4a. Toppen ligger på -1 dBFS.
 
