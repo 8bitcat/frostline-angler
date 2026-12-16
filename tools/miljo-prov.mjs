@@ -45,10 +45,6 @@ koll(s.slinga === 'fjall_kvall', `skymningen: ${s.slinga}`);
 await p.evaluate(() => { window.__fa.sky = 'night'; window.__fa.night = true; window.__fa.aurora = true; });
 s = await vanta((x) => x.slinga === 'frusen-sjo-1');
 koll(s.slinga === 'frusen-sjo-1' && s.knak === 'is_knakar', `natten/norrskenet: ${s.slinga} + ${s.knak}`);
-// isen → kartan: grundslingan står kvar (natt), knakandet tonas bort
-await p.evaluate(() => window.__fa.G.goto('map', 'z1'));
-s = await vanta((x) => !x.knak);
-koll(s.slinga === 'frusen-sjo-1' && !s.knak, `kartan: ${s.slinga}, inget knakande (${s.knak})`);
 // av-knappen
 const harMiljo = await p.evaluate(() => import('/js/sound.js').then((m) => { m.setMiljoOff(true); return m.isMiljoOff(); }));
 s = await p.evaluate(() => window.__faSound.status());
@@ -66,6 +62,11 @@ koll(!fel.length, `inga sidfel (${fel.join(' | ')})`);
 await p.mouse.click(316, 13);
 await p.waitForTimeout(400);
 await p.screenshot({ path: 'shots/miljo-installningar.png' });
+await p.keyboard.press('Escape');
+// isen → kartan: grundslingan står kvar (natt), knakandet tonas bort
+await p.evaluate(() => window.__fa.G.goto('map', 'z1'));
+s = await vanta((x) => !x.knak);
+koll(s.slinga === 'frusen-sjo-1' && !s.knak, `kartan: ${s.slinga}, inget knakande (${s.knak})`);
 console.log(ok.join('\n'));
 await b.close(); srv.close();
 process.exit(ok.some((x) => x.startsWith('✗')) ? 1 : 0);
