@@ -230,6 +230,7 @@ export default {
     'Morfars stuga': 'Vaarin mökki',
     'Morfars stuga väntar på dig vid sjön.': 'Vaarin mökki odottaa sinua järven rannalla.',
     'Musik': 'Musiikki',
+    'Miljöljud': 'Taustaäänet',
     'Mycket sällsynt': 'Tosi harvinainen',
     'Mynthink': 'Kolikkoämpäri',
     'Mynthink: 2 000 mynt': 'Kolikkoämpäri: 2 000 kolikkoa',

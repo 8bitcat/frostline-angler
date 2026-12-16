@@ -230,6 +230,7 @@ export default {
     'Morfars stuga': 'Cabana do vovô',
     'Morfars stuga väntar på dig vid sjön.': 'A cabana do vovô espera por você no lago.',
     'Musik': 'Música',
+    'Miljöljud': 'Ambiente',
     'Mycket sällsynt': 'Muito raro',
     'Mynthink': 'Balde de moedas',
     'Mynthink: 2 000 mynt': 'Balde de moedas: 2.000 moedas',

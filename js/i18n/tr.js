@@ -230,6 +230,7 @@ export default {
     "Morfars stuga": "Dedenin Kulübesi",
     "Morfars stuga väntar på dig vid sjön.": "Dedenin kulübesi göl kıyısında seni bekliyor.",
     "Musik": "Müzik",
+    "Miljöljud": "Ortam sesi",
     "Mycket sällsynt": "Çok nadir",
     "Mynthink": "Altın Kovası",
     "Mynthink: 2 000 mynt": "Altın Kovası: 2.000 altın",

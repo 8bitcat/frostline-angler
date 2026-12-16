@@ -230,6 +230,7 @@ export default {
     'Morfars stuga': 'Baita del nonno',
     'Morfars stuga väntar på dig vid sjön.': 'La baita del nonno ti aspetta sul lago.',
     'Musik': 'Musica',
+    'Miljöljud': 'Ambiente',
     'Mycket sällsynt': 'Rarissimo',
     'Mynthink': 'Secchio di monete',
     'Mynthink: 2 000 mynt': 'Secchio di monete: 2.000 monete',

@@ -230,6 +230,7 @@ export default {
     'Morfars stuga': 'Cabaña del abuelo',
     'Morfars stuga väntar på dig vid sjön.': 'La cabaña del abuelo te espera junto al lago.',
     'Musik': 'Música',
+    'Miljöljud': 'Ambiente',
     'Mycket sällsynt': 'Muy raro',
     'Mynthink': 'Cubo de monedas',
     'Mynthink: 2 000 mynt': 'Cubo de monedas: 2.000 monedas',

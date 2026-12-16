@@ -230,6 +230,7 @@ export default {
     "Morfars stuga": "Opas Hütte",
     "Morfars stuga väntar på dig vid sjön.": "Opas Hütte wartet am See auf dich.",
     "Musik": "Musik",
+    "Miljöljud": "Umgebung",
     "Mycket sällsynt": "Sehr selten",
     "Mynthink": "Münzeimer",
     "Mynthink: 2 000 mynt": "Münzeimer: 2.000 Münzen",

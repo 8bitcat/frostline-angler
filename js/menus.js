@@ -4,7 +4,7 @@
 import { ui, C, text, tw, nine, button, roundButton, panel, bar, stars, dim, para, paraH, wrap, lineH, icon, fit } from './ui.js';
 import { gcState, gcShow } from './gamecenter.js';
 import { draw, animFrame, spr } from './assets.js';
-import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
+import { play, isMuted, setMuted, isMusicOff, setMusicOff, harMiljo, isMiljoOff, setMiljoOff } from './sound.js';
 import { t, LANG, LANGS, setLang, dayShort } from './i18n.js';
 import { save, persist, resetSave } from './state.js';
 import { FISKAR, FISK } from './fiskar.js';
@@ -520,7 +520,8 @@ export function makeMenus(G) {
     settings(c) {
       dim(c);
       const rows = [
-        [t('Musik'), !isMusicOff(), () => setMusicOff(!isMusicOff()), 'music'],
+        harMiljo() ? [t('Miljöljud'), !isMiljoOff(), () => setMiljoOff(!isMiljoOff()), 'music']
+          : [t('Musik'), !isMusicOff(), () => setMusicOff(!isMusicOff()), 'music'],
         [t('Ljud'), !isMuted(), () => setMuted(!isMuted()), 'sound'],
         ...(notisAvailable() ? [[t('Notiser'), notisOn(), () => setNotis(!notisOn()), 'bell']] : []),
       ];
