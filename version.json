@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "title": "AI-ljud: nya effekter och musik",
-  "zip": "app-paket/frostline-1.0.2.zip",
-  "sha256": "37410c14846571996675a1088631243ce701a03a9c6293da78069ae015860fb8"
+  "version": "1.0.3",
+  "title": "Ljudet spelas nu på iPhone",
+  "zip": "app-paket/frostline-1.0.3.zip",
+  "sha256": "91a10c8373bfcbe39045d409424c14e3eff561e05f7c173937f0a3861d5cd34c"
 }
