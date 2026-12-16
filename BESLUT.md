@@ -85,3 +85,31 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
 - **Fel i butikstexten:** beskrivningen säger «alla fem sägenfiskar», men spelet har bara två (Silvergäddan och
   Djupkungen). Rättat till «båda» i alla 15 språkfiler. Den inskickade 1.0 är låst medan den granskas. Rekommenderat val:
   inskicket dras inte tillbaka för det, och texten rättas i ASC med nästa version.
+
+## Ljudvalen från ljudsidan (2026-12-16, «Skicka till fixning» 11:01)
+
+Carls val: `sprattel` Gör om; `meny` och `sjo` byts mot miljöljud («ute på en frusen sjö, vind som blåser lugnt in och
+is som knakar», «flera ambient-slingor med ljud för livet ute på en isvak/kusten»). De 23 «Bra»-ljuden är orörda.
+
+- **sprattel (släppt i 1.0.4):** gjord av en riktig inspelning, inte AI (ett djurläte). Två tagningar mättes:
+  A1 ur «Dying Fish» (caitlynbananas, freesound 563593, CC0), med fyra blöta smällar 30 dB över bruset, och C1 ur
+  «Wet Cloth … Fish Flopping» (ChristopherJngs 846432, CC0, foley med jämn takt och mer bas). **Valt: A1.** Filen är
+  0,95 s, −24,7 LUFS, topp −1,5 dBFS och högpass 120 Hz. Källorna står i `miljoljud/inspelat/KALLOR-sfx.md`, och filen
+  delas som `miljoljud/inspelat/sfx/fisk-sprattel.m4a`.
+- **Miljöslingorna VÄNTAR PÅ CARLS OK:** `miljoljud/inspelat/frusen-sjo-1.m4a` (arktisk vind, is som knakar och
+  mullrar) och `frusen-sjo-2.m4a` (vatten under isen, vind i skogen, korpar långt bort). Ingen är godkänd än, så de är
+  inte med i spelet. Koden är klar och avstängd (`MILJO_PA = false` i `js/sound.js`), och musiken spelas som förut.
+  - **När Carl har tryckt OK:** kopiera de godkända slingorna till `audio/miljo/`, rätta `MILJO.slingor`, sätt
+    `MILJO_PA = true`, kör `npm test` och släpp «Nya ljud».
+  - Med slingorna på ersätter en slinga all musik (stugan, isen och norrskenet). Den startar inte om mellan scenerna, och
+    slingorna avlöser varandra i slumpad ordning med 4 s övertoning. Den gamla vindslingan `vind` tystnar, och
+    inställningarna visar «Miljöljud» På/Av (egen nyckel `frostline.miljo`, 15 språk) i stället för «Musik».
+  - Provet `node tools/miljo-prov.mjs` ingår i `npm test`. Det slår på slingorna lokalt och ger 11 av 11 ✓.
+- **Nivån (mätt med `tools/miljo_mix.py`, en minut fiskerunda med 18 effekter):**
+  - Valt: gain **0,25** (≈ −12 dB) och ducking **0,4** (−8 dB) medan en effekt låter, med 15 ms in och 250 ms tillbaka.
+  - Slingan ligger då på −39 LUFS i spelet. Det är 12,6 dB under den gamla sjömusiken (−26,5) och 15 dB under menymusiken.
+  - Spelets effekter är tysta (sfx-bussen 0,36 × v). Utan ducking låg mynt, rulle och hämta på 0,3 nästan i nivå med
+    vinden (50 ms-topp −4 till +2 dB), och därför valdes duckingen.
+  - Med 0,25 och ducking ligger effekternas 50 ms-topp i median +10,4/+10,9 dB över slingan (sjö 1/sjö 2). Klick ligger
+    +15, napp +17, köp +18, plask +20, mynt +10–12 och ny art +11. De små foley-ljuden sänk, hämta och rulle ligger
+    +2 till +5, men de är också korta och tysta i sig.
