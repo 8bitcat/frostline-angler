@@ -1,24 +1,17 @@
-// Prov: miljöslingorna (frusen sjö) i stället för musiken, fast de inte är godkända än (MILJO_PA = false i js/sound.js).
-//   node tools/miljo-prov.mjs   → slår på dem med localStorage frostline.miljoprov = 1 och serverar slingorna direkt ur
-//   D:\GamesProjects\miljoljud\inspelat (inga filer läggs i audio/miljo förrän Carl har tryckt OK).
-// Kollar: en slinga spelas, ingen musikfil laddas, den gamla vindslingan är tyst, «Miljöljud» av/på stänger slingan,
-// ducking under en effekt, och att allt fungerar med status 0 som på iPhone.
+// Prov: miljöslingorna (godkända av Carl 16 dec) i stället för musiken.
+//   node tools/miljo-prov.mjs   → slingorna ur audio/miljo/, och alla ljudsvar byts mot status 0 som på iPhone.
+// Kollar: rätt slinga efter plats och tid (dag på Norrsjön → isvind_sjo/frusen-sjo-1, skymning → fjall_kvall,
+// natt → frusen-sjo-1, is_knakar under på isen men inte på kartan), ingen musikfil laddas, den gamla vindslingan är
+// tyst, «Miljöljud» av/på, ducking under en effekt och inga misslyckade filer.
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
-import fs from 'node:fs';
-const LIB = 'D:/GamesProjects/miljoljud/inspelat/';
 const srv = await startServer(8987);
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 402, height: 874 } });
 const fel = [];
 p.on('pageerror', (e) => fel.push(String(e)));
 await p.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204 }));
-await p.route('**/audio/miljo/*.m4a', (r) => {
-  const f = LIB + r.request().url().split('/').pop();
-  return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'audio/mp4', body: fs.readFileSync(f) }) : r.fulfill({ status: 404 });
-});
 await p.addInitScript(() => {
-  localStorage.setItem('frostline.miljoprov', '1');
   const orig = window.fetch.bind(window);
   window.fetch = async (...a) => {
     const r = await orig(...a); const u = String(a[0]?.url || a[0]);
@@ -29,21 +22,33 @@ await p.addInitScript(() => {
 await p.goto('http://localhost:8987/index.html?utannat&lang=sv');
 await p.waitForFunction(() => window.__fa?.lake, null, { timeout: 30000 });
 await p.mouse.click(200, 400);
-await p.evaluate(() => import('/js/sound.js').then((m) => { m.unlockAudio(); m.music('sjo'); }));
-let s;
-for (let i = 0; i < 120; i++) { s = await p.evaluate(() => window.__faSound.status()); if (s.slinga) break; await p.waitForTimeout(500); }
+await p.evaluate(() => { window.__fa.sky = 'day'; window.__fa.night = false; window.__fa.aurora = false; window.__fa.save.zone = 'z1'; });
+await p.evaluate(() => import('/js/sound.js').then((m) => m.unlockAudio()));
 const ok = [];
 const koll = (v, t) => { ok.push((v ? '✓ ' : '✗ ') + t); return v; };
-koll(s.miljo, 'miljöljudet är på i provet');
-koll(['frusen-sjo-1', 'frusen-sjo-2'].includes(s.slinga), `en slinga spelas (${s.slinga})`);
+// vänta tills spelets ritslinga har valt slingor för läget och de har laddats
+async function vanta(villkor) {
+  let s;
+  for (let i = 0; i < 160; i++) { s = await p.evaluate(() => window.__faSound.status()); if (villkor(s)) return s; await p.waitForTimeout(500); }
+  return s;
+}
+let s = await vanta((x) => x.slinga && x.knak);
+koll(s.miljo, 'miljöljudet är på');
+koll(['isvind_sjo', 'frusen-sjo-1'].includes(s.slinga), `dag på Norrsjön: ${s.slinga}`);
+koll(s.knak === 'is_knakar', `isen knakar under (${s.knak})`);
 koll(s.music === 'miljo', `musiken är ersatt (${s.music})`);
 koll(!s.loaded.some((k) => k.startsWith('m_')), 'ingen musikfil laddad');
 koll(!(s.loops.amb > 0), `gamla vindslingan tyst (${s.loops.amb || 0})`);
-// stugan → isen: samma slinga, ingen omstart
-const f0 = s.slinga;
-await p.evaluate(() => import('/js/sound.js').then((m) => { m.music('meny'); m.music('sjo'); }));
-s = await p.evaluate(() => window.__faSound.status());
-koll(s.slinga === f0, 'samma slinga mellan stugan och isen');
+await p.evaluate(() => { window.__fa.sky = 'eve'; });
+s = await vanta((x) => x.slinga === 'fjall_kvall');
+koll(s.slinga === 'fjall_kvall', `skymningen: ${s.slinga}`);
+await p.evaluate(() => { window.__fa.sky = 'night'; window.__fa.night = true; window.__fa.aurora = true; });
+s = await vanta((x) => x.slinga === 'frusen-sjo-1');
+koll(s.slinga === 'frusen-sjo-1' && s.knak === 'is_knakar', `natten/norrskenet: ${s.slinga} + ${s.knak}`);
+// isen → kartan: grundslingan står kvar (natt), knakandet tonas bort
+await p.evaluate(() => window.__fa.G.goto('map', 'z1'));
+s = await vanta((x) => !x.knak);
+koll(s.slinga === 'frusen-sjo-1' && !s.knak, `kartan: ${s.slinga}, inget knakande (${s.knak})`);
 // av-knappen
 const harMiljo = await p.evaluate(() => import('/js/sound.js').then((m) => { m.setMiljoOff(true); return m.isMiljoOff(); }));
 s = await p.evaluate(() => window.__faSound.status());
