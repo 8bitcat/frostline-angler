@@ -113,3 +113,30 @@ is som knakar», «flera ambient-slingor med ljud för livet ute på en isvak/ku
   - Med 0,25 och ducking ligger effekternas 50 ms-topp i median +10,4/+10,9 dB över slingan (sjö 1/sjö 2). Klick ligger
     +15, napp +17, köp +18, plask +20, mynt +10–12 och ny art +11. De små foley-ljuden sänk, hämta och rulle ligger
     +2 till +5, men de är också korta och tysta i sig.
+
+## Miljöslingorna på (2026-12-16 kväll, Carls «Ja, lägg in» 22:21)
+
+- **Godkänt och inlagt:** `frusen-sjo-1` (egen inspelning, CC0), `isvind_sjo` (mentos987, CC0), `is_knakar` (Vrymaa, CC0)
+  och `fjall_kvall` (VSCRL FX, Sonniss GDC-licens, inget erkännande krävs) i `audio/miljo/`. Inga eftertexter behövs.
+  `MILJO_PA = true`. Ljudeffekterna är orörda.
+- **Valt:** `frusen-sjo-2` var inte med i godkännandet och ligger inte i spelet. frusen-sjo-1 växlar i stället med
+  `isvind_sjo` på dagen.
+- **Var och när** (spelets klocka, `skyNow`: dag 8–15, skymning 15–18):
+  - skymningen, på isen och på kartan: `fjall_kvall`
+  - dagen på Norrsjön och Djupsjön: `isvind_sjo`, som växlar med `frusen-sjo-1`
+  - annars (natten, norrskenet, fjorden och kartan): `frusen-sjo-1`, i stället för sjo.m4a
+  - på isen hela tiden: `is_knakar` svagt under (−6 dB under grundslingan), tonas bort på kartan
+  - När plats eller tid byts tonar slingorna över på 2 s, och slingorna avlöser varandra med 4 s.
+- **Valt:** kartan/stugan får också miljöljud i stället för menymusiken, eftersom Carls val 16 dec var att meny och sjo byts.
+- **Nivån:** bibliotekets slingor (−18 LUFS) sänktes 8 dB vid kopieringen, så att alla fyra ligger på −26 LUFS, som
+  frusen-sjo-1. I spelet har de gain 0,25 (fjall_kvall 0,22 och is_knakar 0,125), med ducking 0,4 under effekterna.
+  Mätningen gjordes med `tools/miljo_mix.py`: en minut fiskerunda med 18 effekter, grundslinga + knakande. Effekternas
+  50 ms-topp ligger i median över miljön:
+  - isvind_sjo: +12,6 dB
+  - frusen-sjo-1: +10,4 dB
+  - fjall_kvall: +10,4 dB (+9,3 med 0,25, därför 0,22)
+  - Miljön ligger på −41 till −42 LUFS i spelet.
+- **Prov:** `tools/miljo-prov.mjs` ger 14 av 14 ✓ (dag, skymning, natt, kartan, av/på, inga fel), och
+  `ljud-status0.mjs` 29 laddade, 0 misslyckade. `npm test` gav kod 0 på master och v1.1.
+- Släpps som självuppdatering **1.0.5 «Miljöljud»** från master, eftersom 1.1 fortfarande väntar på granskning. Samma
+  ändring ligger i v1.1 (5ea867f), så 1.1.1 tar med den.
