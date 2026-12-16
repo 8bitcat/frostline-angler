@@ -1,6 +1,14 @@
-# Frostline Angler – överlämning (2026-12-15 kl. 03:50)
+# Frostline Angler – överlämning (2026-12-16, ljudfixen)
 
-Stängd 15 dec 08:2x, ljudet ute i 1.0.2.
+Stängd 16 dec. Ljudrättningen (status 0 på iPhone) är ute i 1.0.3. Det som är kvar väntar på att 1.1 godkänns:
+
+1. Kolla läget: `node app/tools/asc-app.mjs inskick` (1.1 ska stå som APPROVED / READY_FOR_SALE).
+2. Merga v1.1 till master. Stasha först `app/ios/App/App/capacitor.config.json` och `app/ios/App/App/public/`.
+   Vid krock: **behåll 1.1.0 i js/config.js och masters version.json 1.0.3**.
+3. Kör `npm test`. Den tar med `tools/ljud-status0.mjs`, och `m_natt` får saknas.
+4. `node tools/slapp.mjs 1.1.1 "Ljudet spelas nu på iPhone"` med 8bitcat-token (se «Att tänka på»). Kolla sedan
+   att Pages version-1.1.json har 1.1.1 och att zip-filens sha256 stämmer.
+5. Därefter steg 2–4 under «Efter att 1.1 är godkänd»: NY_VARLD, eventet «Fjorden öppnar» och PPO-testet.
 
 ## Läget
 
@@ -51,7 +59,7 @@ Alla 43 prestationer har språk och färdiga bilder på 15 språk. Loggen visar 
   37410c14….
 - Prov: npm test «inga fel», och 27 filer laddas i webbläsaren.
 - Samma commit ligger i v1.1 (b9a469d).
-- **Bygge 3 av 1.1 har inget ljud.** Släpp därför `node tools/slapp.mjs 1.1.1 "AI-ljud"` direkt efter godkännandet
+- **Bygge 3 av 1.1 har inget ljud.** Släpp därför `node tools/slapp.mjs 1.1.1 "Ljudet spelas nu på iPhone"` direkt efter godkännandet
   och mergen (steg 1 under «Efter att 1.1 är godkänd»). Annars tystnar spelet för den som går från 1.0.2 till 1.1.
 - Nattspåret görs senare med samma kedja. Färdiga filer hoppas över. Se `audio/README.md`.
 
@@ -72,7 +80,7 @@ Det som följer är kvar som referens:
 - När kedjan är klar har `fa_valj.py auto` kodat ljuden till `audio/sfx` och `audio/music`. Kontrollera dem med
   `ai-ljud\venv-ace\Scripts\python ai-ljud\fa_valj.py kontroll`.
 - Ljudet släpps som självuppdatering:
-  - **Om 1.1 är godkänd och v1.1 är mergad till master:** `node tools/slapp.mjs 1.1.1 "AI-ljud"`. Skriptet skriver
+  - **Om 1.1 är godkänd och v1.1 är mergad till master:** `node tools/slapp.mjs 1.1.1 "Ljudet spelas nu på iPhone"`. Skriptet skriver
     version-1.1.json. Ljudet når då bara 1.1-apparna.
   - **Om 1.1 inte är godkänd än:** släpp det från master som 1.0.2, så att 1.0-apparna får det via version.json.
     Släpp sedan samma ljud i 1.1-linjen efter godkännandet.
@@ -83,7 +91,7 @@ Det som följer är kvar som referens:
 
 1. Merga v1.1 till master. Därefter skriver `tools/slapp.mjs` till `version-1.1.json`, och `version.json` rörs inte mer.
    - `js/config.js` krockar troligen (master 1.0.2, v1.1 1.1.0). Behåll 1.1.0.
-   - Kör sedan `node tools/slapp.mjs 1.1.1 "AI-ljud"` direkt, så att 1.1-apparna får ljudet. 1.1.1 tar också med
+   - Kör sedan `node tools/slapp.mjs 1.1.1 "Ljudet spelas nu på iPhone"` direkt, så att 1.1-apparna får ljudet. 1.1.1 tar också med
      rättningen på sjökortet (zonnamnet krockade med «8/8 arter» på svenska, js/map.js).
    - Det finns en fälla. version.json (1.0-apparna) pekar på `app-paket/frostline-1.0.3.zip`, men `app/paket.mjs`
      sparar bara de två senaste zip-filerna. Den zip-filen ska därför ligga kvar, eller version.json ska pekas om,
