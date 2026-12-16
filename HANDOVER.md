@@ -1,12 +1,14 @@
-# Frostline Angler – överlämning (2026-12-16, ljudvalen)
+# Frostline Angler – överlämning (2026-12-16 kväll, miljöslingorna)
 
-Stängd 16 dec kl. 16:4x. Ljudrättningen (status 0 på iPhone) är ute i 1.0.3, och Carls ljudval (ny `sprattel`) i
-**1.0.4 «Nya ljud»**. Miljöslingorna för frusen sjö väntar på Carls OK (se «Ljudvalen» nedan). Det som är kvar väntar
-på att 1.1 godkänns:
+Stängd 16 dec kl. 23:xx. Ljudrättningen (status 0 på iPhone) är ute i 1.0.3, Carls ljudval (ny `sprattel`) i
+**1.0.4 «Nya ljud»**, och miljöslingorna (Carls «Ja, lägg in» 22:21) i **1.0.5 «Miljöljud»** (se «Miljöslingorna» nedan).
+1.1 var fortfarande WAITING_FOR_REVIEW kl. 23. Det som är kvar väntar på att 1.1 godkänns:
 
 1. Kolla läget: `node app/tools/asc-app.mjs inskick` (1.1 ska stå som APPROVED / READY_FOR_SALE).
 2. Merga v1.1 till master. Stasha först `app/ios/App/App/capacitor.config.json` och `app/ios/App/App/public/`.
-   Vid krock: **behåll 1.1.0 i js/config.js och masters version.json 1.0.4** (BESLUT.md: behåll båda sidorna).
+   Vid krock: **behåll 1.1.0 i js/config.js och masters version.json 1.0.5** (BESLUT.md: behåll båda sidorna).
+   Miljöslingorna finns på båda grenarna (master c05c13e/32f0bf7, v1.1 5ea867f/85b0350). Krockar js/map.js: behåll
+   v1.1:s karta med `music('meny', { sky: skyNow() })`.
 3. Kör `npm test`. Den tar med `tools/ljud-status0.mjs` (`m_natt` får saknas) och `tools/miljo-prov.mjs`.
 4. `node tools/slapp.mjs 1.1.1 "Ljudet spelas nu på iPhone"` med 8bitcat-token (se «Att tänka på»). Kolla sedan
    att Pages version-1.1.json har 1.1.1 och att zip-filens sha256 stämmer.
@@ -21,6 +23,7 @@ på att 1.1 godkänns:
 | OTA 1.0.2 (master, version.json) | Ute 15 dec 08:2x (f691522): AI-ljudet (25 effekter, meny- och sjömusik) |
 | OTA 1.0.3 (master, version.json) | Ute 16 dec (9f8170a + 7f18b56, tagg v1.0.3): «Ljudet spelas nu på iPhone». Capacitor svarar ljudfiler med status 0, och sound.js kastade bort dem. Pages serverar 1.0.3, sha256 91a10c83… stämmer |
 | OTA 1.0.4 (master, version.json) | Ute 16 dec 16:3x (a5c9922, tagg v1.0.4): «Nya ljud», ny `sprattel` av en riktig CC0-fiskinspelning. Pages serverar 1.0.4, sha256 8de350aa… stämmer |
+| OTA 1.0.5 (master, version.json) | Ute 16 dec 23:xx (615d20b, tagg v1.0.5): «Miljöljud», de fyra godkända slingorna. Pages serverar 1.0.5, sha256 34e7e7de… stämmer |
 | 1.1 bygge 3 (branchen v1.1) | Inskickad 15 dec 03:4x, inskick `e54de01d-3379-4218-bc6a-fe3a1950d568`, AFTER_APPROVAL, WAITING_FOR_REVIEW |
 
 Med i 1.1:
@@ -150,12 +153,23 @@ Det som följer är kvar som referens:
   gh-konto.
 - **Committa aldrig** `app/ios/App/App/capacitor.config.json` eller `app/ios/App/App/public/`.
 
+## Miljöslingorna (2026-12-16 kväll) – UTE i 1.0.5
+
+- Carl tryckte «Ja, lägg in» 22:21 för `frusen-sjo-1`, `isvind_sjo`, `is_knakar` och `fjall_kvall`. De ligger i
+  `audio/miljo/` (−26 LUFS), och `MILJO_PA = true`. `frusen-sjo-2` var inte med och ligger inte i spelet.
+- Plats och tid väljer slinga (`miljoVal` i js/sound.js): skymning `fjall_kvall`, dag på Norrsjön/Djupsjön `isvind_sjo`
+  som växlar med `frusen-sjo-1`, annars `frusen-sjo-1`. `is_knakar` ligger svagt under på isen. Nivåer och mätning
+  står i BESLUT.md.
+- Släppt från master som 1.0.5, eftersom 1.1 inte är godkänd. v1.1 har samma ändring, så 1.1.1 tar med den.
+- Ska fler slingor in (kust, isvak) räcker det att lägga filen i `audio/miljo/`, lägga till den i `MILJO_FILER` och
+  välja den i `miljoVal`.
+
 ## Ljudvalen från ljudsidan (2026-12-16 eftermiddag)
 
 - **sprattel:** omgjord av en riktig inspelning (freesound 563593, CC0) och ute i 1.0.4. Ändringen finns också i
   v1.1 (b886fb2), så 1.1.1 tar med den.
-- **Miljöljud i stället för meny- och sjömusiken:** `frusen-sjo-1` och `frusen-sjo-2` i `D:\GamesProjects\miljoljud\inspelat`
-  **väntar på Carls OK**. Koden är klar men avstängd (`MILJO_PA = false` i `js/sound.js`), och musiken spelas som förut.
+- **Miljöljud i stället för meny- och sjömusiken:** *(inaktuellt, ute i 1.0.5, se ovan)* `frusen-sjo-1` och `frusen-sjo-2` i `D:\GamesProjects\miljoljud\inspelat`
+  väntade på Carls OK. Koden är klar men avstängd (`MILJO_PA = false` i `js/sound.js`), och musiken spelas som förut.
   - **När OK kommer:** kopiera de godkända slingorna till `audio/miljo/` och rätta `MILJO.slingor`. Sätt `MILJO_PA = true`,
     kör `npm test` och släpp «Nya ljud» (på master som 1.0.x före mergen, eller som 1.1.x efter den).
   - Nivån: gain 0,25 och ducking 0,4 under effekterna. Mätningen står i BESLUT.md och görs med
