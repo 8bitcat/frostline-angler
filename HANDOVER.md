@@ -9,6 +9,7 @@ Stängd 15 dec 08:2x, ljudet ute i 1.0.2.
 | 1.0 | READY_FOR_SALE sedan 14 dec (inskick 27396c54) |
 | OTA 1.0.1 (master, version.json) | Ute 15 dec (c895c09): 15 språk och tydligare napp |
 | OTA 1.0.2 (master, version.json) | Ute 15 dec 08:2x (f691522): AI-ljudet (25 effekter, meny- och sjömusik) |
+| OTA 1.0.3 (master, version.json) | Ute 16 dec (9f8170a + 7f18b56, tagg v1.0.3): «Ljudet spelas nu på iPhone». Capacitor svarar ljudfiler med status 0, och sound.js kastade bort dem. Pages serverar 1.0.3, sha256 91a10c83… stämmer |
 | 1.1 bygge 3 (branchen v1.1) | Inskickad 15 dec 03:4x, inskick `e54de01d-3379-4218-bc6a-fe3a1950d568`, AFTER_APPROVAL, WAITING_FOR_REVIEW |
 
 Med i 1.1:
@@ -84,9 +85,12 @@ Det som följer är kvar som referens:
    - `js/config.js` krockar troligen (master 1.0.2, v1.1 1.1.0). Behåll 1.1.0.
    - Kör sedan `node tools/slapp.mjs 1.1.1 "AI-ljud"` direkt, så att 1.1-apparna får ljudet. 1.1.1 tar också med
      rättningen på sjökortet (zonnamnet krockade med «8/8 arter» på svenska, js/map.js).
-   - Det finns en fälla. version.json (1.0-apparna) pekar på `app-paket/frostline-1.0.2.zip`, men `app/paket.mjs`
+   - Det finns en fälla. version.json (1.0-apparna) pekar på `app-paket/frostline-1.0.3.zip`, men `app/paket.mjs`
      sparar bara de två senaste zip-filerna. Den zip-filen ska därför ligga kvar, eller version.json ska pekas om,
      från och med 1.1.2.
+   - **version.json krockar i mergen** (v1.1 har 1.0.1, master 1.0.3). Behåll masters 1.0.3, annars får 1.0-apparna
+     tillbaka det tysta ljudet. Ljudrättningen (status 0, js/sound.js) finns redan i v1.1 (2bc346a), så 1.1.1 och
+     nästa App Store-bygge har den. Provet `node tools/ljud-status0.mjs` ingår nu i `npm test`.
 2. Sätt `NY_VARLD` i `server/wrangler.toml` till släppdagen och kör `bash tools/server-deploy.sh`. Det skickar
    «Ny värld öppen!» till spelare som slutat.
 3. In-App Event «Fjorden öppnar»: utkastet finns redan (6847643021, DRAFT, kort och sida på 15 språk, preliminär

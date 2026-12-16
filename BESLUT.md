@@ -266,3 +266,14 @@ i kod (tools/pix), men stilreglerna är Drömgårdens.
 - tur.mjs väntar nu upp till 5 minuter på att sidan laddar. Disken D: var så belastad (kö 39) att 30 s inte räckte.
 
 ![PPO-varianterna (fjord sv/en, natt sv/en)](docs/ppo-varianter.png)
+
+## Ljudet på iPhone, status 0 (2026-12-16, superprio)
+
+- Capacitors filserver svarar ljudfiler med status 0, och `js/sound.js` kastade bort dem (tyst på iPhone). Rättningen
+  (2bc346a) togs till master och släpptes som självuppdatering **1.0.3 «Ljudet spelas nu på iPhone»** (9f8170a). Pages
+  serverar 1.0.3, och zip-filens sha256 91a10c83… stämmer. Den enda andra hämtningen (assets.js, manifest-JSON) rörs inte,
+  eftersom grafiken redan fungerar i appen.
+- **Valt:** 1.1 bygge 3 (WAITING_FOR_REVIEW, e54de01d) dras inte tillbaka. Bygget saknar ljudfiler, så 1.1.1 efter
+  godkännandet tar med både ljudet och rättningen. v1.1 har den redan.
+- Nytt prov `tools/ljud-status0.mjs` (i `npm test`): byter varje ljudsvar mot status 0. Med rättningen 27 av 27 filer,
+  utan 0. `m_natt` saknas fortfarande (nattspåret finns inte än).
