@@ -162,6 +162,7 @@ export default {
     'Morfars stuga': 'Dědova chata',
     'Morfars stuga väntar på dig vid sjön.': 'Dědova chata na tebe čeká u jezera.',
     'Musik': 'Hudba',
+    'Miljöljud': 'Prostředí',
     'Mycket sällsynt': 'Velmi vzácná',
     'Mynthink': 'Kbelík mincí',
     'Mynthink: 2 000 mynt': 'Kbelík mincí: 2 000 mincí',

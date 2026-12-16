@@ -162,6 +162,7 @@ export const EN = {
   "Morfars stuga": "Grandpa's Cabin",
   "Morfars stuga väntar på dig vid sjön.": "Grandpa's cabin is waiting for you by the lake.",
   "Musik": "Music",
+  "Miljöljud": "Ambience",
   "Mycket sällsynt": "Very rare",
   "Mynthink": "Coin Bucket",
   "Mynthink: 2 000 mynt": "Coin Bucket: 2,000 coins",

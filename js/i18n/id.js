@@ -162,6 +162,7 @@ export default {
     "Morfars stuga": "Pondok Kakek",
     "Morfars stuga väntar på dig vid sjön.": "Pondok Kakek menunggumu di tepi danau.",
     "Musik": "Musik",
+    "Miljöljud": "Suasana",
     "Mycket sällsynt": "Sangat langka",
     "Mynthink": "Ember Koin",
     "Mynthink: 2 000 mynt": "Ember Koin: 2.000 koin",

@@ -162,6 +162,7 @@ export default {
     'Morfars stuga': 'Chatka dziadka',
     'Morfars stuga väntar på dig vid sjön.': 'Chatka dziadka czeka na ciebie nad jeziorem.',
     'Musik': 'Muzyka',
+    'Miljöljud': 'Otoczenie',
     'Mycket sällsynt': 'Bardzo rzadka',
     'Mynthink': 'Wiadro monet',
     'Mynthink: 2 000 mynt': 'Wiadro monet: 2 000 monet',

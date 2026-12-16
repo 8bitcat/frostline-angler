@@ -162,6 +162,7 @@ export default {
     "Morfars stuga": "Opa's hut",
     "Morfars stuga väntar på dig vid sjön.": "Opa's hut wacht op je bij het meer.",
     "Musik": "Muziek",
+    "Miljöljud": "Omgeving",
     "Mycket sällsynt": "Zeer zeldzaam",
     "Mynthink": "Muntemmer",
     "Mynthink: 2 000 mynt": "Muntemmer: 2.000 munten",

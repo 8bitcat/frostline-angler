@@ -162,6 +162,7 @@ export default {
     "Morfars stuga": "Morfars hytte",
     "Morfars stuga väntar på dig vid sjön.": "Morfars hytte venter på deg ved vannet.",
     "Musik": "Musikk",
+    "Miljöljud": "Bakgrunnslyd",
     "Mycket sällsynt": "Svært sjelden",
     "Mynthink": "Myntbøtte",
     "Mynthink: 2 000 mynt": "Myntbøtte: 2 000 mynter",

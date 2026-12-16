@@ -162,6 +162,7 @@ export default {
     'Morfars stuga': 'Cabane de papi',
     'Morfars stuga väntar på dig vid sjön.': 'La cabane de papi t\'attend au bord du lac.',
     'Musik': 'Musique',
+    'Miljöljud': 'Ambiance',
     'Mycket sällsynt': 'Très rare',
     'Mynthink': 'Seau de pièces',
     'Mynthink: 2 000 mynt': 'Seau de pièces: 2 000 pièces',
