@@ -79,6 +79,21 @@ export function makeLake(G) {
   const skyFx = { sky: null, prev: null, f: 1, aur: 0 };
   let fly = null;                                  // saxarnas fångst på väg till hinken
   let build = null;                                // { t0, from } stugan eller sjöboden byggs
+  // isborren i hålet som borras: skaftet sjunker, veven går runt och isflisor sprutar (ritad i kod, ljus uppifrån vänster)
+  function auger(ctx, x, y, el, k) {
+    const sink = Math.round(Math.min(1, k) * 6), top = y - 22 + sink, a = el * 9;
+    ctx.fillStyle = '#4a4e5c'; ctx.fillRect(x, top, 2, 22 - sink);          // skaftet (kontur)
+    ctx.fillStyle = '#b8c2d0'; ctx.fillRect(x, top, 1, 22 - sink);          // ljus sida
+    const hx = Math.round(Math.cos(a) * 6), dp = Math.sin(a) > 0;              // veven: armen svänger runt skaftet
+    ctx.fillStyle = '#3a2a24'; ctx.fillRect(Math.min(x + 1, x + 1 + hx), top - 1, Math.abs(hx) + 1, 2);
+    ctx.fillStyle = dp ? '#a83a30' : '#e0604c'; ctx.fillRect(x + 1 + hx - 1, top - 4, 3, 4);   // handtaget
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x - 2, top + 3, 6, 2);           // greppet mitt på
+    for (let i = 0; i < 4; i++) {                                             // isflisor
+      const t = (el * 2.4 + i * 0.25) % 1, dir = i % 2 ? 1 : -1;
+      ctx.fillStyle = i % 3 ? '#fff8ec' : '#cfe6f2';
+      ctx.fillRect(Math.round(x + dir * (3 + t * 10)), Math.round(y - 2 - Math.sin(t * Math.PI) * 7), 1 + (i === 0), 1);
+    }
+  }
   // dammoln runt foten: platta gräddvita moln i pixlar som växer och tunnas ut (inga gradienter)
   function dust(ctx, cx, by, el, w) {
     const k = Math.min(1, el / 1.5), n = 7;
@@ -299,7 +314,7 @@ export function makeLake(G) {
       const ang = spr('angler'), A = assets.anchors?.angler || { tip: [30, 10], feet: [16, 35] };
       const anim = !F ? 'idle' : F.ph === 'fight' && holding.on ? 'reel' : F.ph === 'landed' ? 'cheer' : F.ph === 'lost' ? 'idle' : 'jig';
       const axp = L.ax - 14 - A.feet[0] - 2, ayp = L.holeY + 4 - A.feet[1];
-      const afr = drilling && !F ? animFrame('angler', 'idle', time) : animFrame('angler', anim, time);
+      const afr = drilling && !F ? animFrame('angler', 'reel', time) : animFrame('angler', anim, time);   // vevar med när ett hål borras
       if (save.pet) drawPet(ctx, axp, ayp, A);
       skugga(ctx, axp + A.feet[0] + 1, L.holeY + 4, 10);
       draw(ctx, 'angler', axp, ayp, afr) || (ctx.fillStyle = C.red, ctx.fillRect(axp + 8, ayp + 8, 16, 24));
@@ -333,7 +348,7 @@ export function makeLake(G) {
       const perLine = new Map(w.perLine.filter((l) => l.z === z).map((l) => [l.k, l.n]));
       L.slots.forEach((x, k) => {
         const s = h[k];
-        if (drilling?.k === k) { const el = time - drilling.t0; draw(ctx, 'hole_new', x - 13, L.holeY - 9, Math.min(4, Math.floor(el / drilling.secs * 5))); if (el >= drilling.secs) { drillHole(z, k); drilling = null; play('hole'); if (setLine(z, k)) { guide.done('sax'); saxTip(); } G.st8Once('forsta_hal'); } }
+        if (drilling?.k === k) { const el = time - drilling.t0; draw(ctx, 'hole_new', x - 13, L.holeY - 9, Math.min(4, Math.floor(el / drilling.secs * 5))); auger(ctx, x, L.holeY - 2, el, el / drilling.secs); if (el >= drilling.secs) { drillHole(z, k); drilling = null; play('hole'); if (setLine(z, k)) { guide.done('sax'); saxTip(); } G.st8Once('forsta_hal'); } }
         else if (!s) { draw(ctx, 'hole_mark', x - 13, L.holeY - 5); if (k === h.findIndex((q) => !q)) icon(ctx, 'plus', x - 8, L.holeY - 22); }
         else {
           draw(ctx, 'hole', x - 13, L.holeY - 5, Math.floor(time * 3 + k) % 3);
