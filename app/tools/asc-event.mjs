@@ -61,6 +61,29 @@ export const EVENTS = {
       cs: ['Fjord se otevírá', 'Nový svět: 20 mořských druhů pod ledem', 'Sedm dní dárků a rybářských výzev v Arktickém fjordu. Postav Siggovu loděnici a maják.'],
     },
   },
+  // 1.2 (s5): månadens sägenfisk. Fasta tider: syns 14 dagar före, pågår hela månaden (i spelet: js/fiskar.js, kolumnen manad).
+  // Bilderna: tools/pix/event_manad.py midvinterlax event-midvinter → app/store/event/midvinterlax/
+  midvinterlax: {
+    ref: 'Månadens sägenfisk: Midvinterlaxen (jan 2027)', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'NORMAL',
+    publish: '2026-12-25T08:00:00Z', start: '2027-01-01T06:00:00Z', slut: '2027-01-31T22:00:00Z',
+    text: {
+      sv: ['Midvinterlaxen', 'Månadens sägenfisk, bara i januari', 'En kronad lax simmar under isen. Den nappar bara i januari. Fånga den innan månaden är slut!'],
+      en: ['The Midwinter Salmon', 'Legend of the Month, January only', 'A crowned salmon swims under the ice. It only bites in January. Catch it before the month ends!'],
+      de: ['Der Mittwinterlachs', 'Legende des Monats, nur im Januar', 'Ein gekrönter Lachs schwimmt unter dem Eis. Er beißt nur im Januar. Fang ihn, bevor der Monat endet!'],
+      fr: ['Saumon du solstice', 'Légende du mois, en janvier seulement', "Un saumon couronné nage sous la glace. Il ne mord qu'en janvier. Attrape-le avant la fin du mois !"],
+      es: ['Salmón del solsticio', 'Leyenda del mes, solo en enero', 'Un salmón coronado nada bajo el hielo. Solo pica en enero. ¡Atrápalo antes de que acabe el mes!'],
+      it: ['Salmone del solstizio', 'Leggenda del mese, solo a gennaio', 'Un salmone con la corona nuota sotto il ghiaccio. Abbocca solo a gennaio. Prendilo prima che finisca il mese!'],
+      pt: ['Salmão do solstício', 'Lenda do mês, só em janeiro', 'Um salmão coroado nada sob o gelo. Só morde em janeiro. Pegue-o antes que o mês acabe!'],
+      nl: ['De Midwinterzalm', 'Legende van de maand, alleen in januari', 'Een gekroonde zalm zwemt onder het ijs. Hij bijt alleen in januari. Vang hem voordat de maand voorbij is!'],
+      nb: ['Midtvinterlaksen', 'Månedens sagnfisk, bare i januar', 'En kronet laks svømmer under isen. Den biter bare i januar. Fang den før måneden er over!'],
+      da: ['Midvinterlaksen', 'Månedens sagnfisk, kun i januar', 'En kronet laks svømmer under isen. Den bider kun i januar. Fang den, før måneden er omme!'],
+      fi: ['Keskitalven lohi', 'Kuukauden tarukala, vain tammikuussa', 'Kruunupäinen lohi ui jään alla. Se nappaa vain tammikuussa. Nappaa se ennen kuun loppua!'],
+      pl: ['Łosoś Przesilenia', 'Legenda miesiąca, tylko w styczniu', 'Łosoś w koronie pływa pod lodem. Bierze tylko w styczniu. Złów go, zanim miesiąc się skończy!'],
+      tr: ['Gündönümü Somonu', 'Ayın Efsanesi, yalnızca ocakta', 'Taçlı bir somon buzun altında yüzüyor. Yalnızca ocak ayında vurur. Ay bitmeden onu yakala!'],
+      id: ['Salmon Titik Balik', 'Legenda Bulan Ini, hanya Januari', 'Salmon bermahkota berenang di bawah es. Hanya menggigit pada bulan Januari. Tangkap sebelum bulan berakhir!'],
+      cs: ['Slunovratový losos', 'Legenda měsíce, jen v lednu', 'Pod ledem plave losos s korunou. Bere jen v lednu. Chyť ho, než měsíc skončí!'],
+    },
+  },
 };
 for (const [id, E] of Object.entries(EVENTS)) for (const [l, [a, b, c]] of Object.entries(E.text)) {
   if ([...a].length > 30 || [...b].length > 50 || [...c].length > 120) throw new Error(`${id} ${l}: för lång text (${[...a].length}/${[...b].length}/${[...c].length})`);
@@ -99,7 +122,7 @@ if (cmd === 'skapa') {
   console.log(`länder: ${terr.length}${terr.includes('CHN') ? ' (MED Kina)' : ' (utan Kina)'}`);
   const har = await finns();
   if (a1 && !EVENTS[a1]) throw new Error(`okänd händelse: ${a1}`);
-  if (!START) throw new Error('ange --start <ISO-tid>, t.ex. --start 2027-01-12T08:00:00Z (dagen 1.1 är ute)');
+  if (Object.entries(EVENTS).some(([id, E]) => (!a1 || id === a1) && !E.start)) throw new Error('ange --start <ISO-tid>, t.ex. --start 2027-01-12T08:00:00Z (dagen 1.1 är ute)');
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
     const attrs = { referenceName: E.ref, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
@@ -147,12 +170,12 @@ if (cmd === 'bilder') {
   }
 }
 if (cmd === 'skicka') {
-  const E = EVENTS[a1];
-  const ev = (await finns()).find((x) => x.attributes.referenceName === E?.ref);
-  if (!ev) throw new Error('händelsen finns inte');
+  // flera händelser i samma inskick: skicka fjorden,midvinterlax (Apple tar bara ett inskick åt gången)
+  const har = await finns();
+  const evs = a1.split(',').map((id) => { const ev = har.find((x) => x.attributes.referenceName === EVENTS[id]?.ref); if (!ev) throw new Error(`händelsen finns inte: ${id}`); return ev; });
   await steg(`${a1} → App Review`, async () => {
     const sub = await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
-    await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
+    for (const ev of evs) await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
     await call('PATCH', `/v1/reviewSubmissions/${sub.data.id}`, { data: { type: 'reviewSubmissions', id: sub.data.id, attributes: { submitted: true } } });
     return `inskickad (${sub.data.id})`;
   });
