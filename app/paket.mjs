@@ -58,8 +58,12 @@ const MAPP = path.join(ROOT, 'app-paket');
 fs.mkdirSync(MAPP, { recursive: true });
 const namn = `frostline-${V}.zip`, buf = zip(files);
 fs.writeFileSync(path.join(MAPP, namn), buf);
-// städa: behåll det här och det senast skrivna före det
-const gamla = fs.readdirSync(MAPP).filter((f) => /^frostline-.*\.zip$/.test(f) && f !== namn)
+// städa: behåll det här och det senast skrivna före det, och alltid paketen som version.json (1.0-apparna) och
+// version-1.1.json pekar på (HANDOVER: 1.0-apparna stannar på 1.0.5 och skulle annars få 404 från 1.1.2)
+const pekas = new Set(['version.json', 'version-1.1.json'].map((v) => {
+  try { return path.basename(JSON.parse(fs.readFileSync(path.join(ROOT, v), 'utf8')).zip); } catch { return null; }
+}));
+const gamla = fs.readdirSync(MAPP).filter((f) => /^frostline-.*\.zip$/.test(f) && f !== namn && !pekas.has(f))
   .map((f) => ({ f, t: fs.statSync(path.join(MAPP, f)).mtimeMs })).sort((a, b) => b.t - a.t);
 for (const { f } of gamla.slice(1)) fs.rmSync(path.join(MAPP, f));
 const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
