@@ -6,9 +6,9 @@ export const fresh = () => ({
   v: 1,
   coins: 40,
   zone: 'z1',
-  drill: 0,          // 0 handborr, 1 järnborr, 2 stålborr, 3 polarborr
+  drill: 0,          // 0 handborr, 1 järnborr, 2 stålborr, 3 polarborr, 4 isbrytarborr
   reel: 0,           // 0 trärulle, 1 metallrulle, 2 guldrulle
-  bait: 1,           // valt bete (1 mask … 5 norrskensfluga)
+  bait: 1,           // valt bete (1 mask … 6 sillbit)
   baitMax: 1,        // bästa bete man äger
   lines: 2,          // saxar man äger (köps i kiosken)
   box: 0,            // isboxen: hur mycket saxarna får fånga medan man är borta (0 → 12, 1 → 20, 2 → 32)
@@ -26,6 +26,14 @@ export const fresh = () => ({
   offered: {},       // erbjudanden som visats
   sent: {},          // statistikens engångssteg
   firstAt: 0,
+  // 1.1
+  bod: 0,            // sjöboden vid fjorden: 0 ingen, 1 boden, 2 nätlagret, 3 fyren
+  hat: 'red',        // vald mössa (game.js HATS)
+  pet: null,         // vald följeslagare (game.js PETS) eller null
+  hatsKopt: {},      // mössor köpta för mynt
+  samlat: {},        // samlingar vars belöning är hämtad (n, d, f, alla)
+  nytt: {},          // «Nytt»-märken som spelaren har sett (karta, fjord, garderob, butik)
+  event: null,       // { start, dagar: { dn: 1 } } händelsen «Fjorden öppnar»
 });
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
 export const save = read();

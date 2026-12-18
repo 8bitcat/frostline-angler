@@ -54,10 +54,10 @@ export const guide = {
 // en pil som pekar nedåt mot (x, y)
 export function arrow(ctx, x, y) {
   x = Math.round(x); y = Math.round(y);
-  ctx.fillStyle = '#14213d';
+  ctx.fillStyle = '#2a1c1e';
   for (let i = 0; i < 7; i++) ctx.fillRect(x - i - 1, y - i - 1, 2 * i + 3, 1);
   ctx.fillRect(x - 3, y - 16, 7, 9);
-  ctx.fillStyle = '#ffc14d';
+  ctx.fillStyle = '#f6d050';
   for (let i = 0; i < 5; i++) ctx.fillRect(x - i, y - i - 2, 2 * i + 1, 1);
   ctx.fillRect(x - 2, y - 15, 5, 8);
 }

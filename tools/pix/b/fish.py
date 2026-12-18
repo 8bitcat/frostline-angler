@@ -81,6 +81,38 @@ FORMS = {
                    B=[(0, .36), (.4, .85), (.7, .85), (.9, .6), (1, .28)],
                    dorsal=[(.48, .62, 1.6, 'peak')], adip=.15, anal=(.15, .26, 1.2), pelvic=.45,
                    gill=.78, eye=(.89, .32), mouth=.6, mlen=.07, span=1.15),
+    # ---- 1.1 Ishavsfjorden: torsk, plattfisk, haj, stenbit och havskatt
+    # torsk: tungt huvud, tre ryggfenor, rak stjärt, skäggtöm under hakan
+    'cod': dict(tail=.15, tt='notch', cy=.54, hb=.39,
+                T=[(0, .3), (.3, .72), (.6, .96), (.82, .92), (.95, .62), (1, .3)],
+                B=[(0, .3), (.35, .72), (.65, .95), (.88, .78), (1, .38)],
+                dorsal=[(.62, .78, 1.7, 'soft'), (.38, .56, 1.4, 'soft'), (.12, .32, 1.2, 'soft')],
+                anal=(.1, .46, 1.1), pelvic=.72,
+                gill=.74, eye=(.88, .3), mouth=.62, mlen=.07, barbel=True, span=.95),
+    # plattfisk från ögonsidan: en oval skiva med fenbräm runt om och båda ögonen uppe på kanten
+    'flat': dict(tail=.13, tt='round', cy=.5, hb=.32, wfrac=.74,
+                 T=[(0, .22), (.22, .72), (.5, 1.0), (.75, .92), (.92, .58), (1, .25)],
+                 B=[(0, .22), (.25, .75), (.5, 1.0), (.75, .88), (.92, .5), (1, .18)],
+                 dorsal=[(.04, .74, 1.0, 'fringe')], anal=(.05, .78, 1.2), pelvic=None,
+                 gill=.8, eye=(.9, .0), mouth=.5, mlen=.03, span=.8, flateyes=(.9, .78)),
+    # ishavshaj: lång och tung, små fenor, trubbig nos, gälspringor, övre stjärtfliken längre
+    'shark': dict(tail=.2, tt='shark', cy=.56, hb=.34,
+                  T=[(0, .3), (.3, .72), (.6, .95), (.84, .88), (.95, .64), (1, .34)],
+                  B=[(0, .28), (.35, .75), (.65, .95), (.86, .82), (.96, .55), (1, .3)],
+                  dorsal=[(.44, .54, 1.5, 'peak'), (.18, .26, 1.1, 'peak')], anal=None, pelvic=.32,
+                  gill=.74, eye=(.9, .28), mouth=.74, mlen=.06, span=1.0, nogill=True, tinyeye=True),
+    # stenbit: rund och knubbig, hög puckel med knölar, liten stjärt
+    'lump': dict(tail=.14, tt='round', cy=.53, hb=.41, wfrac=.76,
+                 T=[(0, .3), (.25, .8), (.5, 1.05), (.75, 1.0), (.92, .72), (1, .38)],
+                 B=[(0, .3), (.3, .8), (.6, .95), (.85, .82), (1, .42)],
+                 dorsal=[(.16, .3, 1.2, 'soft')], anal=(.12, .26, 1.0), pelvic=None,
+                 gill=.78, eye=(.86, .3), mouth=.56, mlen=.03, span=.8),
+    # havskatt: ållik kropp, stort trubbigt huvud med tänder, lång låg ryggfena
+    'wolf': dict(tail=.08, tt='round', cy=.55, hb=.36,
+                 T=[(0, .25), (.3, .58), (.6, .78), (.84, .95), (.95, .88), (1, .6)],
+                 B=[(0, .25), (.4, .6), (.7, .8), (.88, .9), (1, .6)],
+                 dorsal=[(.04, .8, 1.0, 'low')], anal=(.04, .52, 1.0), pelvic=None,
+                 gill=.8, eye=(.9, .22), mouth=.62, mlen=.1, bigpect=True, span=.7),
 }
 
 
@@ -216,6 +248,52 @@ SPECIES = {
     'djupkungen': S('sh3', 'sh2', 'n7', 'sh2', tail='sh2', sheen='n6', iris='y2', pupil='ink', shade='sh1', ink='p5',
                     pat=[('marble', dict(c='sh1', n=10)), ('crown', dict(c='y3', c2='y1', c3='y5', big=True)),
                          ('finedge', dict(c='y4')), ('goldbarbel', dict(c='y3'))], bigeye=True),
+    # ---- z7 Fjordmynningen (1.1)
+    'sill': S('w6', 'sv2', 'sv1', 'sv4', tail='sv3', sheen='w2', iris='sv2', shade='sv3',
+              pat=[('stripe', dict(c='w3'))]),
+    'skarpsill': S('w5', 'sv1', 'n1', 'sv3', sheen='y1', iris='sv2', shade='sv2',
+                   pat=[('stripe', dict(c='y1'))]),
+    'lodda': S('g4', 'sv2', 'n1', 'g3', sheen='w1', iris='sv2', shade='sv3', geo=dict(hb=.3),
+               pat=[('stripe', dict(c='sv1'))]),
+    'vitling': S('st3', 'sv2', 'sv1', 'sv3', sheen='sv1', iris='sv2', shade='sv3', geo=dict(barbel=False),
+                 pat=[('lateral', dict(c='br3')), ('shoulder', dict(c='ink'))]),
+    'torsk': S('ol3', 'ol1', 'n2', 'ol2', sheen='g1', iris='y3', shade='ol2', scales=False,
+               pat=[('speckle', dict(c='br3', n=22)), ('lateral', dict(c='n2'))]),
+    'skrubba': S('br3', 'br2', 'br2', 'br2', sheen=None, iris='y3', shade='br3', low='br2',
+                 pat=[('finspeck', dict(c='br3')), ('mottle', dict(c='br4', n=5)), ('speckle', dict(c='b1', n=5))]),
+    'tanglake': S('br3', 'br2', 'b1', 'br2', sheen='b1', iris='y3', shade='br2',
+                  pat=[('mottle', dict(c='br4', n=6))]),
+    'stenbit': S('st3', 'st2', 'or2', 'st3', low='or3', sheen=None, iris='y3', shade='or3',
+                 pat=[('tubercles', dict(c='st1', c2='st4')), ('bumps', dict(c='st2'))]),
+    # ---- z8 Tångskogen (1.1)
+    'kolja': S('st4', 'sv2', 'sv1', 'st3', sheen='sv1', iris='sv2', shade='sv3', scales=False,
+               pat=[('lateral', dict(c='ink')), ('shoulder', dict(c='ink'))]),
+    'sej': S('sg3', 'sg2', 'sv2', 'sg3', sheen='sg1', iris='sv2', shade='sv3', scales=False,
+             pat=[('lateral', dict(c='sv2'))]),
+    'lyrtorsk': S('br3', 'br1', 'y1', 'br2', sheen='y1', iris='y3', shade='br2', geo=dict(barbel=False), scales=False,
+                  pat=[('lateral', dict(c='br4'))]),
+    'polartorsk': S('br3', 'sv2', 'sv1', 'br2', sheen='sv1', iris='sv2', shade='sv3',
+                    pat=[('speckle', dict(c='br4', n=4))]),
+    'rodspatta': S('br3', 'br2', 'br2', 'br2', sheen=None, iris='y3', shade='br3', low='br2',
+                   pat=[('finspeck', dict(c='or2')), ('spots', dict(c='or2', n=7, rows=(.15, .85)))]),
+    'kungsfisk': S('r4', 'r3', 'or1', 'r4', tail='r4', low='r3', sheen='or1', iris='y2', shade='r4', ink='r6',
+                   bigeye=True, pat=[('bands', dict(n=4, c='r5', short=True))]),
+    'havskatt': S('st3', 'st2', 'st1', 'st3', sheen=None, iris='y3', shade='st3',
+                  geo=dict(hb=.33), pat=[('bands', dict(n=6, c='st4', depth=.95))], teeth=True),
+    # ---- z9 Ishavsdjupet (1.1)
+    'piggvar': S('br3', 'br2', 'br2', 'br2', geo=dict(hb=.36, wfrac=.7), sheen=None, iris='y3', shade='br3', low='br2',
+                 pat=[('finspeck', dict(c='br4')), ('mottle', dict(c='br4', n=9)), ('speckle', dict(c='b1', n=9))]),
+    'frostsej': S('w3', 'w1', 'n1', 'w2', sheen='n1', iris='w4', shade='n3', scales=False,
+                  pat=[('lateral', dict(c='n1')), ('frost', dict(c='n1', c2='w1', n=6)), ('finedge', dict(c='n1'))]),
+    'halleflundra': S('ol4', 'ol3', 'ol3', 'ol3', sheen=None, iris='y3', shade='ol4', low='ol3',
+                      geo=dict(tt='notch', tail=.15, hb=.3, wfrac=None),
+                      pat=[('mottle', dict(c='br4', n=9)), ('lateral', dict(c='ol2'))]),
+    'norrskenstorsk': S('a5', 'a3', 'a1', 'p3', tail='p4', low='a4', sheen='a1', iris='y2', shade='p2', scales=False,
+                        pat=[('aurora', dict()), ('lateral', dict(c='a1')), ('finedge', dict(c='p1'))]),
+    'ishavshajen': S('gs3', 'gs2', 'gs1', 'gs3', sheen=None, iris='a2', shade='gs3', scales=False,
+                     pat=[('speckle', dict(c='gs4', n=12)), ('gillslits', dict(c='gs4')), ('finedge', dict(c='a2')),
+                          ('crown', dict(c='y3', c2='y1', c3='y4', big=True)),
+                          ('glitter', dict(n=6, pal=['a1', 'n1', 'w1']))]),
 }
 
 
@@ -229,6 +307,32 @@ def load_fish_list():
         f = r.split('|')
         out.append(dict(id=f[0], sv=f[1], zon=f[3], form=f[4], stl=f[5], rar=int(f[6])))
     return out
+
+
+def tail_shark(fins, g, F, top, bot, frame, tail_c, glow):
+    """Hajstjärt (heterocerk): lång övre flik snett uppåt bakåt, liten nedre flik."""
+    ph = (bot[g.xp] - top[g.xp] + 1) / 2.0
+    pcy = (top[g.xp] + bot[g.xp] + 1) / 2.0
+    span = g.hb * F['span'] * (0.82 if frame == 1 else 1.0)
+    for x in range(1, g.xp + 1):
+        d = min(1.0, max(0.0, (g.xp + 0.5 - (x + 0.5)) / max(1, g.lt)))
+        sway = 0.9 * d if frame == 1 else 0.0
+        cu = (pcy - ph * 0.2) + ((pcy - ph - span * 0.72) - (pcy - ph * 0.2)) * d + sway
+        tu = ph * 1.2 * (1 - d) + 1.0
+        cl = tl = None
+        if d <= 0.55:
+            cl = (pcy + ph * 0.3) + (span * 0.4 + ph * 0.6) * (d / 0.55) + sway
+            tl = ph * 0.9 * (1 - d / 0.55) + 0.8
+        for y in range(g.H):
+            yc = y + 0.5
+            inu = abs(yc - cu) <= tu
+            inl = cl is not None and abs(yc - cl) <= tl
+            if not (inu or inl) or not (1 <= y <= g.H - 2):
+                continue
+            c = tail_c
+            if glow and d > 0.35 and ((inu and abs(yc - cu) > tu - 1) or (inl and abs(yc - cl) > tl - 1)):
+                c = glow
+            px(fins, x, y, c)
 
 
 # ------------------------------------------------------------------ stjärtar för S och M (handritade)
@@ -352,8 +456,20 @@ def tone(sp, key, default):
 
 
 def draw_fish(fid, form, sz, frame=0):
-    sp = SPECIES[fid]
+    """wfrac (form eller art): fisken ritas smalare och läggs mot högerkanten (nosen sitter kvar där linan fäster),
+    så att runda fiskar (plattfisk, stenbit) får rätt proportioner i sin storleksruta."""
     W, H = SIZES[sz]
+    wf = (SPECIES[fid].get('geo') or {}).get('wfrac', FORMS[form].get('wfrac'))
+    if not wf:
+        return draw_fish_w(fid, form, sz, frame, W, H)
+    w2 = int(round(W * wf))
+    out = new(W, H)
+    blit(out, draw_fish_w(fid, form, sz, frame, w2, H), W - w2, 0)
+    return out
+
+
+def draw_fish_w(fid, form, sz, frame, W, H):
+    sp = SPECIES[fid]
     g = geometry(form, W, H, sz, sp)
     F = g.F
     rng = random.Random(fid)
@@ -382,6 +498,8 @@ def draw_fish(fid, form, sz, frame=0):
                     if 1 <= y <= H - 2:
                         edge = i == 0 or r[i - 1] != '#'
                         px(fins, x, y, (glow or tail_c) if (edge and glow) else tail_c)
+    elif tt == 'shark':
+        tail_shark(fins, g, F, top, bot, frame, tail_c, glow)
     elif tt != 'eel':
         ph = (bot[g.xp] - top[g.xp] + 1) / 2.0
         pcy = (top[g.xp] + bot[g.xp] + 1) / 2.0
@@ -498,7 +616,7 @@ def draw_fish(fid, form, sz, frame=0):
             else:
                 c = sp['belly']
             # mjuk övergång (dithering) på större fiskar
-            if big and n >= 6:
+            if False:  # Drömgården-stilen: platta ytor, ingen dither
                 if abs(v - vb) < 0.07 and (x + y) % 2 == 0:
                     c = sp['back'] if v >= vb else sp['side']
                 if abs(v - vl) < 0.06 and (x + y) % 2 == 0:
@@ -543,13 +661,13 @@ def draw_fish(fid, form, sz, frame=0):
 
     # --- huvudet: ljusare kind framför gällocket, gällocket som en båge
     gc = sp.get('gill') or shade_of(sp['side'])
-    if xg in body:
+    if xg in body and not F.get('nogill'):
         for x in range(xg, g.xn + 1):
             rows = body[x]
             n = len(rows)
             for y in rows:
                 v = (y + 0.5 - rows[0]) / n
-                if big and sp['side'] != sp['belly'] and 0.45 < v < 0.75 and x > xg and n >= 4:
+                if False:  # Drömgården-stilen: ingen dither mot buken
                     if get(im, x, y) == col(sp['side']) and (x + y) % 2 == 0:
                         px(im, x, y, sp['belly'])
         rows = body[xg]
@@ -565,6 +683,23 @@ def draw_fish(fid, form, sz, frame=0):
     for name, par in sp.get('pat', []):
         if name in PRE:
             PRE[name](im, ctx, **par)
+
+    # --- plattfisk: en mörk kant där fenbrämet möter skivan, så att brämet syns runt om
+    if F.get('flateyes'):
+        rimc = sp.get('rim') or shade_of(sp['back'])
+        for x, rows in body.items():
+            for y, dy in ((rows[0], -1), (rows[-1], 1)):
+                if fins.getpixel((x, y + dy))[3] and 0.04 < ucol(g, x) < 0.82:
+                    px(im, x, y, rimc)
+
+    # --- plattfiskens ögon sitter som små knölar uppe på kanten (före konturen, så att den går runt dem)
+    if F.get('flateyes'):
+        for u in F['flateyes']:
+            ex = col_of(g, u)
+            if ex in top:
+                px(im, ex, top[ex] - 1, sp['back'])
+                if g.sz in ('L', 'XL'):
+                    px(im, ex + 1, top[ex] - 1, sp['back'])
 
     # --- bröstfena
     pect(im, g, body, sp, frame, low_c, glow)
@@ -583,7 +718,20 @@ def draw_fish(fid, form, sz, frame=0):
     mouth(im, g, body, sp, ink)
     if F.get('barbel') or sp.get('barbel'):
         barbel(im, g, body, sp, ink)
+    if sp.get('teeth'):
+        teeth(im, g, body)
     return im
+
+
+def teeth(im, g, body):
+    """Havskattens tänder: vita huggtänder över och under munspringan längst fram."""
+    rows = body[g.xn]
+    y = rows[0] + int(round((len(rows) - 1) * g.F['mouth']))
+    for dx, dy in ((0, -1), (2, -1), (1, 1), (3, 1)):
+        x = g.xn - dx
+        if get(im, x, y + dy)[3]:
+            px(im, x, y + dy, 'n1')
+    px(im, g.xn + 1, y, 'n1')
 
 
 def xg_u(g):
@@ -608,6 +756,21 @@ def eye(im, g, body, sp):
     if F['tt'] == 'eel' or g.sz == 'S':
         ey = max(ey, rows[0])
     iris = sp.get('iris', 'sv2'); pupil = sp.get('pupil', 'ink')
+    if F.get('flateyes'):
+        # två ögon bredvid varandra på ovankanten (knölen + raden under)
+        for u in F['flateyes']:
+            x = col_of(g, u)
+            t = min(body[x])
+            if g.sz in ('L', 'XL'):
+                px(im, x, t - 1, 'n1'); px(im, x + 1, t - 1, iris)
+                px(im, x, t, iris); px(im, x + 1, t, pupil)
+            else:
+                px(im, x, t - 1, iris); px(im, x, t, pupil)
+        return
+    if F.get('tinyeye'):
+        # ishavshajens lilla ögon, med en blek lysande parasit (som hos riktiga grönlandshajar)
+        px(im, ex, ey, pupil); px(im, ex - 1, ey, pupil); px(im, ex, ey - 1, iris)
+        return
     if sp.get('bigeye'):
         # stort ljust öga (Isögat, Djupkungen)
         # 3×3 iris med en lodrät pupill och ett vitt blänk, mörk ring runt
@@ -694,7 +857,7 @@ def _cols(ctx, u0=0.1, u1=0.75):
     return [x for x in ctx['body'] if u0 <= ucol(g, x) <= u1]
 
 
-def p_bands(im, ctx, n=6, c='ink', short=False):
+def p_bands(im, ctx, n=6, c='ink', short=False, depth=None, wide=False):
     g = ctx['g']; body = ctx['body']
     for i in range(n):
         u = 0.12 + (0.66 - 0.12) * i / max(1, n - 1)
@@ -703,13 +866,13 @@ def p_bands(im, ctx, n=6, c='ink', short=False):
             continue
         rows = body[x]
         m = len(rows)
-        depth = 0.55 if short else 0.72
+        depth = depth or (0.55 if short else 0.72)
         for y in rows:
             v = (y - rows[0]) / max(1, m)
             if v < depth:
                 px(im, x, y, c)
                 # kilformat band: bredare upptill
-                if v < depth * 0.45 and g.sz in ('L', 'XL') and x + 1 in body and (y in body[x + 1]):
+                if (wide or v < depth * 0.45) and g.sz in ('L', 'XL') and x + 1 in body and (y in body[x + 1]):
                     px(im, x + 1, y, c)
 
 
@@ -1090,7 +1253,57 @@ def p_adiptip(im, ctx, c):
         px(im, x, t - 1, c)
 
 
-PRE = {'bands': p_bands, 'spots': p_spots, 'redspots': p_redspots, 'speckle': p_speckle, 'mottle': p_mottle,
+def p_lateral(im, ctx, c):
+    """Sidolinjen (torskfiskar, hälleflundra): en linje längs sidan som bågnar uppåt över bröstfenan."""
+    g = ctx['g']; body = ctx['body']
+    for x in _cols(ctx, 0.03, 0.76):
+        r = body[x]
+        if len(r) < 4:
+            continue
+        u = ucol(g, x)
+        v = 0.46 - 0.16 * max(0.0, u - 0.4) / 0.36
+        px(im, x, r[0] + int(len(r) * v), c)
+
+
+def p_shoulder(im, ctx, c):
+    """Koljans svarta fläck på axeln (ovanför bröstfenan)."""
+    g = ctx['g']; body = ctx['body']
+    x = col_of(g, 0.66)
+    r = body[x]
+    y = r[0] + int(len(r) * 0.42)
+    px(im, x, y, c)
+    if g.sz in ('L', 'XL'):
+        px(im, x + 1, y, c); px(im, x, y + 1, c); px(im, x + 1, y + 1, c)
+
+
+def p_tubercles(im, ctx, c, c2):
+    """Stenbitens knölar: tre rader ljusa knölar med mörk skugga under."""
+    g = ctx['g']; body = ctx['body']
+    for x in _cols(ctx, 0.08, 0.8):
+        r = body[x]
+        for k, v in enumerate((0.18, 0.5)):
+            if (x + k * 2) % 3 == 0 and len(r) >= 4:
+                y = r[0] + int(len(r) * v)
+                px(im, x, y, c)
+                if y + 1 in r[:-1]:
+                    px(im, x, y + 1, c2)
+
+
+def p_gillslits(im, ctx, c):
+    """Fem gälspringor bakom huvudet (hajen)."""
+    g = ctx['g']; body = ctx['body']
+    x0 = col_of(g, 0.64)
+    for k in range(5 if g.sz == 'XL' else 3):
+        x = x0 + 2 * k
+        if x not in body:
+            continue
+        r = body[x]
+        for y in r[int(len(r) * 0.3):int(len(r) * 0.72)]:
+            px(im, x, y, c)
+
+
+PRE = {'lateral': p_lateral, 'shoulder': p_shoulder, 'tubercles': p_tubercles, 'gillslits': p_gillslits,
+       'bands': p_bands, 'spots': p_spots, 'redspots': p_redspots, 'speckle': p_speckle, 'mottle': p_mottle,
        'marble': p_marble, 'blotch': p_blotch, 'rowspots': p_rowspots, 'stripe': p_stripe, 'finspot': p_finspot,
        'finspeck': p_finspeck, 'finedge': p_finedge, 'lowedge': p_lowedge, 'sailspots': p_sailspots, 'sun': p_sun,
        'sparkle': p_sparkle, 'glitter': p_glitter, 'bigsheen': p_bigsheen, 'glowdots': p_glowdots,
@@ -1190,14 +1403,26 @@ def q_goldbarbel(im, ctx, c):
     px(im, x - 1, y + 2, c)
 
 
-POST = {'moss': q_moss, 'crown': q_crown, 'crownsmall': q_crownsmall, 'horns': q_horns, 'lure': q_lure,
+def q_bumps(im, ctx, c):
+    """Stenbitens knölkam längs ryggen: små knölar som sticker upp över konturen."""
+    g = ctx['g']; top = ctx['top']
+    for x in _cols(ctx, 0.12, 0.8):
+        if x % 3 == 0:
+            y = top[x]
+            px(im, x, y - 1, c)
+            px(im, x, y - 2, ctx['sp'].get('ink', 'ink'))
+            px(im, x - 1, y - 1, ctx['sp'].get('ink', 'ink')) if not get(im, x - 1, y - 1)[3] else None
+            px(im, x + 1, y - 1, ctx['sp'].get('ink', 'ink')) if not get(im, x + 1, y - 1)[3] else None
+
+
+POST = {'bumps': q_bumps, 'moss': q_moss, 'crown': q_crown, 'crownsmall': q_crownsmall, 'horns': q_horns, 'lure': q_lure,
         'goldbarbel': q_goldbarbel}
 
 
 # ------------------------------------------------------------------ bygg
 def build(put):
     lst = load_fish_list()
-    assert len(lst) == 60, len(lst)
+    assert len(lst) == 80, len(lst)
     zones = {}
     for f in lst:
         assert f['id'] in SPECIES, f['id']

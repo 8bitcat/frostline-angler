@@ -85,6 +85,198 @@ Guiden: ✓ fem steg med Inga, «Hoppa över guiden», «Visa guiden igen» i in
 - **Fel i butikstexten:** beskrivningen säger «alla fem sägenfiskar», men spelet har bara två (Silvergäddan och
   Djupkungen). Rättat till «båda» i alla 15 språkfiler. Den inskickade 1.0 är låst medan den granskas. Rekommenderat val:
   inskicket dras inte tillbaka för det, och texten rättas i ASC med nästa version.
+- **Game Center (1.1, 14 dec): egen lokal plugin i stället för en färdig.** Ingen underhållen plugin passade:
+  @openforge/capacitor-game-connect finns bara för Capacitor 5 (CocoaPods, inget Package.swift), och
+  @mpgd/capacitor-game-services (0.10) har ingen GameKit-kod alls (topplistor svarar «unavailable»). Pluginen
+  app/plugins/frostline-gamecenter (~150 rader Swift, GameKit) kopplas in som `file:`-beroende, så cap sync och
+  ios-linux/forbered.sh tar den precis som de andra. Inloggningsrutan visas aldrig vid start, bara när spelaren själv
+  öppnar Game Center.
+- **Veckotopplistan återkommer var 7:e dag från måndag 21 dec 00:00 svensk tid.** ASC API:t tar bara
+  `FREQ=MINUTELY|HOURLY|DAILY;INTERVAL=n` och en längd med tid (`PT168H`; `P7D` avvisas), så en vecka är
+  `FREQ=DAILY;INTERVAL=7`.
+
+## E5 – uppdrag och prestationer (1.1, branchen exp/e5, sessionen «Nappknapp vid fiske», 2026-12-14)
+- **Prestationer** (js/prestationer.js): 14 grupper med tre steg var, brons, silver och guld (sägenfiskarna har tre
+  steg tack vare Ishavshajen), plus Mästerfiskaren. Varje steg ger mynt, från 50 till 3 000. Rutan «Prestationer» nås
+  från dagens uppdrag. Gamla spelare får det de redan gjort och kan hämta mynten, men visas inget meddelande för det.
+- **Game Center:** tabellen `PRESTATIONER` har 43 rader på sammanlagt 1 000 poäng, med `id`, `namn`, `text`, `poang`,
+  `dold` och `mal()` (0–1). Sägenfiskarna är dolda. Spelet anropar `window.gameCenter?.achieve(id, 100)` när ett steg
+  nås och `gameCenter.sync([[id, procent]])` första gången. Kopplingen i app/ görs i v1.1.
+- **Dagsuppdragen:**
+  - Fyra nya typer: olika arter, «i det gröna», tre stjärnor och rökeriet. Rökeriet kommer bara när rökeriet är byggt.
+    Tre stjärnor kommer först efter 10 fiskar.
+  - Ett fjärde svårighetssteg för spelare med över 400 fiskar.
+  - Dagens bonus när alla tre är hämtade (40–160 mynt).
+- **Fjorden:** tre fjorduppdrag. När en fjordzon är öppen är dagens första uppdrag alltid ett fjorduppdrag.
+- **Balans:** prestationerna ger 19 080 mynt för allt, inklusive Mästerfiskaren. De är utspridda över hundratals fiskar
+  och dagar, så köpen behåller sitt värde. Mynthinken (2 000 mynt) motsvarar ungefär guldsteget för arter plus fjorden.
+- «I det gröna» betyder att nålen aldrig nådde det röda under kampen. Det mäts i main.js via `window.__fa.F`, eftersom
+  lake.js ändras i v1.1.
+- Texterna finns på alla 15 språk. i18n-koll är grön, och i18n-sprak har inga fel utom fjordfiskarnas namn, som görs
+  i v1.1.
+
+![Dagens uppdrag med bonus och prestationer](docs/e5/e5-uppdrag-sv.png)
+![Prestationerna](docs/e5/e5-prestationer-sv.png)
+![Prestationerna på tyska](docs/e5/e5-prestationer-de.png)
+![Meddelandet på sjön](docs/e5/e5-ny-prestation-sv.png)
+
+## Utbyggnaden E1–E6 = version 1.1 (branchen v1.1, kontrolltornet-9d 14:18, 2026-12-14)
+- **Ny version, inte självuppdatering (rekommenderat val):** Game Center och de nya köpen kräver ett nytt bygge, och 1.0
+  ligger hos App Review. Den dras inte tillbaka. Utbyggnaden blir 1.1 och skickas in när 1.0 är godkänd (PLAN-1.1.md
+  har ordningen). master är kvar på 1.0, så att självuppdateringen 1.0.1 (språk, napp, AI-ljud) kan gå ut först.
+  v1.1 läser sina självuppdateringar ur version-1.1.json, så de två linjerna inte krockar.
+- **E1 Ishavsfjorden:** en tredje värld med tre zoner (Fjordmynningen, Tångskogen, Ishavsdjupet) och 20 havsarter.
+  Det ger 80 arter i stället för 60, alltså +33 %. Svårigheten stiger: zonerna kräver polarborr (Ishavsdjupet
+  isbrytarborren) och 38, 46 respektive 54 arter, och Ishavshajen är den tredje sägenfisken. Nytt bete
+  (Sillbit) och ny borr (Isbrytarborr). Sjökortet har en andra sida för fjorden (pilen uppe till höger).
+- **E2 nya figurer:** Gamle Sigge med sjöboden vid fjorden (fyra miner). Följeslagare: katten Morris, huskyn Laika och
+  sälungen Pricken, som går bredvid fiskaren på isen.
+- **E3 föremål, samlingar, kosmetika:** sjöboden byggs i tre steg för mynt (Sjöboden +10 % för fjordfisk, Nätlagret
+  ger en sax till, Fyren lockar de sällsynta fjordarterna). Garderoben har sex mössor och tre följeslagare. Fyra
+  samlingar i journalen (Norrsjön, Djupsjön, fjorden, alla arter) ger mynt plus en mössa eller huskyn när de är
+  kompletta.
+- **E4 köp (priser som butikens nivåer, befintliga köp oförändrade):** Sjökort: Ishavsfjorden 3,99 USD, Fjordpaketet
+  4,99 USD (isbrytarborr, sillbit, 3 000 mynt, även som 72-timmarserbjudande i kiosken när Djupsjön nås) och Garderoben
+  2,99 USD (bara kosmetika). Allt går att nå genom att spela. Köpen skickas i samma reviewSubmission som 1.1
+  (`asc-iap.mjs allt` körs när 1.1 finns i ASC).
+- **E5 uppdrag, prestationer, topplistor:** se avsnittet E5 ovan. Kopplingen till Game Center är gjord: 43 prestationer på
+  1 000 poäng med bilder (app/gc/, tools/pix/gc_bilder.py) och texter på 15 språk (tools/gc-prestationer.mjs läser
+  js/prestationer.js), tre topplistor (största fisken, arter, veckans fångst), och knappen Game Center i
+  inställningarna när Game Center finns. In-App Event «Fjorden öppnar» (app/tools/asc-event.mjs, 15 språk, bilder
+  utan text i app/store/event/fjorden/) skapas med `--start <släppdagen>` och gäller 14 dagar.
+- **E6 nyhetsmärken och återkomst:** märket NY på kartknappen, butiken, garderoben och händelseknappen tills man tittat.
+  Händelsen «Fjorden öppnar» pågår i sju dagar från första starten med 1.1, med en gåva per dag (150–1 000 mynt) och en
+  daglig fiskeutmaning. Servern skickar en push «En ny värld är öppen!» till den som varit borta i minst tre dagar.
+  Pushen går ut en gång, kl. 17–19 lokal tid, och bara de första 14 dagarna efter att `NY_VARLD` satts. Den sätts när
+  1.1 är ute. «Nyheter i versionen» och butikstexterna för 1.1 finns på alla 15 språk
+  (app/appstore*.md), och asc-app.mjs skickar nu alla 15 språken.
+- **Översättningarna:** 82 nya texter per språk (62 menytexter och 20 fisknamn), gjorda av fyra agenter med spelets
+  egna ord och inlagda med tools/i18n-lagg-in.mjs. i18n-koll och i18n-sprak är gröna. Ishavsfjorden heter
+  Arctic Fjord, Eismeerfjord, fjord arctique, Fiordo Ártico/Artico, Fiorde Ártico, IJszeefjord, Jäämeren vuono,
+  Fiord Arktyczny, Buz Denizi Fiyordu, Fjord Arktik och Arktický fjord.
+- **Provspelat (Playwright):** npm test (fiskebot + rundturen) och rundturerna på finska och tyska gav «inga fel». Varje ny
+  ruta har rökprovats på flera språk (bilderna nedan). tools/rok.mjs väntar nu på `__fa.ready`: förut kunde spelets
+  start stänga en meny som provet just öppnat.
+- **Kvar till inskick:** se checklistan i PLAN-1.1.md. Swift-pluginen är inte kompilerad än, eftersom WSL inte svarade.
+  Det sker i hemmabygget via BYGGKO.
+
+![Översikt 1.1](docs/e1-e6/oversikt.png)
+![Fjorden en dag (sv)](docs/e1-e6/e-fjord-sv.png)
+![Fjorden en norrskensnatt (en)](docs/e1-e6/e-fjord-natt-en.png)
+![Sjökortet för fjorden (de)](docs/e1-e6/e-karta-de.png)
+![Sjöboden (sv)](docs/e1-e6/e-bod-sv.png)
+![Garderoben (fr)](docs/e1-e6/e-garderob-fr.png)
+![Fjorden öppnar (fi)](docs/e1-e6/e-handelse-fi.png)
+![Butiken med de nya köpen (sv)](docs/e1-e6/e-butik-sv.png)
+![Eventkortet i App Store](app/store/event/fjorden/kort.jpg)
+
+## Drömgården-stilen (grenen grafik/dromgarden, sessionen frostline-angler-51, 2026-12-15)
+
+Carl 2026-12-15: «D:\GamesProjects\grafikstilar\dromgarden\README.md följ denna grafiska stil». Grafiken ritas fortfarande
+i kod (tools/pix), men stilreglerna är Drömgårdens.
+
+- **Paletten byttes centralt.** `tools/pix/common.py` har samma nycklar som förut (`ink`, `n1`–`n9`, `w1`–`w7` …), men
+  tonerna kommer från Drömgårdens ramper: vatten, trä, tegel, gul, lila, gräs och sten. Snön är gräddvit (`#fff8ec`),
+  silvret är varm sten och grönt drar åt gult, också norrskenet. Polarnatten är blålila och inte svartblå. De gamla
+  tonerna står i `FORE`, och `tools/pix/dromgarden_js.py` byter samma färger i js/ (56 ställen).
+- **Sel-out-kontur.** `outline()` (och `outline_wrap`, stugornas `smart_outline`) ritar mörka konturer som grannfärgen
+  × 0,42 blandad 40 % mot `#2a1c1e`. Konturen är aldrig svart. Andra konturfärger (`n4`, `w5` …) lämnas som de är.
+- **Inga ditherövergångar.** `bay()` i a/lib.py ger en fast tröskel, så himmel, vatten och is blir platta band.
+  Fiskarnas dither mellan rygg, sida och buk och appikonens rutiga himmel är borttagna.
+- **Gränssnittet är pergament och trä.** `panel_paper` är Drömgårdens pergament (`#fff4dc`) med 1 px mörkbrun kant.
+  `panel_dark` (HUD-rutorna) är mörkt trä med guldnitar i stället för polarnatt, så att den ljusa texten står kvar.
+- **Markskugga** under fiskaren, följeslagaren, saxarna, stugan och kiosken (`skugga()` i js/lake.js,
+  `rgba(30,26,20,.26)`, platt pixelellips, ritad före figuren).
+- **Pixelskalan var redan enhetlig** (en skärm på 264 punkter, heltalsskala, ingen utjämning) och har inte ändrats.
+- **Omkört efter bytet:** Game Center-medaljerna (gc_bilder.py, med varm silverring och platt himmel), händelsebilderna
+  (event_bilder.py; rok-raden står nu överst i filen) och App Store-skärmbilderna på sv och en (tur.mjs --butik).
+- **Appikonen i iOS (AppIcon.appiconset) är inte bytt.** Rekommenderat val: ett ikonbyte i App Store är ett eget beslut.
+  Den nya ikonen finns i assets/logo/icon_1024.png. Kör `node app/tools/ikon.mjs` om 1.1 ska ha den.
+- **docs/e1–e6 visar den gamla stilen.** De är arbetsbilder och inte butiksbilder, så de är inte omtagna.
+
+## Släppet av 1.0.1 och 1.1 (2026-12-15, Carl: «kör upp det till appstore»)
+- **1.0 är godkänd** och READY_FOR_SALE (inskick 27396c54 COMPLETE).
+- **1.0.1-självuppdateringen** gick ut från master (c895c09, tagg v1.0.1, version.json). Den innehåller de 15 språken och
+  den tydligare nappen, och GitHub Pages visar paketet med rätt sha256.
+  - Rekommenderat val: AI-ljudet väntade inte. Jobbet (gpu:33) står kvar långt ner i grafikkortets kö och släpps i en
+    senare självuppdatering.
+- **Drömgården-grafiken** (f9c7dfc) mergades in i v1.1 och master slogs ihop med v1.1 (923e412).
+- **Appikonen:** 1.1 får den nya ikonen i Drömgården-stilen, eftersom hela spelet nu har den stilen
+  (`node app/tools/ikon.mjs`, acea87d). Rekommenderat val.
+- **App Store Connect:**
+  - Version 1.1 skapad.
+  - De tre nya köpen är READY_TO_SUBMIT: fjordkort 3,99, fjordpaket 4,99 och garderob 2,99 USD. De fyra köpen från 1.0
+    har kvar sina priser.
+  - Texterna och «Nyheter i versionen» finns på 15 språk.
+  - Skärmbilderna i den nya stilen är uppladdade för en och sv. De 13 andra språken visar de engelska (rekommenderat val).
+  - Granskningsnoterna är satta.
+- **Bygget** går via BYGGKO (bygg:69), sedan TestFlight och inskick med AFTER_APPROVAL. Köpen, topplistorna och
+  prestationerna ligger i samma reviewSubmission.
+- **Bygge 3 (Dela + Fler spel, tornets uppdrag):**
+  - Delningen går nu till App Store-länken via flerspel8.dela och Capacitor Share. navigator.share saknas i WKWebView.
+  - Fler spel läser listan från appar.8bitcat.io. Den inbyggda listan finns kvar som reserv utan nät.
+  - Provet `node tools/dela-prov.mjs` ger «inga fel».
+  - Bygge 3 är VALID och ligger i TestFlight. Carl är INSTALLED.
+- **Game Center och ASC-kvoten:** den delade nyckeln fick slut på timkvoten (429).
+  - Uppladdningen skickar nu ett anrop i taget, högst ett var 3:e sekund, och följer tornets _lock/asc-paus.json.
+  - Rekommenderat val, för att inte stanna: 1.1 skickas in med topplistorna och de prestationer som har bild på alla
+    15 språk. Resten laddas upp efteråt och följer med nästa version.
+  - Spelet fungerar utan dem, eftersom ett anrop till en prestation som inte är ute inte gör något.
+- **AI-ljudet** (gpu:33) väntar inte och släpps som självuppdatering när det är klart.
+- **1.1 inskickad 2026-12-15 kl. 03:4x:** inskick e54de01d, AFTER_APPROVAL, WAITING_FOR_REVIEW.
+  - Med i inskicket: version 1.1 med bygge 3 och de tre köpen fjordkort, fjordpaket och garderob.
+  - Game Center är på för 1.1. Inskicket har topplistorna storsta, arter och vecka och 16 av 43 prestationer, de som
+    var klara med bild på alla språk.
+  - De 27 andra laddas upp efteråt (`asc-gamecenter.mjs allt`, ett anrop var 3:e sekund). De skickas in med nästa
+    appversion: `asc-gamecenter.mjs inskick --version <nästa>`.
+
+## AI-ljudet ute som 1.0.2 (2026-12-15 08:2x)
+
+- Ljudkedjan job-000049 blev klar 08:09 med 25 effekter och musiken meny och sjo.
+- Nattspåret dödades fyra gånger av minnestaket på 6 GB. **Valt:** släpp utan det. Sjöspåret spelas under norrskenet
+  (en rad i `js/sound.js`). Att vänta på ett femte försök hade hållit kvar grafikkortskön, och spelet tystnar ändå inte.
+- 1.1 står i WAITING_FOR_REVIEW. Därför släpptes ljudet från master som 1.0.2 (f691522), enligt HANDOVER.
+- Samma commit har tagits in i v1.1 (b9a469d). Där behövs 1.1.1 direkt efter godkännandet, eftersom bygge 3 saknar
+  ljud.
+- Prov: npm test «inga fel», alla 27 filer laddas i webbläsaren och sidan ger inga fel. Pages serverar version.json
+  1.0.2 med samma sha256 (37410c14…).
+
+## Kontrolltornet «Bygg om och skicka in» (2026-12-15 eftermiddag, frostline-angler-29)
+
+1.1 bygge 3 står i WAITING_FOR_REVIEW (e54de01d). Den dras inte tillbaka, så allt nytt läggs i nästa steg.
+
+- **AI-ljudet:** redan klart. Det är ute i 1.0.2 (självuppdatering) och ligger i v1.1 (b9a469d). 1.1.1 släpps direkt
+  efter godkännandet. Tornets «inga ljudfiler» var gammal information.
+- **Expansion E1–E6:** allt finns redan i 1.1 (Ishavsfjorden, figurer och garderob, samlingar, tre nya köp, Game
+  Center och händelsen, «Nytt»-märken, notisen och «Nyheter i versionen» på 15 språk). Inget nytt bygge behövs.
+- **In-App Event «Fjorden öppnar»:** skapad som utkast (6847643021) med kort och sida på 15 språk.
+  - **Valt:** den preliminära starten är 18 dec 08:00 UTC. Datumet sätts om till släppdagen och eventet skickas in
+    efter godkännandet, eftersom det pekar på fjorden, som inte är ute än, och eftersom inskicket av 1.1 inte går att
+    ändra.
+- **Produktsidetest (PPO):** experimentet «Skarmbilder: fjorden eller norrskenet (dec 2026)» är skapat (db5c8e63)
+  med 66 % trafik.
+  - Variant **fjord** visar den nya världen först. Variant **natt** visar norrskenet och Silvergäddan först.
+  - Bilderna tas ur det riktiga spelet med `tools/tur.mjs --butik --ppo <variant>` och finns för en och sv.
+  - **Valt:** bara en-US och sv är med, eftersom de andra 13 språken saknar egna bilder i den nya stilen.
+  - **Valt:** testet skickas in och startas på 1.1 när den är READY_FOR_SALE. Ett test på 1.0 hade avbrutits av
+    släppet av 1.1.
+  - Ikonvarianter kräver alternativa ikoner i bygget och väntar till nästa App Store-version.
+- **Rättning:** på sjökortet krockade «Fjordmynningen • Ishavsfjorden» med «8/8 arter» på svenska. Nu tas sjöns namn
+  bort när bredden inte räcker (js/map.js). Rättningen följer med 1.1.1.
+- tur.mjs väntar nu upp till 5 minuter på att sidan laddar. Disken D: var så belastad (kö 39) att 30 s inte räckte.
+
+![PPO-varianterna (fjord sv/en, natt sv/en)](docs/ppo-varianter.png)
+
+## Ljudet på iPhone, status 0 (2026-12-16, superprio)
+
+- Capacitors filserver svarar ljudfiler med status 0, och `js/sound.js` kastade bort dem (tyst på iPhone). Rättningen
+  (2bc346a) togs till master och släpptes som självuppdatering **1.0.3 «Ljudet spelas nu på iPhone»** (9f8170a). Pages
+  serverar 1.0.3, och zip-filens sha256 91a10c83… stämmer. Den enda andra hämtningen (assets.js, manifest-JSON) rörs inte,
+  eftersom grafiken redan fungerar i appen.
+- **Valt:** 1.1 bygge 3 (WAITING_FOR_REVIEW, e54de01d) dras inte tillbaka. Bygget saknar ljudfiler, så 1.1.1 efter
+  godkännandet tar med både ljudet och rättningen. v1.1 har den redan.
+- Nytt prov `tools/ljud-status0.mjs` (i `npm test`): byter varje ljudsvar mot status 0. Med rättningen 27 av 27 filer,
+  utan 0. `m_natt` saknas fortfarande (nattspåret finns inte än).
 
 ## Ljudvalen från ljudsidan (2026-12-16, «Skicka till fixning» 11:01)
 

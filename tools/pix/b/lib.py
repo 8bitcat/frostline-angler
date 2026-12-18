@@ -18,6 +18,10 @@ EXTRA = {
     'st1': '#c9d1da', 'st2': '#97a3b2', 'st3': '#66727f', 'st4': '#3e4752',   # stålgrått (järngös)
     'sh1': '#4a4f68', 'sh2': '#2e3148', 'sh3': '#1c1e30',                   # skugga (skuggöring)
     'gh1': '#f3f7fb', 'gh2': '#dde6f0', 'gh3': '#bccbdb',                   # spöke
+    # 1.1 Ishavsfjorden
+    'sg1': '#a9b8ae', 'sg2': '#71857a', 'sg3': '#4b5d55', 'sg4': '#2f3d38',   # gröngrått (sej)
+    'gs1': '#a69c90', 'gs2': '#7d746b', 'gs3': '#5b544e', 'gs4': '#3e3935',   # gråbrunt (ishavshajen)
+    'tb1': '#f2c9a0', 'tb2': '#e0a070', 'tb3': '#c27a4e', 'tb4': '#8f5434', 'tb5': '#5e3421',   # rödbrun (katten)
 }
 for _k, _v in EXTRA.items():
     C[_k] = h(_v)

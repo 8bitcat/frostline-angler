@@ -2,7 +2,8 @@
 //   node tools/slapp.mjs 0.2.1 "Vad som är nytt"
 // 1. VERSION i js/config.js.
 // 2. app/paket.mjs: spelpaketet app-paket/frostline-<version>.zip (det som ligger i appen).
-// 3. version.json: {version, title, zip, sha256} – appen (js/appupdate.js) hämtar paketet och byter vid nästa start.
+// 3. version-1.1.json: {version, title, zip, sha256} – appen (js/appupdate.js) hämtar paketet och byter vid nästa start.
+//    (version.json är 1.0-appens fil och rörs inte efter 1.0.x.)
 // 4. commit, tagg v<version>, push → GitHub Pages publicerar spelet och paketet (~1 min).
 // Ett nytt App Store-bygge (Codemagic) behövs bara när något i app/ (Capacitor, tillägg, Info.plist) ändrats.
 // Provkör först: npm test (fiskeboten och rundturen).
@@ -15,7 +16,8 @@ fs.writeFileSync(cfgF, fs.readFileSync(cfgF, 'utf8').replace(/export const VERSI
 const ut = execFileSync(process.execPath, [path.join(ROOT, 'app', 'paket.mjs')], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 process.stdout.write(ut);
 const { zip, sha256 } = JSON.parse(ut.trim().split('\n').pop());
-fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify({ version: V, title, zip, sha256 }, null, 2) + '\n');
+// 1.1-appen läser version-1.1.json; version.json står kvar för 1.0-apparna (sista 1.0-kompatibla paketet)
+fs.writeFileSync(path.join(ROOT, 'version-1.1.json'), JSON.stringify({ version: V, title, zip, sha256 }, null, 2) + '\n');
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
 git('add', '-A');
 git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`);

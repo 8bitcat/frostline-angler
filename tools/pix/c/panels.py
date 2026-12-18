@@ -11,7 +11,10 @@ from cutil import (new, px, col, rect, paint, rmask, disc, erode, ring, edge, sh
                    stretch_ok, sheet, check_alpha, save, mix, PREV, Image)
 
 
-# ---------------------------------------------------------------- journalpapper
+PAPPER = ('#fff4dc', '#f2e0b8', '#e0c890', '#c8a468', '#9c7a48')
+
+
+# ---------------------------------------------------------------- journalpapper (pergament)
 def panel_paper():
     W = 32
     im = new(W, W)
@@ -20,16 +23,17 @@ def panel_paper():
     cut_tr = {(x, y) for x in range(W) for y in range(W) if (31 - x) + y <= 4}
     cut_bl = {(x, y) for x in range(W) for y in range(W) if x + (31 - y) <= 4}
     body -= cut_tr | cut_bl
-    paint(im, body, 'ink')
+    paint(im, body, 'b5')                       # Drömgården: pergament med 1 px mörkbrun kant
     inner = erode(body)
-    paint(im, inner, 'n1')
-    # lätt skugga nere och till höger, ljus kant uppe/vänster
-    paint(im, edge(inner, 'b'), 'n2'); paint(im, edge(inner, 'r'), 'n2')
-    # blå linjer var 4:e rad (period 4 -> kaklas sömlöst i 12-rutan) och röd marginal
+    paint(im, inner, PAPPER[0])
+    # ljus överkant, mörkare under- och högerkant
+    paint(im, edge(inner, 'b'), PAPPER[2]); paint(im, edge(inner, 'r'), PAPPER[1])
+    paint(im, edge(inner, 't') - edge(inner, 'r'), 'n1')
+    # svaga linjer var 4:e rad (period 4 -> kaklas sömlöst i 12-rutan) och röd marginal
     for y in range(5, 27, 4):
         for x in range(2, 30):
             if (x, y) in inner and (x, y) not in edge(inner, 'r'):
-                px(im, x, y, 'n3')
+                px(im, x, y, PAPPER[1])
     for y in range(2, 30):
         if (6, y) in inner:
             px(im, 6, y, 'r2')
@@ -41,8 +45,7 @@ def panel_paper():
                 flap.add((y + c, x - c))
             if c < 0 and x + (31 - y) <= 3:
                 flap.add((y + c, x - c))
-        paint(im, flap, 'n2')
-        paint(im, {p for p in flap if (p[0] + p[1]) % 2 == 0 and p in erode(flap | ring(flap))}, 'n3')
+        paint(im, flap, PAPPER[1])
         for (x, y) in ring(flap | set()):
             pass
         # kontur runt fliken (bara mot pappret, vecket är redan bläck)
@@ -50,7 +53,7 @@ def panel_paper():
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 q = (x + dx, y + dy)
                 if q in inner and q not in flap:
-                    px(im, q[0], q[1], 'n4')
+                    px(im, q[0], q[1], PAPPER[3])
     return im
 
 
@@ -191,19 +194,19 @@ def panel_ice():
     return im
 
 
-# ---------------------------------------------------------------- polarnatt
+# ---------------------------------------------------------------- mörkt trä (HUD-rutor, förr polarnatt)
 def panel_dark():
+    """Drömgården-stilen: band och skyltar är trä. Mörka plankor så att den ljusa texten syns, guldnitar i hörnen."""
     W = 32
     im = new(W, W)
     body = rmask(0, 0, W, W, 3)
     paint(im, body, 'ink')
-    a = erode(body); paint(im, a, 'n5')
-    b = erode(a); paint(im, b, 'n8')
-    paint(im, edge(b, 't'), 'n7')
-    paint(im, edge(a, 'b') | edge(a, 'r'), 'n6')
-    # små stjärnor i hörnen (bara i hörnrutorna, som inte dras ut)
-    for (x, y) in ((4, 4), (27, 27)):
-        px(im, x, y, 'n4')
+    a = erode(body); paint(im, a, 'b4')
+    b = erode(a); paint(im, b, 'b5')
+    paint(im, edge(b, 't'), 'b4')
+    paint(im, edge(a, 'b') | edge(a, 'r'), 'b6')
+    for (x, y) in ((4, 4), (27, 4), (4, 27), (27, 27)):
+        px(im, x, y, 'y2'); px(im, x + 1, y, 'y4'); px(im, x, y + 1, 'y4'); px(im, x + 1, y + 1, 'y5')
     return im
 
 

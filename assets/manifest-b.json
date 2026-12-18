@@ -34,6 +34,176 @@
     ]
    }
   },
+  "angler_hat_blue": {
+   "file": "chars/angler_hat_blue.png",
+   "w": 32,
+   "h": 36,
+   "frames": 20,
+   "fps": 3,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     3
+    ],
+    "jig": [
+     4,
+     4,
+     6
+    ],
+    "reel": [
+     8,
+     4,
+     10
+    ],
+    "cheer": [
+     12,
+     4,
+     6
+    ],
+    "drill": [
+     16,
+     4,
+     10
+    ]
+   }
+  },
+  "angler_hat_deep": {
+   "file": "chars/angler_hat_deep.png",
+   "w": 32,
+   "h": 36,
+   "frames": 20,
+   "fps": 3,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     3
+    ],
+    "jig": [
+     4,
+     4,
+     6
+    ],
+    "reel": [
+     8,
+     4,
+     10
+    ],
+    "cheer": [
+     12,
+     4,
+     6
+    ],
+    "drill": [
+     16,
+     4,
+     10
+    ]
+   }
+  },
+  "angler_hat_fur": {
+   "file": "chars/angler_hat_fur.png",
+   "w": 32,
+   "h": 36,
+   "frames": 20,
+   "fps": 3,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     3
+    ],
+    "jig": [
+     4,
+     4,
+     6
+    ],
+    "reel": [
+     8,
+     4,
+     10
+    ],
+    "cheer": [
+     12,
+     4,
+     6
+    ],
+    "drill": [
+     16,
+     4,
+     10
+    ]
+   }
+  },
+  "angler_hat_gold": {
+   "file": "chars/angler_hat_gold.png",
+   "w": 32,
+   "h": 36,
+   "frames": 20,
+   "fps": 3,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     3
+    ],
+    "jig": [
+     4,
+     4,
+     6
+    ],
+    "reel": [
+     8,
+     4,
+     10
+    ],
+    "cheer": [
+     12,
+     4,
+     6
+    ],
+    "drill": [
+     16,
+     4,
+     10
+    ]
+   }
+  },
+  "angler_hat_light": {
+   "file": "chars/angler_hat_light.png",
+   "w": 32,
+   "h": 36,
+   "frames": 20,
+   "fps": 3,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     3
+    ],
+    "jig": [
+     4,
+     4,
+     6
+    ],
+    "reel": [
+     8,
+     4,
+     10
+    ],
+    "cheer": [
+     12,
+     4,
+     6
+    ],
+    "drill": [
+     16,
+     4,
+     10
+    ]
+   }
+  },
   "bait_blank": {
    "file": "items/bait_blank.png",
    "w": 16,
@@ -69,8 +239,22 @@
    "frames": 1,
    "fps": 1
   },
+  "bait_sill": {
+   "file": "items/bait_sill.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
   "drill_hand": {
    "file": "items/drill_hand.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "drill_ice": {
+   "file": "items/drill_ice.png",
    "w": 16,
    "h": 16,
    "frames": 1,
@@ -174,6 +358,13 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_frostsej": {
+   "file": "fish/fish_frostsej.png",
+   "w": 32,
+   "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_frostsik": {
    "file": "fish/fish_frostsik.png",
    "w": 24,
@@ -230,10 +421,24 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_halleflundra": {
+   "file": "fish/fish_halleflundra.png",
+   "w": 40,
+   "h": 16,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_harr": {
    "file": "fish/fish_harr.png",
    "w": 24,
    "h": 10,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_havskatt": {
+   "file": "fish/fish_havskatt.png",
+   "w": 32,
+   "h": 12,
    "frames": 2,
    "fps": 4
   },
@@ -255,6 +460,13 @@
    "file": "fish/fish_isgos.png",
    "w": 32,
    "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_ishavshajen": {
+   "file": "fish/fish_ishavshajen.png",
+   "w": 40,
+   "h": 16,
    "frames": 2,
    "fps": 4
   },
@@ -286,6 +498,13 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_kolja": {
+   "file": "fish/fish_kolja.png",
+   "w": 32,
+   "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_kristallsik": {
    "file": "fish/fish_kristallsik.png",
    "w": 24,
@@ -297,6 +516,13 @@
    "file": "fish/fish_kungsbraxen.png",
    "w": 32,
    "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_kungsfisk": {
+   "file": "fish/fish_kungsfisk.png",
+   "w": 24,
+   "h": 10,
    "frames": 2,
    "fps": 4
   },
@@ -314,10 +540,24 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_lodda": {
+   "file": "fish/fish_lodda.png",
+   "w": 16,
+   "h": 8,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_lyktfisk": {
    "file": "fish/fish_lyktfisk.png",
    "w": 16,
    "h": 8,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_lyrtorsk": {
+   "file": "fish/fish_lyrtorsk.png",
+   "w": 32,
+   "h": 12,
    "frames": 2,
    "fps": 4
   },
@@ -363,6 +603,13 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_norrskenstorsk": {
+   "file": "fish/fish_norrskenstorsk.png",
+   "w": 32,
+   "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_nors": {
    "file": "fish/fish_nors.png",
    "w": 16,
@@ -377,10 +624,24 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_piggvar": {
+   "file": "fish/fish_piggvar.png",
+   "w": 32,
+   "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_polarlake": {
    "file": "fish/fish_polarlake.png",
    "w": 32,
    "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_polartorsk": {
+   "file": "fish/fish_polartorsk.png",
+   "w": 16,
+   "h": 8,
    "frames": 2,
    "fps": 4
   },
@@ -393,6 +654,13 @@
   },
   "fish_roding": {
    "file": "fish/fish_roding.png",
+   "w": 24,
+   "h": 10,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_rodspatta": {
+   "file": "fish/fish_rodspatta.png",
    "w": 24,
    "h": 10,
    "frames": 2,
@@ -412,6 +680,13 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_sej": {
+   "file": "fish/fish_sej.png",
+   "w": 32,
+   "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_sik": {
    "file": "fish/fish_sik.png",
    "w": 24,
@@ -421,6 +696,13 @@
   },
   "fish_sikloja": {
    "file": "fish/fish_sikloja.png",
+   "w": 16,
+   "h": 8,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_sill": {
+   "file": "fish/fish_sill.png",
    "w": 16,
    "h": 8,
    "frames": 2,
@@ -444,6 +726,20 @@
    "file": "fish/fish_simpa.png",
    "w": 16,
    "h": 8,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_skarpsill": {
+   "file": "fish/fish_skarpsill.png",
+   "w": 16,
+   "h": 8,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_skrubba": {
+   "file": "fish/fish_skrubba.png",
+   "w": 24,
+   "h": 10,
    "frames": 2,
    "fps": 4
   },
@@ -475,6 +771,13 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_stenbit": {
+   "file": "fish/fish_stenbit.png",
+   "w": 24,
+   "h": 10,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_stjarnmort": {
    "file": "fish/fish_stjarnmort.png",
    "w": 16,
@@ -496,6 +799,20 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_tanglake": {
+   "file": "fish/fish_tanglake.png",
+   "w": 24,
+   "h": 10,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_torsk": {
+   "file": "fish/fish_torsk.png",
+   "w": 32,
+   "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_urgadda": {
    "file": "fish/fish_urgadda.png",
    "w": 40,
@@ -512,6 +829,13 @@
   },
   "fish_vimma": {
    "file": "fish/fish_vimma.png",
+   "w": 24,
+   "h": 10,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_vitling": {
+   "file": "fish/fish_vitling.png",
    "w": 24,
    "h": 10,
    "frames": 2,
@@ -601,6 +925,27 @@
    "frames": 2,
    "fps": 4
   },
+  "pet_cat": {
+   "file": "chars/pet_cat.png",
+   "w": 16,
+   "h": 15,
+   "frames": 2,
+   "fps": 2
+  },
+  "pet_dog": {
+   "file": "chars/pet_dog.png",
+   "w": 20,
+   "h": 20,
+   "frames": 2,
+   "fps": 2
+  },
+  "pet_seal": {
+   "file": "chars/pet_seal.png",
+   "w": 20,
+   "h": 12,
+   "frames": 2,
+   "fps": 2
+  },
   "reel_1": {
    "file": "items/reel_1.png",
    "w": 16,
@@ -622,6 +967,34 @@
    "frames": 1,
    "fps": 1
   },
+  "sigge_happy": {
+   "file": "chars/sigge_happy.png",
+   "w": 40,
+   "h": 40,
+   "frames": 1,
+   "fps": 1
+  },
+  "sigge_neutral": {
+   "file": "chars/sigge_neutral.png",
+   "w": 40,
+   "h": 40,
+   "frames": 1,
+   "fps": 1
+  },
+  "sigge_think": {
+   "file": "chars/sigge_think.png",
+   "w": 40,
+   "h": 40,
+   "frames": 1,
+   "fps": 1
+  },
+  "sigge_wow": {
+   "file": "chars/sigge_wow.png",
+   "w": 40,
+   "h": 40,
+   "frames": 1,
+   "fps": 1
+  },
   "torvald": {
    "file": "chars/torvald.png",
    "w": 40,
@@ -639,6 +1012,92 @@
    "feet": [
     14,
     35
+   ],
+   "hat": [
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "pet": [
+    -7,
+    36
    ]
   }
  }

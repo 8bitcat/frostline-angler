@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa: F401,F403
 from lib import Reg
 
-PARTS = ['sky', 'cabin', 'ice', 'water', 'lakemap', 'scene']
+PARTS = ['sky', 'cabin', 'ice', 'water', 'lakemap', 'scene', 'fjord']
 
 
 def main():

@@ -6,14 +6,15 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const N = +process.argv[2] || 8, lang = process.argv.includes('--en') ? 'en' : 'sv', slarv = process.argv.includes('--slarvig');
-const srv = await startServer(8984);
+const PORT = +process.env.FA_PORT || 8984;   // FA_PORT när en annan app har 8984
+const srv = await startServer(PORT);
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const fel = [];
 p.on('pageerror', (e) => fel.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(1, 4).join('\n')));
 p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) fel.push(m.type() + ': ' + m.text()); });
 await p.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204 }));
-await p.goto(`http://localhost:8984/index.html?utannat&lang=${lang}`);
+await p.goto(`http://localhost:${PORT}/index.html?utannat&lang=${lang}`);
 await p.waitForFunction(() => window.__fa?.lake, null, { timeout: 15000 });
 await p.waitForTimeout(800);
 const res = [];

@@ -14,6 +14,8 @@ routes = [{ pattern = "frostline.8bitcat.io", custom_domain = true }]
 TEAM_ID = "GYTVJ3CTBJ"
 TOPIC = "io.eightbitcat.frostlineangler"
 APNS_KEY_ID = "LSUKCX663J"
+# 1.1: dagen 1.1 släpps (ISO, t.ex. "2026-12-20T09:00:00Z"). Tom = ingen «Ny värld öppen!»-push.
+NY_VARLD = ""
 
 # Hub: EN Durable Object med spelare, vänner och dagens resultat (SQLite).
 [[durable_objects.bindings]]

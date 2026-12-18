@@ -867,6 +867,231 @@ def i_streak():
     return fin(im)
 
 
+# ---------------------------------------------------------------- 1.1 Ishavsfjorden
+def i_iap_fjord():
+    """Sjökort: Ishavsfjorden – ett vikt kort med havet som går in mellan snöiga fjäll, och fyren vid mynningen."""
+    im = new(S, S)
+    pan = [box(1, 2, 5, 13), shift(box(6, 2, 9, 13), 0, 1), box(10, 2, 14, 13)]
+    for k, p in enumerate(pan):
+        shade(im, p, 'b1', 'b1' if k != 1 else 'b2', 'b2')
+    paper = pan[0] | pan[1] | pan[2]
+    fj = {(x, y) for (x, y) in thick(path((1, 11), (4, 10), (7, 8), (10, 6), (13, 4)), 1) if (x, y) in paper}
+    fj |= box(1, 10, 3, 13) & paper
+    paint(im, fj, 'w4'); paint(im, edge(fj, 't'), 'w3'); paint(im, box(1, 12, 2, 13) & paper, 'w5')
+    for (x0, y0, w) in ((3, 6, 3), (10, 9, 3)):
+        m = poly([(x0 - w + 0.5, y0 + 2.5), (x0 + 0.5, y0 - 1.5), (x0 + w + 1.5, y0 + 2.5)]) & paper
+        m -= fj
+        paint(im, m, 'sv4'); paint(im, {p for p in m if p[1] <= y0}, 'n1')
+    # fyren
+    paint(im, {(12, 10), (12, 12)}, 'r3'); paint(im, {(12, 11)}, 'n1'); px(im, 12, 9, 'y2'); px(im, 13, 9, 'y1')
+    return fin(im)
+
+
+def i_iap_fjordpaket():
+    """Fjordpaketet: en trälåda med sill (sillbiten), isbrytarborrens gula handtag och ett mynt."""
+    im = new(S, S)
+    crate = box(1, 8, 12, 14)
+    # två sillar som sticker upp ur lådan
+    for (cx, tilt) in ((4.0, -1), (8.0, 1)):
+        body = {p for p in disc(cx, 5.5, 1.6, 3.6) if p[1] <= 8}
+        paint(im, body, 'sv2'); paint(im, {p for p in body if p[0] < cx - 0.5}, 'w4'); px(im, int(cx), 2, 'ink')
+    paint(im, box(10, 3, 13, 4), 'y3'); paint(im, box(10, 3, 10, 4), 'ink2'); paint(im, box(11, 5, 11, 8), 'n6')
+    shade(im, crate, 'b2', 'b3', 'b4')
+    for y in (10, 12):
+        paint(im, box(1, y, 12, y), 'b4')
+    paint(im, box(1, 8, 12, 8), 'b2')
+    coin = disc(12.0, 12.0, 3.0)
+    sep(im, coin, crate)
+    shade(im, coin, 'y2', 'y3', 'y4')
+    px(im, 11, 11, 'y1')
+    return fin(im)
+
+
+def knit_mask():
+    dome = {p for p in disc(7.5, 9.5, 6.2, 6.6) if p[1] <= 9}
+    band = box(1, 9, 14, 12)
+    pom = disc(7.5, 2.6, 2.3)
+    return dome, band, pom
+
+
+def i_hat(kind):
+    """Mössorna i garderoben: samma stickade form (utom päls- och djuphavsmössan) i mössans färger."""
+    im = new(S, S)
+    dome, band, pom = knit_mask()
+    if kind in ('red', 'blue', 'gold', 'light'):
+        hi, mid, lo = {'red': ('r2', 'r3', 'r4'), 'blue': ('w3', 'w4', 'w5'), 'gold': ('y2', 'y3', 'y4'),
+                       'light': ('r2', 'r3', 'r4')}[kind]
+        shade(im, dome, hi, mid, lo)
+        if kind == 'light':
+            paint(im, {p for p in dome if p[1] in (5, 8)}, 'n1')
+        else:
+            dot = 'y1' if kind == 'gold' else 'n1'
+            paint(im, {p for p in erode(dome) if (p[0] * 2 + p[1] * 3) % 7 == 0}, dot)
+        paint(im, {p for p in band if p[1] <= 10}, 'y1' if kind == 'gold' else 'n1')
+        paint(im, {p for p in band if p[1] == 10}, 'y2' if kind == 'gold' else 'n2')
+        paint(im, {p for p in band if p[1] >= 11}, mid)
+        paint(im, {p for p in band if p[1] >= 11 and p[0] % 2}, lo)
+        sep(im, band, dome)
+        pc = {'red': ('n1', 'n1', 'n3'), 'blue': ('n1', 'n1', 'n3'), 'gold': ('n1', 'y1', 'y2'),
+              'light': ('y1', 'y2', 'y3')}[kind]
+        shade(im, pom, *pc)
+        sep(im, pom, dome)
+        if kind == 'gold':
+            px(im, 2, 3, 'y1'); px(im, 13, 5, 'y1'); px(im, 13, 4, 'n1')
+    elif kind == 'fur':
+        dome = {p for p in disc(7.5, 8.0, 6.0, 6.0) if p[1] <= 8}
+        shade(im, dome, 'b3', 'b4', 'b5')
+        paint(im, {p for p in erode(dome) if (p[0] * 3 + p[1] * 5) % 7 == 0}, 'b5')
+        brim = box(1, 7, 14, 10) - {(1, 7), (14, 7)}
+        flaps = box(1, 10, 3, 14) | box(12, 10, 14, 14)
+        flaps -= {(1, 14), (14, 14)}
+        shade(im, brim | flaps, 'b1', 'b2', 'b3')
+        paint(im, {p for p in brim | flaps if (p[0] * 5 + p[1] * 3) % 6 == 0}, 'b3')
+        sep(im, brim, dome)
+    elif kind == 'deep':
+        dome = {p for p in disc(7.5, 9.0, 6.4, 7.0) if p[1] <= 10}
+        shade(im, dome, 'n7', 'n8', 'n9')
+        paint(im, {p for p in erode(dome) if p[0] % 3 == 1 and p[1] > 4}, 'n9')
+        cuff = box(1, 10, 14, 13)
+        paint(im, cuff, 'n7'); paint(im, {p for p in cuff if p[0] % 2}, 'n8')
+        paint(im, {p for p in cuff if p[1] == 11}, 'w4')
+        sep(im, cuff, dome)
+        im = fin(im)
+        paint(im, {(9, 2), (10, 1), (11, 1), (12, 1), (13, 2)}, 'ink')
+        paint(im, {(13, 3), (14, 3), (13, 4), (14, 4)}, 'a3'); px(im, 13, 3, 'a1')
+        return im
+    return fin(im)
+
+
+def i_wardrobe():
+    """Garderoben: en jacka (fiskarens blå täckjacka) på en galge."""
+    im = new(S, S)
+    paint(im, {(7, 0), (8, 0), (9, 1), (8, 2), (7, 2)}, 'sv3')
+    hanger = path((7, 3), (1, 6)) | path((8, 3), (14, 6))
+    paint(im, hanger, 'b3')
+    coat = box(3, 5, 12, 14) | box(1, 6, 2, 12) | box(13, 6, 14, 12)
+    coat -= {(3, 5), (12, 5)}
+    shade(im, coat, 'n5', 'n6', 'n7')
+    paint(im, box(1, 12, 2, 12) | box(13, 12, 14, 12), 'n1')     # vita muddar
+    paint(im, {(6, 5), (7, 6), (8, 6), (9, 5)}, 'n8')             # kragen
+    paint(im, box(7, 7, 8, 14) & coat, 'n7'); paint(im, box(7, 7, 7, 14) & coat, 'sv2')   # dragkedja
+    paint(im, box(3, 10, 12, 10) & coat, 'n5')
+    sep(im, {(x, y) for (x, y) in coat if x in (2, 13)}, {(x, y) for (x, y) in coat if x in (3, 12)})
+    return fin(im)
+
+
+def i_badge_new(size=11):
+    """Märket «Nytt»: en röd-orange stjärnsol med en vit prick, utan bokstäver (läggs på knappar)."""
+    im = new(size, size)
+    c = size / 2
+    m = poly(star_pts(c, c, c - 0.6, c * 0.62, 8, -90))
+    m = {p for p in m if 1 <= p[0] <= size - 2 and 1 <= p[1] <= size - 2}
+    shade(im, m, 'r2', 'r3', 'r4')
+    paint(im, {p for p in erode(m) if p[0] + p[1] > size}, 'r4')
+    k = int(c)
+    paint(im, {(k - 1, k - 1), (k, k - 1), (k - 1, k), (k, k)}, 'n1')
+    px(im, k - 1, k - 1, 'n1'); px(im, k, k, 'n2')
+    return fin(im)
+
+
+def i_event_fjord():
+    """Händelsen «Fjorden öppnar»: ett kalenderblad med en fisk."""
+    im = new(S, S)
+    page = rmask(1, 3, 14, 12, 1)
+    shade(im, page, 'n1', 'n1', 'n3')
+    paint(im, box(1, 3, 14, 5) & page, 'r3'); paint(im, box(1, 3, 14, 3) & page, 'r2'); paint(im, box(1, 5, 14, 5), 'r4')
+    for x in (4, 11):
+        paint(im, {(x, 1), (x, 2), (x, 3)}, 'sv3'); px(im, x, 1, 'sv2')
+    body, tail = fish_mask(9.0, 10.5, 3.6, 2.2, 3)
+    paint(im, tail, 'w4')
+    for (x, y) in body:
+        px(im, x, y, 'w4' if y <= 9 else ('w3' if y <= 10 else 'n2'))
+    px(im, 11, 10, 'ink'); px(im, 7, 9, 'w5')
+    return fin(im)
+
+
+def i_boathouse():
+    """Sjöboden vid fjorden: röd bod med vita knutar och stor port, på stolpar över vattnet."""
+    im = new(S, S)
+    walls = box(3, 7, 12, 12)
+    roof = poly([(1.0, 7.5), (7.5, 1.5), (8.5, 1.5), (15.0, 7.5)])
+    paint(im, roof, 'b5'); paint(im, {p for p in roof if p[1] <= 3 or (p[1] == 4 and p[0] % 2)}, 'n1')
+    paint(im, edge(roof, 'b'), 'b6')
+    for (x, y) in walls:
+        px(im, x, y, 'r5' if x % 2 == 0 else 'r4')
+    paint(im, box(3, 7, 3, 12) | box(12, 7, 12, 12), 'n1')       # vita knutar
+    paint(im, box(6, 8, 9, 12), 'b5'); paint(im, box(7, 8, 8, 12), 'b4'); paint(im, box(6, 8, 9, 8), 'n1')
+    px(im, 7, 10, 'y3')
+    for x in (4, 7, 11):
+        paint(im, box(x, 13, x, 14), 'b4')
+    water = box(1, 14, 14, 14)
+    paint(im, {p for p in water if p[0] not in (4, 7, 11)}, 'w3')
+    paint(im, {p for p in water if p[0] % 4 == 1 and p[0] not in (4, 7, 11)}, 'w1')
+    return fin(im)
+
+
+def i_iap_garderob():
+    """Garderobsköpet: en hög mössor (blå bakom, guld framför) med en gnista."""
+    im = new(S, S)
+    back = i_hat('blue').crop((0, 0, S, S))
+    front = i_hat('gold')
+    sm = back.resize((12, 12), Image.NEAREST)
+    im.alpha_composite(sm, (0, 0))
+    fr = front.resize((12, 12), Image.NEAREST)
+    im.alpha_composite(fr, (4, 4))
+    paint(im, {(13, 1), (12, 2), (13, 2), (14, 2), (13, 3)}, 'y1'); px(im, 13, 2, 'n1')
+    return im
+
+
+def i_face(kind):
+    """Följeslagarna i garderoben: huvudet rakt framifrån."""
+    im = new(S, S)
+    if kind == 'cat':
+        head = disc(7.5, 9.0, 6.2, 5.2)
+        ears = poly([(1.5, 7.5), (2.5, 1.5), (6.5, 5.0)]) | poly([(13.5, 7.5), (12.5, 1.5), (8.5, 5.0)])
+        shade(im, head | ears, 'y2', 'y3', 'y4')
+        paint(im, {(3, 4), (3, 5), (12, 4), (12, 5)}, 'r2')
+        paint(im, {(7, 5), (8, 5), (7, 6), (8, 6), (5, 5), (10, 5)}, 'r4')       # ränder i pannan
+        paint(im, disc(7.5, 11.5, 2.8, 1.8), 'n1')
+        for x in (5, 10):
+            paint(im, {(x, 8), (x, 9)}, 'g2'); px(im, x, 9, 'ink')
+        paint(im, {(7, 10), (8, 10)}, 'r2'); paint(im, {(7, 11), (8, 12)}, 'r4')
+        out = fin(im)
+        for (x, y) in ((1, 11), (2, 12), (14, 11), (13, 12)):
+            px(out, x, y, 'n3')
+        return out
+    if kind == 'dog':
+        head = disc(7.5, 9.0, 6.0, 5.4)
+        ears = poly([(2.0, 6.5), (3.5, 0.5), (6.5, 4.5)]) | poly([(13.0, 6.5), (11.5, 0.5), (8.5, 4.5)])
+        shade(im, head | ears, 'sv3', 'sv4', 'sv5')
+        paint(im, {(4, 3), (4, 4), (11, 3), (11, 4)}, 'r2')
+        mask = disc(7.5, 11.0, 4.6, 3.6) | box(7, 5, 8, 9) | disc(5, 8.5, 1.6) | disc(10, 8.5, 1.6)
+        mask &= head
+        paint(im, mask, 'n1'); paint(im, edge(mask, 'b'), 'n3')
+        for x in (5, 10):
+            paint(im, {(x, 8)}, 'w3'); px(im, x, 9, 'ink')
+        paint(im, {(7, 11), (8, 11), (7, 12), (8, 12)}, 'ink'); px(im, 7, 11, 'sv3')
+        paint(im, {(7, 13), (8, 13)}, 'r3')
+        return fin(im)
+    # sälungen
+    head = disc(7.5, 8.5, 6.6, 6.0)
+    shade(im, head, 'n1', 'n2', 'n3')
+    for (x, y) in ((4, 4), (11, 3), (12, 7)):
+        px(im, x, y, 'sv4')
+    for x in (4, 10):
+        paint(im, box(x, 7, x + 1, 8), 'ink'); px(im, x, 7, 'n1')
+    paint(im, {(7, 10), (8, 10), (7, 11), (8, 11)}, 'ink'); px(im, 7, 10, 'sv3')
+    paint(im, {(6, 12), (9, 12)}, 'n4')
+    out = fin(im)
+    for (x, y) in ((1, 10), (1, 12), (14, 10), (14, 12)):
+        px(out, x, y, 'n4')
+    return out
+
+
+NEW11 = ['iap_fjord', 'iap_fjordpaket', 'iap_garderob', 'wardrobe', 'event_fjord', 'boathouse',
+         'hat_red', 'hat_blue', 'hat_fur', 'hat_light', 'hat_deep', 'hat_gold', 'face_cat', 'face_dog', 'face_seal']
+
+
 # ---------------------------------------------------------------- små 8×8
 def small(rows, legend):
     im = new(8, 8)
@@ -909,6 +1134,15 @@ def build():
     out['star_big_empty'] = i_star(True, 24)
     for n, rows in SMALL.items():
         out[n] = small(rows, L)
+    # 1.1 (läggs sist, så att allt som fanns förut står kvar likadant)
+    for n in NEW11:
+        if n.startswith('hat_'):
+            out[n] = i_hat(n[4:])
+        elif n.startswith('face_'):
+            out[n] = i_face(n[5:])
+        else:
+            out[n] = globals()['i_' + n]()
+    out['badge_new'] = i_badge_new()
     man = {}
     for n, im in out.items():
         check_alpha(im, n)
@@ -920,6 +1154,7 @@ def previews(io):
     big = [v for k, v in io.items() if v.width == 16]
     sheet('c_icons', big, scale=5, cols=13)
     sheet('c_icons_extra', [io['star_big'], io['star_big_empty']] + [v for k, v in io.items() if v.width == 8], scale=6, cols=10)
+    sheet('c_icons_11', [io[n] for n in NEW11] + [io['badge_new']], scale=6, cols=8)
 
 
 if __name__ == '__main__':

@@ -42,6 +42,11 @@ const EPOK = Date.UTC(2026, 11, 1);           // dag 0 = 2026-12-01
 const MAX_VANNER = 50, INNE = 5 * 60e3, SPARA_DAGENS = 60, GLOM_SPELARE = 400 * DAG;
 
 const TEXT = {
+  // 1.1: en gång till spelare som har varit borta, i två veckor från NY_VARLD (wrangler.toml)
+  nyvarld: {
+    sv: 'Ny värld öppen! Isen har lagt sig på Ishavsfjorden: 20 nya arter och Ishavshajen. 🎣',
+    en: 'New world open! The ice has settled on the Arctic Fjord: 20 new species and the Arctic Shark. 🎣',
+  },
   tillbaka: {
     sv: 'Isen bär och abborren hugger! Inga har borrat ett hål åt dig. 🎣',
     en: 'The ice is thick and the perch are biting! Inga drilled a hole for you. 🎣',
@@ -110,6 +115,15 @@ const hubOf = (env) => env.HUB.get(env.HUB.idFromName('hub'));
 // timjobbet (körs av hubbens larm): kom-tillbaka-push + städning
 async function tillbaka(env, nu, hub) {
   await hub.stada(nu);
+  // 1.1: «Ny värld öppen!» – en gång per spelare, till dem som varit borta minst 3 dagar, i 14 dagar från NY_VARLD
+  const ny = Date.parse(env.NY_VARLD || '');
+  if (ny && nu >= ny && nu < ny + 14 * DAG) {
+    const nyLista = await hub.planNy(nu);
+    const nyRes = await Promise.all(nyLista.map((p) => skickaPush(env, p.token, TEXT.nyvarld[sprak(p.lang)], 'tillbaka', 'nyvarld').catch((e) => ({ status: 0, reason: String(e) }))));
+    await hub.nyvarldSkickat(nyLista.filter((p, i) => nyRes[i].status === 200).map((p) => p.token), nu);
+    const nyBort = nyLista.filter((p, i) => borta(nyRes[i])).map((p) => p.token);
+    if (nyBort.length) await hub.glom(nyBort);
+  }
   const lista = await hub.plan(nu);
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, TEXT.tillbaka[sprak(p.lang)]).catch((e) => ({ status: 0, reason: String(e) }))));
   await hub.skickat(lista.filter((p, i) => res[i].status === 200).map((p) => p.token), nu);
@@ -239,6 +253,8 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS dagens (id TEXT NOT NULL, dag INTEGER NOT NULL, t INTEGER NOT NULL, h INTEGER NOT NULL, s INTEGER NOT NULL, PRIMARY KEY (id, dag));
       CREATE INDEX IF NOT EXISTS dagens_dag ON dagens (dag);`);
+    // 1.1: kolumnen nyvarld (när «Ny värld öppen!» skickades) – läggs till en gång
+    if (!this.alla("SELECT name FROM pragma_table_info('spelare') WHERE name = 'nyvarld'").length) this.sql.exec('ALTER TABLE spelare ADD COLUMN nyvarld INTEGER');
     // timjobbet: larmet sätts första gången hubben vaknar och ställer sedan om sig självt
     ctx.blockConcurrencyWhile(async () => { if ((await ctx.storage.getAlarm()) == null) await ctx.storage.setAlarm(Date.now() + H); });
   }
@@ -300,6 +316,12 @@ export class Hub extends DurableObject {
     return n;
   }
   skickat(tokens, nu) { for (const t of tokens) this.sql.exec('UPDATE spelare SET skickat = ? WHERE token = ?', nu, t); }
+  // 1.1: «Ny värld öppen!» – borta minst 3 dagar, inte glömda, inte fått den förut, klockan 17–19 hos dem
+  planNy(nu) {
+    return this.alla('SELECT token, lang, tz FROM spelare WHERE token IS NOT NULL AND sedd < ? AND nyvarld IS NULL LIMIT 500', nu - 3 * DAG)
+      .filter((r) => { const h = lokalTimme(nu, r.tz); return h >= 17 && h < 20; });
+  }
+  nyvarldSkickat(tokens, nu) { for (const t of tokens) this.sql.exec('UPDATE spelare SET nyvarld = ?, skickat = ? WHERE token = ?', nu, nu, t); }
   angraVanpush(ids) { for (const i of ids) this.sql.exec('UPDATE spelare SET vanpush_dag = NULL WHERE id = ?', i); }
   // vilka som ska få en kom-tillbaka-push nu: tysta i 6–21 dagar, ingen push på 4 dagar, klockan 17–19 hos dem
   plan(nu) {

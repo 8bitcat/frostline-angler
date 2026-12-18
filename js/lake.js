@@ -10,8 +10,9 @@ import { FISKAR } from './fiskar.js';
 import {
   ZONE, LAKES, zoneFish, speciesCount, lakeFish, BAITS, DRILLS, drillLevel, holes, SLOTS, waiting, linesFree, setLine,
   drillHole, removeLine, pickFish, rollWeight, wnorm, BEHAVIOR, auroraNow, skyNow, nightNow, fishAvailable,
-  questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor,
+  questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor, baitTop, nextBod, BOD,
 } from './game.js';
+import { eventActive, eventSomething, isNytt } from './handelse.js';
 import { giftReady, streakNow } from './gavor.js';
 import { owns } from './kop.js';
 import { guide, arrow } from './guide.js';
@@ -32,7 +33,7 @@ export function layout() {
 const topCol = new Map();
 function skyTop(name) {
   if (topCol.has(name)) return topCol.get(name);
-  const s = spr(name); let c = '#14213d';
+  const s = spr(name); let c = '#2a1c1e';
   if (s) { try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(s.img, 0, 0, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch { /* ok */ } topCol.set(name, c); }
   return c;
 }
@@ -53,7 +54,7 @@ function tileY(ctx, name, x0, y0, y1) {   // en lodrät övergång kaklad i sidl
 const botCol = new Map();
 function skyBottom(name, s) {
   if (botCol.has(name)) return botCol.get(name);
-  let c = '#0b1428';
+  let c = '#1c1a30';
   try { const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); x.drawImage(s.img, 0, s.h - 1, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; c = `rgb(${d[0]},${d[1]},${d[2]})`; } catch { /* ok */ }
   botCol.set(name, c); return c;
 }
@@ -103,7 +104,7 @@ export function makeLake(G) {
   function drawHookedFish(ctx) {
     const n = 'fish_' + F.f.id, s = spr(n), w = s?.w || 24, h = s?.h || 10;
     const x = F.side < 0 ? Math.round(F.fx) - w + 1 : Math.round(F.fx), y = Math.round(F.fy) - (h >> 1);
-    draw(ctx, n, x, y, Math.floor(time * (F.ph === 'bite' ? 12 : 4)), F.side > 0) || (ctx.fillStyle = '#7f8ea0', ctx.fillRect(x, y, w, h));
+    draw(ctx, n, x, y, Math.floor(time * (F.ph === 'bite' ? 12 : 4)), F.side > 0) || (ctx.fillStyle = '#948a7c', ctx.fillRect(x, y, w, h));
   }
   function stepFishing(dt) {
     if (!F) return;
@@ -204,27 +205,36 @@ export function makeLake(G) {
       draw(ctx, skyN, 0, 0) && tileX(ctx, skyN, L.HZ - 150);
       if (sky !== 'day') tileX(ctx, 'stars', L.HZ - 150, 0, Math.floor(time * 1.3) % 2) && sky === 'night' && tileX(ctx, 'stars', L.HZ - 214, 0, Math.floor(time * 1.3 + 1) % 2);
       if (aur) { tileX(ctx, 'env_aurora', L.HZ - 118, time * 4, Math.floor(time * 2.5) % 6); }
-      tileX(ctx, 'hills', L.HZ - 46, 0);
-      tileX(ctx, night ? 'shore_night' : 'shore', L.HZ - 42, 0);
-      // stugan och kiosken
-      const cabN = (night ? 'cabin_n' : 'cabin_') + save.cabin, cs = spr(cabN);
+      const fjord = ZONE[save.zone].lake === 'f';
+      // fjorden: klipporna och fyren täcker kullarna (bildens nederkant hamnar på HZ + 2, som sjöns strand)
+      if (!(fjord && tileX(ctx, night ? 'shore_f_night' : 'shore_f', L.HZ - 78, 0))) { tileX(ctx, 'hills', L.HZ - 46, 0); tileX(ctx, night ? 'shore_night' : 'shore', L.HZ - 42, 0); }
+      // stugan (vid fjorden: sjöboden) och kiosken
+      const cabN = fjord ? (night ? 'boathouse_n' : 'boathouse_') + save.bod : (night ? 'cabin_n' : 'cabin_') + save.cabin, cs = spr(cabN);
+      if (cs) skugga(ctx, 46, L.HZ + 4, (cs.w >> 1) - 2, 3);
       drawFoot(ctx, cabN, 46, L.HZ + 4);
+      if (fjord && save.bod >= 1 && cs) {
+        const bx0 = 46 - (cs.w >> 1), by0 = L.HZ + 4 - cs.h, P = assets.points || {};
+        if (P.boathouse) draw(ctx, 'env_smoke', bx0 + P.boathouse[0] - 6, by0 + P.boathouse[1] - 28, Math.floor(time * 6));
+        // fyrens ljus blinkar i mörkret
+        if (save.bod >= 3 && night && P.lighthouse_lamp && Math.floor(time * 1.2) % 3 === 0) { ctx.fillStyle = 'rgba(255,236,150,0.55)'; ctx.fillRect(bx0 + P.lighthouse_lamp[0] - 3, by0 + P.lighthouse_lamp[1] - 3, 7, 7); }
+      }
       // röken: fotpunkten på skorstenens topp (manifest-a points, räknat från stugbildens övre vänstra hörn)
-      if (save.cabin >= 1 && cs) {
+      if (!fjord && save.cabin >= 1 && cs) {
         const cx0 = 46 - (cs.w >> 1), cy0 = L.HZ + 4 - cs.h, P = assets.points || {};
         const [cx, cy] = P.chimney || CHIMNEY; draw(ctx, 'env_smoke', cx0 + cx - 6, cy0 + cy - 28, Math.floor(time * 6));
         if (save.cabin >= 3 && (save.smoker || save.cabin >= 4) && P.smokehouse) draw(ctx, 'env_smoke', cx0 + P.smokehouse[0] - 6, cy0 + P.smokehouse[1] - 28, Math.floor(time * 6 + 3));
       }
+      skugga(ctx, ui.W - 34, L.HZ + 4, ((spr('env_kiosk')?.w || 48) >> 1) - 2, 3);
       drawFoot(ctx, night ? 'env_kiosk_n' : 'env_kiosk', ui.W - 34, L.HZ + 4);
-      ui.hit(8, L.HZ - 58, 76, 60, () => G.menus.show('cabin'), { sound: 'open' });
+      ui.hit(8, L.HZ - 58, 76, 60, () => G.menus.show(fjord ? 'bod' : 'cabin'), { sound: 'open' });
       ui.hit(ui.W - 62, L.HZ - 50, 56, 52, () => G.menus.show('kiosk'), { sound: 'open' });
       if (save.bucket.length) dotAt(ctx, ui.W - 16, L.HZ - 44);
-      if (nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art) dotAt(ctx, 70, L.HZ - 54);
+      if (fjord ? !!(nextBod() && save.coins >= nextBod().price) : !!(nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art)) dotAt(ctx, 70, L.HZ - 54);
       // snö
       for (const s of flakes) { s.y += s.v * dt; s.x += Math.sin(time + s.s) * 4 * dt; if (s.y > L.EDGE) { s.y = -4; s.x = Math.random() * ui.W; } draw(ctx, 'env_snow', Math.round(s.x % ui.W), Math.round(s.y), s.f); }
       // ---------- vattnet ----------
       const z = save.zone;
-      tileY(ctx, 'water_' + z, 0, L.EDGE, L.BOT) || (ctx.fillStyle = '#1d4f80', ctx.fillRect(0, L.EDGE, ui.W, L.BOT - L.EDGE));
+      tileY(ctx, 'water_' + z, 0, L.EDGE, L.BOT) || (ctx.fillStyle = '#1e4c84', ctx.fillRect(0, L.EDGE, ui.W, L.BOT - L.EDGE));
       const fl = spr('floor_' + z); if (fl) tileX(ctx, 'floor_' + z, L.BOT - fl.h, 0);
       if (F) { ctx.globalAlpha = 0.5; draw(ctx, 'rays', L.ax - 32, L.EDGE); ctx.globalAlpha = 1; }
       // fiskarna under isen
@@ -233,18 +243,22 @@ export function makeLake(G) {
         s.x += s.v * dt; const sp = spr('fish_' + s.f.id), w = sp?.w || 24;
         if (s.x > ui.W + 30) s.x = -w - 20; if (s.x < -w - 30) s.x = ui.W + 20;
         s.y = L.WATER + 16 + (L.BOT - L.WATER - 60) * s.d + Math.sin(time * 1.2 + s.ph) * 2;
-        draw(ctx, 'fish_' + s.f.id, s.x, s.y, Math.floor(time * 4 + s.ph), s.v < 0) || (ctx.fillStyle = '#7f8ea0', ctx.fillRect(s.x, s.y, 12, 5));
+        draw(ctx, 'fish_' + s.f.id, s.x, s.y, Math.floor(time * 4 + s.ph), s.v < 0) || (ctx.fillStyle = '#948a7c', ctx.fillRect(s.x, s.y, 12, 5));
       }
       for (let i = 0; i < 3; i++) { const bx = (i * 83 + 30) % ui.W, by = L.BOT - 20 - ((time * 12 + i * 47) % (L.BOT - L.WATER - 20)); draw(ctx, 'fx_bubble', bx, by, Math.floor(time * 6 + i)); }
       // ---------- isen ----------
       tileX(ctx, 'ice_top', L.ICE, 0) || (ctx.fillStyle = C.cream, ctx.fillRect(0, L.ICE, ui.W, 46));
-      tileX(ctx, 'ice_edge', L.EDGE, 0) || (ctx.fillStyle = '#bfeaf5', ctx.fillRect(0, L.EDGE, ui.W, 12));
+      tileX(ctx, 'ice_edge', L.EDGE, 0) || (ctx.fillStyle = '#a8e4f0', ctx.fillRect(0, L.EDGE, ui.W, 12));
       // ditt pimpelhål och fiskaren
       draw(ctx, 'hole', L.ax - 13, L.holeY - 5, Math.floor(time * 3) % 3);
       const ang = spr('angler'), A = assets.anchors?.angler || { tip: [30, 10], feet: [16, 35] };
       const anim = !F ? 'idle' : F.ph === 'fight' && holding.on ? 'reel' : F.ph === 'landed' ? 'cheer' : F.ph === 'lost' ? 'idle' : 'jig';
       const axp = L.ax - 14 - A.feet[0] - 2, ayp = L.holeY + 4 - A.feet[1];
-      if (drilling && !F) draw(ctx, 'angler', axp, ayp, animFrame('angler', 'idle', time)); else draw(ctx, 'angler', axp, ayp, animFrame('angler', anim, time)) || (ctx.fillStyle = C.red, ctx.fillRect(axp + 8, ayp + 8, 16, 24));
+      const afr = drilling && !F ? animFrame('angler', 'idle', time) : animFrame('angler', anim, time);
+      if (save.pet) drawPet(ctx, axp, ayp, A);
+      skugga(ctx, axp + A.feet[0] + 1, L.holeY + 4, 10);
+      draw(ctx, 'angler', axp, ayp, afr) || (ctx.fillStyle = C.red, ctx.fillRect(axp + 8, ayp + 8, 16, 24));
+      if (save.hat && save.hat !== 'red') drawHat(ctx, axp, ayp, afr);
       // linan
       const tipX = axp + A.tip[0], tipY = ayp + A.tip[1] + (anim === 'jig' ? Math.round(Math.sin(time * 9)) : 0);
       ctx.fillStyle = 'rgba(232,241,247,0.85)';
@@ -272,6 +286,7 @@ export function makeLake(G) {
           draw(ctx, 'hole', x - 13, L.holeY - 5, Math.floor(time * 3 + k) % 3);
           if (typeof s === 'object') {
             const n = perLine.get(k) || 0;
+            skugga(ctx, x, L.holeY + 5, 6);
             if (w.full && n) draw(ctx, 'tipup_frozen', x - 9, L.holeY + 5 - 26);
             else draw(ctx, 'tipup', x - 9, L.holeY + 5 - 26, n ? 1 + Math.floor(time * 5) % 3 : 0);
             if (armed === k) { ctx.strokeStyle = C.sun; ctx.strokeRect(x - 12.5, L.holeY - 24.5, 25, 31); }
@@ -282,8 +297,8 @@ export function makeLake(G) {
       // natten: isen, hålen, saxarna och vattnet har ingen egen nattbild – de mörknar med strandens nattblå (n5 / n4)
       if (night) {
         ctx.globalCompositeOperation = 'multiply';
-        ctx.fillStyle = '#7393bd'; ctx.fillRect(0, L.ICE, ui.W, L.EDGE + 12 - L.ICE);
-        ctx.fillStyle = '#9cb8d3'; ctx.fillRect(0, L.EDGE + 12, ui.W, L.BOT - L.EDGE - 12 + 80);
+        ctx.fillStyle = '#7896b4'; ctx.fillRect(0, L.ICE, ui.W, L.EDGE + 12 - L.ICE);
+        ctx.fillStyle = '#a4bed4'; ctx.fillRect(0, L.EDGE + 12, ui.W, L.BOT - L.EDGE - 12 + 80);
         ctx.globalCompositeOperation = 'source-over';
       }
       // effekter
@@ -312,7 +327,7 @@ export function makeLake(G) {
       // NAPP! – fisken sitter på kroken. En stor knapp som «trycks» av sig själv visar att man ska hålla inne.
       text(ctx, t('NAPP!'), L.ax + 30, L.holeY - 34 - Math.round(Math.abs(Math.sin(time * 12)) * 3), { font: 'big', color: C.sun, outline: C.ink });
       const bw = 64, bx = (ui.W - bw) >> 1, by = L.BOT + 6, down = Math.floor(time * 2.5) % 2 === 1;
-      if (Math.floor(time * 5) % 2) { ctx.fillStyle = C.sun; ctx.fillRect(bx - 3, by - 3, bw + 6, 46); ctx.fillStyle = '#0b1428'; ctx.fillRect(bx - 1, by - 1, bw + 2, 42); }
+      if (Math.floor(time * 5) % 2) { ctx.fillStyle = C.sun; ctx.fillRect(bx - 3, by - 3, bw + 6, 46); ctx.fillStyle = '#1c1a30'; ctx.fillRect(bx - 1, by - 1, bw + 2, 42); }
       draw(ctx, down ? 'reel_btn_down' : 'reel_btn', bx, by) || nine(ctx, down ? 'btn_yellow_down' : 'btn_yellow', bx, by, bw, 40);
       text(ctx, t('HÅLL INNE!'), ui.W >> 1, by + 46, { align: 'center', font: 'big', color: C.sun, outline: C.ink });
       const s = t('Fisken har nappat! Håll fingret på skärmen för att rulla in.'), mw = Math.min(ui.W - 20, 230), lines = wrap(s, mw - 12);
@@ -329,10 +344,10 @@ export function makeLake(G) {
       if (tb && mh >= 120) draw(ctx, 'tension_bg', mx, my); else nine(ctx, 'panel_dark', mx, my, 20, mh);
       const ix = mx + 6, iw = 8, iy = my + 6, ih = mh - 12;
       const yOf = (v) => iy + ih - Math.round(ih * Math.min(1, v));
-      ctx.fillStyle = '#123561'; ctx.fillRect(ix, iy, iw, ih);
-      ctx.fillStyle = '#3fcf8f'; ctx.fillRect(ix, yOf(0.78), iw, yOf(0.3) - yOf(0.78));
-      ctx.fillStyle = '#d9452f'; ctx.fillRect(ix, iy, iw, yOf(0.9) - iy);
-      const ny = yOf(F.T); ctx.fillStyle = F.T > 0.85 && Math.floor(time * 10) % 2 ? '#ff6b4a' : '#fff4c2'; ctx.fillRect(ix - 3, ny - 1, iw + 6, 3);
+      ctx.fillStyle = '#1a3462'; ctx.fillRect(ix, iy, iw, ih);
+      ctx.fillStyle = '#86c04a'; ctx.fillRect(ix, yOf(0.78), iw, yOf(0.3) - yOf(0.78));
+      ctx.fillStyle = '#c23e3a'; ctx.fillRect(ix, iy, iw, yOf(0.9) - iy);
+      const ny = yOf(F.T); ctx.fillStyle = F.T > 0.85 && Math.floor(time * 10) % 2 ? '#e8604c' : '#fff6cc'; ctx.fillRect(ix - 3, ny - 1, iw + 6, 3);
       ctx.fillStyle = C.ink; ctx.fillRect(ix - 3, ny - 2, iw + 6, 1); ctx.fillRect(ix - 3, ny + 2, iw + 6, 1);
       // avståndet kvar (fisken upp till hålet)
       bar(ctx, 12, L.WATER + 6, ui.W - 50, F.P, 8);
@@ -366,6 +381,7 @@ export function makeLake(G) {
     // gåvan och inställningarna
     roundButton(ctx, ui.W - 56, y - 2, 'gift', () => G.menus.show('gift'), { dot: giftReady(), badge: streakNow() > 1 ? streakNow() : null, badgeColor: C.terra2 });
     roundButton(ctx, ui.W - 28, y - 2, 'gear', () => G.menus.show('settings'));
+    if (eventActive()) { roundButton(ctx, ui.W - 84, y - 2, 'event_fjord', () => G.menus.show('handelse'), { dot: eventSomething() }); if (isNytt('handelse')) draw(ctx, 'badge_new', ui.W - 66, y - 4); }
     // zonen och kvällen
     const zn = t(ZONE[save.zone].name), sub = aur ? t('Norrskenet brinner!') : nightNow() ? t('Kväll på isen') : '';
     nine(ctx, 'panel_dark', 4, y + 24, Math.max(70, tw(zn) + 28), 18);
@@ -375,15 +391,36 @@ export function makeLake(G) {
     if (sub) { text(ctx, sub, ui.W - 6, y + 30, { align: 'right', color: aur ? C.mint : C.cream, outline: C.ink }); }
   }
 
+  // markskugga (Drömgården-stilen): en platt, varm ellips under fötterna, ritad före figuren. cx,y = fotpunkten
+  function skugga(ctx, cx, y, rx, ry = 2) {
+    ctx.fillStyle = 'rgba(30,26,20,.26)';
+    for (let dy = -ry + 1; dy < ry; dy++) {
+      const hw = Math.round(rx * Math.sqrt(1 - (dy * dy) / (ry * ry)));
+      if (hw > 0) ctx.fillRect(Math.round(cx) - hw, Math.round(y) + dy, hw * 2, 1);
+    }
+  }
+
+  // följeslagaren sitter på isen bakom fiskaren (manifest-b anchors.pet, räknat från fiskarens fötter)
+  function drawPet(ctx, axp, ayp, A) {
+    const n = 'pet_' + save.pet, s = spr(n); if (!s) return;
+    const P = assets.anchors?.angler?.pet || [-7, 36];   // fotpunkten, räknat från fiskarbildens övre vänstra hörn
+    skugga(ctx, axp + P[0], ayp + P[1], (s.w >> 1) - 1);
+    drawFoot(ctx, n, axp + P[0], ayp + P[1], animFrame(n, 'idle', time));
+  }
+  // mössan: ett lager lika stort som fiskaren med samma bildrutor (angler_hat_<id>), ritat ovanpå den röda mössan
+  function drawHat(ctx, axp, ayp, fr) {
+    const n = 'angler_hat_' + save.hat; if (spr(n)) draw(ctx, n, axp, ayp, fr);
+  }
+
   function drawBar(ctx, L, w) {
     // isbandet ned till knapparna
     const y0 = L.BOT;
-    ctx.fillStyle = '#0b1428'; ctx.fillRect(0, y0, ui.W, ui.H - y0);
+    ctx.fillStyle = '#1c1a30'; ctx.fillRect(0, y0, ui.W, ui.H - y0);
     nine(ctx, 'panel_wood', -4, y0, ui.W + 8, ui.H - y0 + 8);
     // betet, FISKA och fångsten
     const by = y0 + 6, bh = 26;
     const bait = BAITS[save.bait];
-    button(ctx, 6, by, 30, bh, '', () => { if (save.baitMax > 1) { save.bait = save.bait % save.baitMax + 1; persist(); say(t('Bete: {0}', t(BAITS[save.bait].name)), 1.6); } else say(t('Fler beten finns i kiosken.'), 1.8); }, { color: 'cream', icon: bait.icon });
+    button(ctx, 6, by, 30, bh, '', () => { if (baitTop() > 1) { save.bait = save.bait % baitTop() + 1; persist(); say(t('Bete: {0}', t(BAITS[save.bait].name)), 1.6); } else say(t('Fler beten finns i kiosken.'), 1.8); }, { color: 'cream', icon: bait.icon });
     const cw = w.n ? 52 : 0, fw = ui.W - 6 - 30 - 4 - 6 - (cw ? cw + 4 : 0);
     button(ctx, 40, by, fw, bh, t('FISKA'), () => startFishing(), { color: 'yellow', icon: 'fish', font: 'big' });
     if (cw) button(ctx, ui.W - 6 - cw, by, cw, bh, String(w.n), () => G.collect(), { color: w.full ? 'terra' : 'green', icon: 'bucket', font: 'med', dot: w.full });
@@ -392,13 +429,16 @@ export function makeLake(G) {
       ['map', () => G.goto('map'), false],
       ['book', () => G.menus.show('journal'), false],
       ['kiosk', () => G.menus.show('kiosk'), save.bucket.length > 0 || smokeReady()],
-      ['home', () => G.menus.show('cabin'), !!(nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art)],
+      ZONE[save.zone].lake === 'f' ? ['boathouse', () => G.menus.show('bod'), !!(nextBod() && save.coins >= nextBod().price)] : ['home', () => G.menus.show('cabin'), !!(nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art)],
       ['quest', () => G.menus.show('quests'), questsReady() > 0],
       ['shop', () => G.menus.show('shop'), false],
       ['friends', () => G.menus.show('friends'), false],
     ];
     const gap = (ui.W - B.length * 24) / (B.length + 1);
-    B.forEach(([ic, f, d], i) => roundButton(ctx, gap + i * (24 + gap), by + bh + 5, ic, f, { dot: d, sound: ic === 'book' || ic === 'map' ? 'page' : 'open' }));
+    B.forEach(([ic, f, d], i) => {
+      roundButton(ctx, gap + i * (24 + gap), by + bh + 5, ic, f, { dot: d, sound: ic === 'book' || ic === 'map' ? 'page' : 'open' });
+      if ((ic === 'map' && isNytt('karta')) || (ic === 'shop' && isNytt('butik'))) draw(ctx, 'badge_new', gap + i * (24 + gap) + 15, by + bh + 2);
+    });
   }
   S.say = say;
   S._end = endFishing; S.cancelFishing = endFishing;

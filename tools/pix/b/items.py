@@ -219,6 +219,8 @@ DRILLS = {
     'drill_iron': {'H': 'b5', 'h': 'b6', 'c': 'b4', 'S': 'st3', 'B': 'st3', 'b': 'st4', 'E': 'st2'},
     'drill_steel': {'H': 'r3', 'h': 'r5', 'c': 'n1', 'S': 'sv2', 'B': 'sv1', 'b': 'sv3', 'E': 'n1'},
     'drill_polar': {'H': 'w2', 'h': 'y4', 'c': 'y2', 'S': 'w1', 'B': 'w1', 'b': 'w3', 'E': 'y2'},
+    # 1.1: Isbrytarborren – svart handtag med varningsgula ändar, isblå glaciärskär
+    'drill_ice': {'H': 'n8', 'h': 'ink2', 'c': 'y3', 'S': 'n6', 'B': 'w2', 'b': 'w4', 'E': 'n1'},
 }
 
 
@@ -250,6 +252,53 @@ def drill(name):
         px(im, 14, 2, 'n1'); px(im, 13, 3, 'w1'); px(im, 15, 3, 'w1'); px(im, 14, 4, 'w1')  # gnistra
     if name == 'drill_iron':
         px(im, 9, 10, 'r5')   # lite rost
+    if name == 'drill_ice':
+        px(im, 1, 1, 'y3'); px(im, 7, 1, 'y3')                        # gula ändar
+        px(im, 2, 1, 'n6')                                            # blänk på handtaget
+        # isflisor som sprätter från spetsen och ett frostblänk
+        for x, y in ((14, 12), (15, 14), (13, 15), (9, 15)):
+            px(im, x, y, 'w1')
+        px(im, 14, 2, 'n1'); px(im, 13, 3, 'w2'); px(im, 15, 3, 'w2'); px(im, 14, 4, 'w2'); px(im, 14, 3, 'w1')
+    return im
+
+
+SILL = [
+    '................',
+    '................',
+    '..........kk....',
+    '.........k..k...',
+    '........RRk.....',
+    '......PPRpRR....',
+    '....BBBBPPpRR...',
+    '...BBbBBBPpRR...',
+    '..SSSSSSSSPpR...',
+    '..sSSSSSSSPpR...',
+    '...ssssSSPpR....',
+    '.....ssssPR.....',
+    '........ss......',
+    '................',
+    '................',
+    '................',
+]
+
+
+def bait_sill():
+    """Sillbiten: en avskuren bit sill på kroken – blå rygg, silversida och rosa snittyta."""
+    im = new(16, 16)
+    body = new(16, 16)
+    rows = [''.join(ch if ch not in 'k' else '.' for ch in r) for r in SILL]
+    grid(body, 0, 0, rows, {'B': 'w5', 'b': 'w6', 'S': 'sv1', 's': 'sv3', 'P': 'pk2', 'p': 'pk3', 'R': 'r3'})
+    outline(body, 'ink')
+    im.alpha_composite(body)
+    # fjällglans och ett litet öga på krokens ögla
+    for x in (4, 6, 8):
+        px(im, x, 8, 'w1')
+    px(im, 5, 6, 'w4')
+    # kroken genom biten: öglan upptill, skaftet ned genom snittet och en udd under
+    for x, y in ((10, 2), (11, 2), (9, 3), (12, 3), (10, 4)):
+        px(im, x, y, 'sv4')
+    pts(im, [(12, 12), (12, 13), (11, 14), (10, 14), (9, 13)], 'n6')
+    px(im, 9, 12, 'n6')
     return im
 
 
@@ -532,11 +581,11 @@ def fx_snap():
 def build_items(put):
     ims = []
     for name, fn in (('bait_mask', bait_mask), ('bait_raka', bait_raka), ('bait_blank', bait_blank),
-                     ('bait_jigg', bait_jigg), ('bait_fluga', bait_fluga)):
+                     ('bait_jigg', bait_jigg), ('bait_fluga', bait_fluga), ('bait_sill', bait_sill)):
         im = fn()
         put(name, 'items/%s.png' % name, im)
         ims.append(im)
-    for name in ('drill_hand', 'drill_iron', 'drill_steel', 'drill_polar'):
+    for name in ('drill_hand', 'drill_iron', 'drill_steel', 'drill_polar', 'drill_ice'):
         im = drill(name)
         put(name, 'items/%s.png' % name, im)
         ims.append(im)

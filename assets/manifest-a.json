@@ -352,6 +352,125 @@
    "h": 16,
    "frames": 1,
    "fps": 1
+  },
+  "water_z7": {
+   "file": "water/water_z7.png",
+   "w": 8,
+   "h": 240,
+   "frames": 1,
+   "fps": 1
+  },
+  "water_z8": {
+   "file": "water/water_z8.png",
+   "w": 8,
+   "h": 240,
+   "frames": 1,
+   "fps": 1
+  },
+  "water_z9": {
+   "file": "water/water_z9.png",
+   "w": 8,
+   "h": 240,
+   "frames": 1,
+   "fps": 1
+  },
+  "floor_z7": {
+   "file": "water/floor_z7.png",
+   "w": 128,
+   "h": 72,
+   "frames": 1,
+   "fps": 1
+  },
+  "floor_z8": {
+   "file": "water/floor_z8.png",
+   "w": 128,
+   "h": 72,
+   "frames": 1,
+   "fps": 1
+  },
+  "floor_z9": {
+   "file": "water/floor_z9.png",
+   "w": 128,
+   "h": 72,
+   "frames": 1,
+   "fps": 1
+  },
+  "shore_f": {
+   "file": "bg/shore_f.png",
+   "w": 256,
+   "h": 80,
+   "frames": 1,
+   "fps": 1
+  },
+  "shore_f_night": {
+   "file": "bg/shore_f_night.png",
+   "w": 256,
+   "h": 80,
+   "frames": 1,
+   "fps": 1
+  },
+  "boathouse_0": {
+   "file": "bg/boathouse_0.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "boathouse_1": {
+   "file": "bg/boathouse_1.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "boathouse_2": {
+   "file": "bg/boathouse_2.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "boathouse_3": {
+   "file": "bg/boathouse_3.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "boathouse_n0": {
+   "file": "bg/boathouse_n0.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "boathouse_n1": {
+   "file": "bg/boathouse_n1.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "boathouse_n2": {
+   "file": "bg/boathouse_n2.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "boathouse_n3": {
+   "file": "bg/boathouse_n3.png",
+   "w": 80,
+   "h": 60,
+   "frames": 1,
+   "fps": 1
+  },
+  "map_bg_f": {
+   "file": "map/map_bg_f.png",
+   "w": 232,
+   "h": 320,
+   "frames": 1,
+   "fps": 1
   }
  },
  "points": {
@@ -362,6 +481,18 @@
   "smokehouse": [
    16,
    26
+  ],
+  "boathouse": [
+   57,
+   17
+  ],
+  "lighthouse_lamp": [
+   75,
+   9
+  ],
+  "shore_f_lamp": [
+   121,
+   39
   ]
  },
  "zones": {
@@ -388,6 +519,18 @@
   "z6": [
    148,
    270
+  ],
+  "z7": [
+   118,
+   136
+  ],
+  "z8": [
+   86,
+   226
+  ],
+  "z9": [
+   152,
+   62
   ]
  }
 }

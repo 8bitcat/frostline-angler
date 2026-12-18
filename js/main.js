@@ -10,8 +10,11 @@ import { save, persist, isNew } from './state.js';
 import { FISKAR } from './fiskar.js';
 import {
   addCatch, newSpeciesBonus, collectLines, waiting, ZONES, zoneOpen, ZONE, speciesCount, lakeFish, dayNo, fmtKg,
-  auroraNow, starsFor, HOUR, CABIN,
+  auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS,
 } from './game.js';
+import { eventInit, eventCatch } from './handelse.js';
+import { GC, gcLogin, gcScore, gcAchieve } from './gamecenter.js';
+import { veckaMynt } from './game.js';
 import { makeLake, fishName } from './lake.js';
 import { makeMap } from './map.js';
 import { makeMenus } from './menus.js';
@@ -24,6 +27,8 @@ import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V } from './vanner.js';
 import { MORE } from './more.js';
 import { owns } from './kop.js';
+import { stat, newlyReached, presInit } from './prestationer.js';
+import { questEvent } from './game.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -76,7 +81,11 @@ const G = {
   // en fisk är landad med pimpelspöt
   landed(f, g) {
     save.caught++;
+    if (fightMax < 0.9) { stat('perfekt'); questEvent('perfekt', 1); }   // nålen nådde aldrig det röda
+    fightRef = null; fightMax = 0;
+    if (auroraNow()) stat('norrsken');
     const r = addCatch(f, g);
+    eventCatch(f);
     const bonus = r.ny ? newSpeciesBonus(f) : 0;
     if (bonus) save.coins += bonus;
     persist();
@@ -99,6 +108,8 @@ const G = {
   collect() {
     const w = waiting(); if (!w.n) return;
     const list = collectLines();
+    for (const x of list) eventCatch(x.f);
+    stat('saxar');
     let bonus = 0; for (const x of list) if (x.ny) bonus += newSpeciesBonus(x.f);
     if (bonus) { save.coins += bonus; persist(); }
     play('collect'); setTimeout(() => play('flop'), 300);
@@ -114,6 +125,18 @@ const G = {
     const op = (save.offered.zones ||= { z1: 1 });
     for (const z of ZONES) if (zoneOpen(z.id) && !op[z.id]) { op[z.id] = 1; persist(); play('zone', { delay: 0.8 }); G.menus.reward({ icon: 'map', title: t('Ny zon: {0}', t(z.name)), text: t('{0} nya arter väntar under isen.', FISKAR.filter((f) => f.zon === z.id).length), go: () => G.goto('map', z.id) }); G.st8Once('zon_oppen_' + z.id); happyMoment('zon', save.days.length); }
     const nN = speciesCount(lakeFish('n')), tot = lakeFish('n').length;
+    // 1.1: samlingarna (en hel sjö, eller alla arter) ger en sak och mynt
+    for (const sm of samlingarNya()) {
+      const r = claimSamling(sm.id); if (!r) continue;
+      const sak = r.hat ? t(HATS.find((h) => h.id === r.hat).name) : r.pet ? t(PETS.find((p) => p.id === r.pet).name) : '';
+      play('zone', { delay: 0.6 });
+      G.menus.reward({ icon: 'trophy', title: t('Samlingen klar: {0}', t(r.name)), text: t('+{0} mynt och {1}. Den finns i garderoben.', r.coins, sak), go: () => G.menus.show('garderob') });
+      G.st8Once('samling_' + sm.id); happyMoment('samling', save.days.length);
+    }
+    // 1.1: Ishavsfjorden lockar när Djupsjön är nästan full, och fjordpaketet när Djupsjön är nådd
+    const nD = speciesCount(lakeFish('d')), totD = lakeFish('d').length;
+    if (nD >= Math.ceil(totD * 0.6) && !owns('fjordkort') && !zoneOpen('z7') && !save.offered.fjordkort) { save.offered.fjordkort = 1; persist(); G.menus.reward({ icon: 'iap_fjord', title: t('Ishavsfjorden lockar'), text: t('Sjökortet öppnar Ishavsfjorden direkt: 20 nya arter i havsisen.'), go: () => G.menus.show('shop', 'fjordkort') }); }
+    if (zoneOpen('z5') && !owns('fjordpaket') && !save.offered.fjordAt && save.sessions >= 3) { save.offered.fjordAt = Date.now(); persist(); G.st8Once('fjordpaket_visat'); }
     if (nN >= Math.ceil(tot * 0.75) && !owns('djupsjon') && !zoneOpen('z5') && !save.offered.djupsjon) { save.offered.djupsjon = 1; persist(); G.menus.reward({ icon: 'chart', title: t('Djupsjön lockar'), text: t('Norrsjöns journal är nästan full. Sjökortet öppnar Djupsjön direkt.'), go: () => G.menus.show('shop', 'djupsjon') }); }
   },
   onBought(k) {
@@ -121,8 +144,20 @@ const G = {
     else if (k === 'vedkamin') G.menus.reward({ icon: 'wood', title: t('Tack!'), text: t('Kaminen värmer isboxen: saxarna fångar dubbelt så mycket medan du är borta.') });
     else if (k === 'djupsjon') G.menus.reward({ icon: 'chart', title: t('Tack!'), text: t('Djupsjön är öppen: 15 nya arter.'), go: () => G.goto('map', 'z5') });
     else if (k === 'mynthink') G.menus.reward({ icon: 'coinbag', title: t('Tack!'), text: t('2 000 mynt till stugan och kiosken.') });
+    else if (k === 'fjordkort') G.menus.reward({ icon: 'iap_fjord', title: t('Tack!'), text: t('Ishavsfjorden är öppen: 20 nya arter.'), go: () => G.goto('map', 'z7') });
+    else if (k === 'fjordpaket') G.menus.reward({ icon: 'iap_fjordpaket', title: t('Tack!'), text: t('Isbrytarborren, Sillbiten och 3 000 mynt är dina.') });
+    else if (k === 'garderob') G.menus.reward({ icon: 'iap_garderob', title: t('Tack!'), text: t('Fyra mössor och Sälungen Pricken väntar i garderoben.'), go: () => G.menus.show('garderob') });
     if (k) G.checkUnlocks();
   },
+  onBod() {
+    G.st8Once('bod_' + save.bod);
+    G.menus.hide();
+    G.menus.reward({ icon: 'boathouse', title: t('Sjöboden växer'), text: t('Nytt vid fjorden: {0}.', t(BOD[save.bod].name)) });
+    happyMoment('stuga', save.days.length);
+  },
+  // Fjordpaketet: i kiosken i 72 timmar när Djupsjön är nådd
+  fjordOfferEnds: () => (save.offered.fjordAt || 0) + STARTER_TIME,
+  fjordOfferActive: () => !owns('fjordpaket') && !!save.offered.fjordAt && Date.now() < G.fjordOfferEnds(),
   onUpgrade(k) { if (k === 'drill') G.checkUnlocks(); if (k === 'line') G.st8Once('forsta_sax_kopt'); },
   onCabin() {
     G.st8Once('stuga_' + save.cabin);
@@ -143,14 +178,16 @@ const G = {
   shareToday() {
     const td = save.today; if (!td || td.f < 0) return;
     const f = FISKAR[td.f];
-    G.share(t('Dagens storfisk i Frostline Angler: {0} på {1}! Slå mig?', fishName(f), fmtKg(td.g)) + `\n${'🐟'.repeat(starsFor(f, td.g))}\nhttps://apps.apple.com/app/id${APP_STORE_ID}` + (V.kod ? '\n' + t('Min vänkod: {0}', V.kod) : ''));
+    G.share(t('Dagens storfisk i Frostline Angler: {0} på {1}! Slå mig?', fishName(f), fmtKg(td.g)) + `\n${'🐟'.repeat(starsFor(f, td.g))}` + (V.kod ? '\n' + t('Min vänkod: {0}', V.kod) : ''));
     G.st8Once('dagens_delad');
   },
-  shareInvite() { G.share(t('Isfiska med mig i Frostline Angler! Min vänkod: {0}', V.kod) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`); G.st8Once('van_inbjudan'); },
+  shareInvite() { G.share(t('Isfiska med mig i Frostline Angler! Min vänkod: {0}', V.kod)); G.st8Once('van_inbjudan'); },
   async share(textS) {
-    try { if (navigator.share) { await navigator.share({ text: textS }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(textS); G.flash = { s: t('Kopierat!'), life: 2 }; } catch { /* ok */ }
-    window.__fa.shared = textS;
+    // alltid den riktiga App Store-länken (flerspel8.dela: Capacitor Share → navigator.share → kopiera), tornet 2026-12-15
+    const url = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+    window.__fa.shared = `${textS} ${url}`;
+    const r = window.flerspel8 ? await window.flerspel8.dela({ id: APP_STORE_ID, text: textS, titel: 'Frostline Angler' }) : 'avbruten';
+    if (r === 'kopierad') G.flash = { s: t('Kopierat!'), life: 2 };
   },
   deepLink(o) {
     G.goto('lake');
@@ -169,16 +206,20 @@ window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 // ---------- rita ----------
-let last = performance.now(), ambT = 14, aurWas = null;
+let last = performance.now(), ambT = 14, aurWas = null, presT = 2;
+// högsta spänningen i pågående kamp (lake.js visar sin kamp i window.__fa.F) → «utan att nålen når det röda»
+let fightRef = null, fightMax = 0;
+presInit();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#0b1428'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#1c1a30'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(S, 0, 0, S, OX, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
   G.scene?.draw(ctx, dt);
+  const Fk = window.__fa?.F; if (Fk?.ph === 'fight') { if (Fk !== fightRef) { fightRef = Fk; fightMax = 0; } fightMax = Math.max(fightMax, Fk.T); }
   G.menus.draw(ctx, dt);
   if (G.flash) {
     G.flash.life -= dt;
@@ -191,6 +232,15 @@ function frame(now) {
   const aur = auroraNow();
   if (aurWas === false && aur) { play('aurora'); lake.say?.(t('Norrskenet tänds! Nu nappar de sällsynta arterna.'), 4); G.st8Once('norrsken_sett'); }
   aurWas = aur;
+  // nya prestationer: en gång i sekunden, när ingen ruta är öppen och man inte fiskar
+  presT -= dt;
+  if (presT <= 0) {
+    presT = 1;
+    if (G.sceneName === 'lake' && !G.menus.open && !lake.fishing) {
+      const nya = newlyReached();
+      if (nya.length) { play('coins'); lake.say?.(nya.length > 1 ? t('{0} nya prestationer! Hämta mynten under uppdragen.', nya.length) : t('Ny prestation! Hämta mynten under uppdragen.'), 3.5); }
+    }
+  }
   requestAnimationFrame(frame);
 }
 
@@ -251,6 +301,21 @@ window.addEventListener('pagehide', () => { save.lastSeen = Date.now(); persist(
 // speldagar (betygsfrågan kräver några)
 { const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (!save.days.includes(k)) { save.days.push(k); if (save.days.length > 90) save.days.shift(); persist(); } }
 if (!save.firstAt) { save.firstAt = Date.now(); persist(); }
+eventInit();   // 1.1: «Fjorden öppnar» – sju dagar från första starten med 1.1
+// 1.1: Game Center – tyst inloggning, spelet väntar aldrig; topplistorna skickas när värdena har ändrats
+gcLogin();
+const gcSent = {};
+function gcRapport() {
+  const big = Object.values(save.journal).reduce((a, j) => Math.max(a, j.g | 0), 0);
+  for (const [b, v] of [[GC.lb.storsta, big], [GC.lb.arter, speciesCount()], [GC.lb.vecka, veckaMynt()]]) if (v > 0 && gcSent[b] !== v) { gcSent[b] = v; gcScore(b, v); }
+}
+G.gcRapport = gcRapport;
+// prestationerna (js/prestationer.js, E5) anropar window.gameCenter med id utan prefix
+window.gameCenter = {
+  achieve: (id, procent = 100) => gcAchieve('frostline.' + id, procent),
+  sync: (lista) => { for (const [id, procent] of lista || []) if (procent > 0) gcAchieve('frostline.' + id, procent); },
+};
+setInterval(gcRapport, 20000);
 
 // ---------- start ----------
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
