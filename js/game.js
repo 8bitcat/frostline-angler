@@ -84,6 +84,18 @@ export function dayNo(ms = Date.now()) { const d = new Date(ms); return Math.flo
 const hash = (n) => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; };
 // fyra kvällar av sju har norrsken (samma för alla, räknat på telefonens datum)
 export const auroraNight = (dn = dayNo()) => (hash(dn + 7) % 7) < 4;
+// 1.2: dagens fiskeväder (apprapporten s1), samma för alla: klart 50 %, snöyra 30 %, dimma 20 %. Vädret ändrar vilka arter som nappar.
+export const VADER = {
+  klart: { namn: 'Klart och kallt', text: 'Småfisken är på hugget.' },
+  snoyra: { namn: 'Snöyra', text: 'De stora fiskarna nappar oftare.' },
+  dimma: { namn: 'Dimma', text: 'De sällsynta arterna vågar sig fram.' },
+};
+export function vader(dn = dayNo()) { if (window.__fa?.vader) return window.__fa.vader; const h = hash(dn * 31 + 5) % 10; return h < 5 ? 'klart' : h < 8 ? 'snoyra' : 'dimma'; }
+export function vaderVikt(f, v = vader()) {
+  if (v === 'klart') return f.stl === 'S' || f.stl === 'M' ? 1.4 : 1;
+  if (v === 'snoyra') return f.stl === 'L' || f.stl === 'XL' ? 1.8 : 1;
+  return f.rar >= 3 ? 1.8 : 1;
+}
 export const AURORA_FROM = 19, AURORA_TO = 1;         // kl 19–01
 export function auroraNow(ms = Date.now()) {
   if (window.__fa?.aurora !== undefined) return window.__fa.aurora;   // proven och skärmbilderna
@@ -123,9 +135,9 @@ export const fmtKg = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 1 : 2).
 const RAR_W = [0, 60, 28, 9, 3, 0.7];
 // aktivt fiske: alla arter i zonen som betet räcker till och som är vakna nu; arter som saknas i journalen lockas lite oftare
 export function pool(zone, bait = save.bait, ms = Date.now(), passive = false) {
-  const aur = auroraNow(ms);
+  const aur = auroraNow(ms), v = vader(dayNo(ms));
   return zoneFish(zone).filter((f) => f.bete <= bait && fishAvailable(f, ms) && (!passive || f.rar <= 2)).map((f) => {
-    let w = RAR_W[f.rar] * (aur && f.rar >= 3 ? 2 : 1);
+    let w = RAR_W[f.rar] * (aur && f.rar >= 3 ? 2 : 1) * vaderVikt(f, v);
     if (!save.journal[f.id]) w *= 1.6;
     if (f.bete === bait && bait > 1) w *= 1.8;   // betet passar arten särskilt
     if (save.bod >= 3 && f.rar >= 3 && ZONE[f.zon].lake === 'f') w *= 1.5;   // fyren lockar

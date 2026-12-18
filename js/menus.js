@@ -12,7 +12,7 @@ import {
   ZONES, ZONE, LAKES, zoneFish, speciesCount, lakeFish, zoneLock, BAITS, DRILLS, REELS, CABIN, nextCabin, buildCabin,
   upgradeInfo, buyUpgrade, sellAll, bucketValue, priceFor, fmtKg, starsFor, smokeStart, smokeReady, smokeValue,
   smokeCollect, SMOKE_MAX, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
-  BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish,
+  BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish, vader, VADER,
 } from './game.js';
 import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
@@ -287,7 +287,7 @@ export function makeMenus(G) {
     // ---------- stugan ----------
     cabin(c) {
       dim(c);
-      const w = PW(), h = Math.min(maxH(), 330), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Morfars stuga'), close, 'panel_wood');
+      const w = PW(), h = Math.min(maxH(), 364), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Morfars stuga'), close, 'panel_wood');
       nine(c, 'panel_paper', p.x, p.y, p.w, p.h);
       const s = spr('cabin_' + save.cabin);
       if (s) c.drawImage(s.img, 0, 0, s.w, s.h, Math.round(p.x + (p.w - s.w * 2) / 2), p.y + 4, s.w * 2, s.h * 2);
@@ -323,6 +323,12 @@ export function makeMenus(G) {
         const na = nextAurora(now);
         para(c, na ? (na.k === 0 ? t('Norrskenet kommer i kväll kl 19.') : t('Bygg fönstret för att se vilka kvällar norrskenet kommer.')) : '', p.x + 6, yy, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });
       }
+      // dagens fiskeväder (1.2), och morgondagens från fönstret
+      yy += 36;
+      const vi = vader(dayNo(now)), vm = vader(dayNo(now + DAY));
+      text(c, t('Väder i dag: {0}', t(VADER[vi].namn)), p.x + 6, yy, { font: 'small', color: C.ink });
+      text(c, t(VADER[vi].text), p.x + 6, yy + 9, { font: 'small', color: C.blue2 });
+      if (save.cabin >= 2) para(c, t('I morgon: {0}. {1}', t(VADER[vm].namn), t(VADER[vm].text)), p.x + 6, yy + 19, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });
       draw(c, 'torvald', p.x + p.w - 44, p.y + 4);
       sayBelow(c, x, y + h + 4, w);
     },

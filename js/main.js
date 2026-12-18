@@ -10,7 +10,7 @@ import { save, persist, isNew } from './state.js';
 import { FISKAR } from './fiskar.js';
 import {
   addCatch, newSpeciesBonus, collectLines, waiting, ZONES, zoneOpen, ZONE, speciesCount, lakeFish, dayNo, fmtKg,
-  auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS,
+  auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS, vader, VADER,
 } from './game.js';
 import { eventInit, eventCatch } from './handelse.js';
 import { GC, gcLogin, gcScore, gcAchieve } from './gamecenter.js';
@@ -313,6 +313,8 @@ function frame(now) {
     presT = 1;
     if (G.sceneName === 'lake' && !G.menus.open && !lake.fishing) {
       const nya = newlyReached();
+      // dagens väder: en lapp första gången man står på sjön varje dag (efter guiden)
+      if (!nya.length && save.tut?.kiosk && save.vaderSagt !== dayNo()) { save.vaderSagt = dayNo(); persist(); const v = vader(); lake.say?.(t('Väder i dag: {0}', t(VADER[v].namn)) + '. ' + t(VADER[v].text), 4.5); }
       if (nya.length) { play('coins'); lake.say?.(nya.length > 1 ? t('{0} nya prestationer! Tryck här för att hämta mynten.', nya.length) : t('Ny prestation! Tryck här för att hämta mynten.'), 5, () => G.menus.show('pres')); }
     }
   }

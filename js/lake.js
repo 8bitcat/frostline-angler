@@ -10,7 +10,7 @@ import { FISKAR } from './fiskar.js';
 import {
   ZONE, LAKES, zoneFish, speciesCount, lakeFish, BAITS, DRILLS, drillLevel, holes, SLOTS, waiting, linesFree, setLine,
   drillHole, removeLine, linePeriod, pickFish, rollWeight, wnorm, BEHAVIOR, auroraNow, skyNow, nightNow, fishAvailable,
-  questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor, baitTop, nextBod, BOD,
+  questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor, baitTop, nextBod, BOD, vader,
 } from './game.js';
 import { eventActive, eventSomething, isNytt } from './handelse.js';
 import { giftReady, streakNow } from './gavor.js';
@@ -62,6 +62,7 @@ function skyBottom(name, s) {
 export function makeLake(G) {
   let time = 0;
   const flakes = Array.from({ length: 26 }, () => ({ x: Math.random() * 300, y: Math.random() * 300, v: 6 + Math.random() * 10, f: (Math.random() * 3) | 0, s: Math.random() * 6 }));
+  const storm = Array.from({ length: 110 }, () => ({ x: Math.random() * 300, y: Math.random() * 300, v: 24 + Math.random() * 18, f: (Math.random() * 3) | 0 }));   // 1.2: snöyra
   // fiskarna som simmar under isen (bara utseende)
   let swim = [], swimZone = null;
   function fillSwim(L) {
@@ -292,6 +293,19 @@ export function makeLake(G) {
       if (fjord ? !!(nextBod() && save.coins >= nextBod().price) : !!(nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art)) dotAt(ctx, 70, L.HZ - 54);
       // snö
       for (const s of flakes) { s.y += s.v * dt; s.x += Math.sin(time + s.s) * 4 * dt; if (s.y > L.EDGE) { s.y = -4; s.x = Math.random() * ui.W; } draw(ctx, 'env_snow', Math.round(s.x % ui.W), Math.round(s.y), s.f); }
+      // dagens väder (1.2): snöyran blåser snö snett över stranden, dimman ligger i bankar över horisonten
+      const vd = vader();
+      if (vd === 'snoyra') { ctx.globalAlpha = 0.16; ctx.fillStyle = '#fff8ec'; ctx.fillRect(0, 0, ui.W, L.EDGE); ctx.globalAlpha = 1; }
+      if (vd === 'snoyra') for (const s of storm) { s.y += s.v * dt; s.x += 22 * dt; if (s.y > L.EDGE) { s.y = -4; s.x = Math.random() * ui.W; } draw(ctx, 'env_snow', Math.round(s.x % ui.W), Math.round(s.y), s.f); }
+      else if (vd === 'dimma') {
+        ctx.fillStyle = '#fff8ec';
+        for (let x = 0; x < ui.W; x += 4) {
+          const a = Math.round(6 + 5 * Math.sin(x * 0.045 + time * 0.25) + 3 * Math.sin(x * 0.11 - time * 0.4));
+          ctx.globalAlpha = 0.5; ctx.fillRect(x, L.HZ - 40 - a, 4, 26 + 2 * a);
+          ctx.globalAlpha = 0.35; ctx.fillRect(x, L.HZ - 60 - (a >> 1), 4, 14 + a); ctx.fillRect(x, L.ICE + 4 - (a >> 1), 4, 12 + a);
+        }
+        ctx.globalAlpha = 1;
+      }
       // ---------- vattnet ----------
       const z = save.zone;
       tileY(ctx, 'water_' + z, 0, L.EDGE, L.BOT) || (ctx.fillStyle = '#1e4c84', ctx.fillRect(0, L.EDGE, ui.W, L.BOT - L.EDGE));

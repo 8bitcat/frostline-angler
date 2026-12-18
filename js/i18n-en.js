@@ -416,4 +416,12 @@ export const EN = {
   "Dubbelt pris +{0}": "Double price +{0}",
   "Inga tackar! +{0} mynt": "Inga says thanks! +{0} coins",
   "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga wants {0} today! Bring it to the kiosk.",
+  "Klart och kallt": "Clear and cold",
+  "Småfisken är på hugget.": "Small fish are biting.",
+  "Snöyra": "Snowstorm",
+  "De stora fiskarna nappar oftare.": "The big fish bite more often.",
+  "Dimma": "Fog",
+  "De sällsynta arterna vågar sig fram.": "The rare species dare to come out.",
+  "Väder i dag: {0}": "Today's weather: {0}",
+  "I morgon: {0}. {1}": "Tomorrow: {0}. {1}",
 };
