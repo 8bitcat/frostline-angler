@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846837547';   // Frostline Angler
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/tur.mjs --en --size iap --only butik)
-const REVIEW = 'Open the shop with the shop button (the sixth round button in the bottom row of the lake screen). Polar Night Starter Pack (non-consumable) gives the iron drill, one extra tip-up and 500 coins; from the third session it is also offered in the shore kiosk (tap the kiosk on the right) for 72 hours. Wood Stove (non-consumable) doubles how many fish the tip-ups can catch while the player is away (the ice box limit). Deep Lake Chart (non-consumable) opens the two zones of Deep Lake on the lake chart (map button) right away; without it they open by playing (polar drill and 26 species). Coin Bucket (consumable) gives 2,000 coins to spend in the kiosk. Arctic Fjord Chart (non-consumable, 1.1) opens the three zones of the Arctic Fjord on the lake chart (map button, then the arrow at the top right) right away; without it they open by playing (polar drill and 38 species). Fjord Pack (non-consumable, 1.1) gives the Icebreaker Drill, the Herring Bait and 3,000 coins; it is also offered in the shore kiosk for 72 hours once Deep Lake is reached. Wardrobe (non-consumable, 1.1) unlocks four hats and the seal pup companion, shown in the Wardrobe (settings, gear top right, then Wardrobe); these are cosmetic only. Golden Reel (non-consumable, 1.2) doubles the coins every fish sells for at the shore kiosk and the smokehouse; it is shown in the shop and as a row in the shore kiosk (tap the kiosk). Non-consumables can be restored with Restore purchases in the shop. All 80 species, all three lakes and every upgrade can be reached without buying anything. No account needed.';
+const REVIEW = 'Open the shop with the shop button (the sixth round button in the bottom row of the lake screen). Polar Night Starter Pack (non-consumable) gives the iron drill, one extra tip-up and 500 coins; from the third session it is also offered in the shore kiosk (tap the kiosk on the right) for 72 hours. Wood Stove (non-consumable) doubles how many fish the tip-ups can catch while the player is away (the ice box limit). Deep Lake Chart (non-consumable) opens the two zones of Deep Lake on the lake chart (map button) right away; without it they open by playing (polar drill and 26 species). Coin Bucket (consumable) gives 2,000 coins to spend in the kiosk. Arctic Fjord Chart (non-consumable, 1.1) opens the three zones of the Arctic Fjord on the lake chart (map button, then the arrow at the top right) right away; without it they open by playing (polar drill and 38 species). Fjord Pack (non-consumable, 1.1) gives the Icebreaker Drill, the Herring Bait and 3,000 coins; it is also offered in the shore kiosk for 72 hours once Deep Lake is reached. Wardrobe (non-consumable, 1.1) unlocks four hats and the seal pup companion, shown in the Wardrobe (settings, gear top right, then Wardrobe); these are cosmetic only. Golden Reel (non-consumable, 1.2) doubles the coins every fish sells for at the shore kiosk and the smokehouse; it is shown in the shop and as a row in the shore kiosk (tap the kiosk). Ice Fishing Pass (consumable, 1.2) opens the paid track of the monthly Ice Fishing Pass for the current calendar month (Quests button in the bottom row, then Ice Fishing Pass): every landed fish gives pass points, and each step on the paid track gives a hat, a legend lure, an arctic fox companion or coins; the items are kept forever, and the pass can be bought again the next month. The free track works without buying. Non-consumables can be restored with Restore purchases in the shop. All 80 species, all three lakes and every upgrade can be reached without buying anything. No account needed.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -60,7 +60,10 @@ const PRODUKTER = [
     'en-US': ['Wardrobe', 'Four hats and Pip the seal pup'], sv: ['Garderoben', 'Fyra mössor och Sälungen Pricken'] } },
   // 1.2: Guldrullen (apprapporten p7), skickas med 1.2 i samma reviewSubmission
   { sku: PFX + 'guldrulle', typ: 'NON_CONSUMABLE', usd: 3.99, v12: true, loc: {
-    'en-US': ['Golden Reel', 'All fish sell for double at the kiosk'], sv: ['Guldrullen', 'All fisk säljs för dubbelt i kiosken'] } },
+    'en-US': ['Golden Reel', 'All fish sell for double at the kiosk'], sv: ['Guldrullen', 'All fisk säljs för dubbelt i kiosken'] }, bild: 'granskning-guldrulle.jpg' },
+  // 1.2: Isfiskepasset (apprapporten p6), förbrukningsköp som öppnar månadens betalda rad. Skickas efter att 1.2 godkänts.
+  { sku: PFX + 'isfiskepass', typ: 'CONSUMABLE', usd: 3.99, v12: true, loc: {
+    'en-US': ['Ice Fishing Pass', "This month's pass track: hat, fox and coins"], sv: ['Isfiskepasset', 'Månadens passrad: mössa, polarräv och mynt'] }, bild: 'granskning-isfiskepass.jpg' },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
@@ -167,9 +170,10 @@ if (cmd === 'allt') {
     const avail = await tyst404(call('GET', `/v2/inAppPurchases/${id}/inAppPurchaseAvailability`));
     if (!avail?.data) { await call('POST', '/v1/inAppPurchaseAvailabilities', { data: { type: 'inAppPurchaseAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, availableTerritories: { data: terr.map((t) => ({ type: 'territories', id: t.id })) } } } }); console.log(`  + ${terr.length} länder (inte Kina)`); }
     // granskningsbilden, när den finns
-    if (fs.existsSync(BILD)) {
+    const PB = P.bild ? path.join(STORE, 'iap', P.bild) : BILD;   // egen granskningsbild för köpet, annars butiken
+    if (fs.existsSync(PB)) {
       const bild = await tyst404(call('GET', `/v2/inAppPurchases/${id}/appStoreReviewScreenshot`));
-      if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, BILD));
+      if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, PB));
     }
   }
   console.log('--- läget nu:');
