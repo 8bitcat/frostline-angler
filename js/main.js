@@ -158,6 +158,11 @@ const G = {
   onBod() {
     G.st8Once('bod_' + save.bod);
     G.menus.hide();
+    const d = G.sceneName === 'lake' ? lake.buildFx?.(save.bod - 1) || 0 : 0;
+    if (d) { setTimeout(() => G.onBodKlar(), d * 1000); return; }
+    G.onBodKlar();
+  },
+  onBodKlar() {
     G.menus.reward({ icon: 'boathouse', title: t('Sjöboden växer'), text: t('Nytt vid fjorden: {0}.', t(BOD[save.bod].name)) });
     happyMoment('stuga', save.days.length);
   },
@@ -168,6 +173,12 @@ const G = {
   onCabin() {
     G.st8Once('stuga_' + save.cabin);
     G.menus.hide();
+    // stugan byggs på stranden först (lake.buildFx), sedan kommer rutan
+    const d = G.sceneName === 'lake' ? lake.buildFx?.(save.cabin - 1) || 0 : 0;
+    if (d) { setTimeout(() => G.onCabinKlar(), d * 1000); return; }
+    G.onCabinKlar();
+  },
+  onCabinKlar() {
     G.menus.reward({ icon: 'home', title: t('Stugan växer'), text: t('Nytt i stugan: {0}.', t(CABIN[save.cabin].name)) });
     happyMoment('stuga', save.days.length);
   },

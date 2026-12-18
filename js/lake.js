@@ -77,7 +77,20 @@ export function makeLake(G) {
   let drilling = null;                             // { k, t0, secs }
   let armed = null;                                // sax som ett första tryck pekat ut (andra trycket tar upp den)
   const skyFx = { sky: null, prev: null, f: 1, aur: 0 };
-  let fly = null;                                  // saxarnas fångst på väg till hinken   // övertoning av himlen och norrskenet
+  let fly = null;                                  // saxarnas fångst på väg till hinken
+  let build = null;                                // { t0, from } stugan eller sjöboden byggs
+  // dammoln runt foten: platta gräddvita moln i pixlar som växer och tunnas ut (inga gradienter)
+  function dust(ctx, cx, by, el, w) {
+    const k = Math.min(1, el / 1.5), n = 7;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI + Math.PI, r = 4 + k * 10 + (i % 2) * 3;
+      const x = Math.round(cx + Math.cos(a) * (w / 2 + k * 8) * (i % 2 ? 0.8 : 1)), y = Math.round(by + Math.sin(a) * 6 - k * 6);
+      if (k > 0.75 && (i + Math.floor(el * 20)) % 2) continue;     // tunnas ut på slutet
+      ctx.fillStyle = i % 3 ? '#fff8ec' : '#e6d8c0';
+      for (let dy = -r; dy <= r; dy++) { const hw = Math.round(Math.sqrt(r * r - dy * dy)); ctx.fillRect(x - hw, y + dy, hw * 2, 1); }
+    }
+    if (el < 0.95 && Math.floor(el * 6) !== Math.floor((el - 1 / 60) * 6)) addFx('fx_sparkle', cx - 4 + (Math.floor(el * 6) % 3 - 1) * 12, by - 30);
+  }   // övertoning av himlen och norrskenet
   let msg = null;                                  // { s, t }
   const say = (s, d = 2.6, onTap = null) => { msg = { s, t: time, d, onTap }; };   // onTap: lappen går att trycka på
 
@@ -230,9 +243,17 @@ export function makeLake(G) {
       // fjorden: klipporna och fyren täcker kullarna (bildens nederkant hamnar på HZ + 2, som sjöns strand)
       if (!(fjord && tileX(ctx, night ? 'shore_f_night' : 'shore_f', L.HZ - 78, 0))) { tileX(ctx, 'hills', L.HZ - 46, 0); tileX(ctx, night ? 'shore_night' : 'shore', L.HZ - 42, 0); }
       // stugan (vid fjorden: sjöboden) och kiosken
-      const cabN = fjord ? (night ? 'boathouse_n' : 'boathouse_') + save.bod : (night ? 'cabin_n' : 'cabin_') + save.cabin, cs = spr(cabN);
+      // bygget (S.buildFx): den gamla stugan skakar i dammoln och hammarslag, sedan hoppar den nya fram
+      const bel = build ? time - build.t0 : 9, gammal = build && bel < 0.95;
+      const lvl = fjord ? (gammal ? build.from : save.bod) : (gammal ? build.from : save.cabin);
+      const cabN = fjord ? (night ? 'boathouse_n' : 'boathouse_') + lvl : (night ? 'cabin_n' : 'cabin_') + lvl, cs = spr(cabN);
       if (cs) skugga(ctx, 46, L.HZ + 4, (cs.w >> 1) - 2, 3);
-      drawFoot(ctx, cabN, 46, L.HZ + 4);
+      const shake = gammal ? (Math.floor(bel * 14) % 2 ? 1 : -1) : 0, hop = build && !gammal && bel < 1.35 ? -Math.round(Math.sin((bel - 0.95) / 0.4 * Math.PI) * 5) : 0;
+      drawFoot(ctx, cabN, 46 + shake, L.HZ + 4 + hop);
+      if (build) {
+        if (bel < 1.5) dust(ctx, 46, L.HZ + 2, bel, cs ? cs.w : 40);
+        else build = null;
+      }
       if (fjord && save.bod >= 1 && cs) {
         const bx0 = 46 - (cs.w >> 1), by0 = L.HZ + 4 - cs.h, P = assets.points || {};
         if (P.boathouse) draw(ctx, 'env_smoke', bx0 + P.boathouse[0] - 6, by0 + P.boathouse[1] - 28, Math.floor(time * 6));
@@ -497,6 +518,7 @@ export function makeLake(G) {
   S.say = say;
   S._end = endFishing; S.cancelFishing = endFishing;
   S.addFx = addFx;
+  S.buildFx = (from) => { build = { t0: time, from }; return 1.5; };   // → hur länge bygget visas (s)
   // per = [{ k, n }] saxarnas fångst i den här zonen, fish = fiskarna i samma ordning → hur länge flygningen tar (s)
   S.flyFish = (per, fish) => {
     const L = layout(), items = []; let i = 0;
