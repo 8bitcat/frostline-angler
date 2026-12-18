@@ -4,8 +4,9 @@
 # varje effekts momentana loudness (400 ms) med slingans i samma ögonblick. Målet: effekterna 10–14 dB över slingan.
 import sys, subprocess, re, wave, numpy as np, os, tempfile
 SR = 44100; MASTER = 0.9; SFXBUS = 0.36
-SFX = {'klick':.5,'oppna':.45,'stang':.4,'borr':.5,'hal':.5,'sank':.45,'napp':.6,'rulle':.35,'brast':.6,'plask':.55,
-       'sprattel':.45,'hamta':.5,'knarr':.35,'ny_art':.6,'mynt':.5,'kop':.55,'sida':.45}
+# volymerna läses ur js/sound.js (fil → v), så att mätningen alltid följer spelet
+import re as _re
+SFX = {f: float(v) for f, v in _re.findall(r"\{ f: '(\w+)', v: ([0-9.]+)", open('js/sound.js', encoding='utf-8').read().split('const SFX = {', 1)[1].split('};', 1)[0])}
 def las(p):
     raw = subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
     return np.frombuffer(raw,np.float32).reshape(-1,2).copy()

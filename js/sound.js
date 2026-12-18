@@ -1,4 +1,4 @@
-// Ljud och musik: filer gjorda med vår lokala AI (Stable Audio Open för effekterna, ACE-Step för musiken, se
+// Ljud och musik: filer gjorda med vår lokala AI (Stable Audio Open för effekterna, omgjorda 18 dec; ACE-Step för musiken, se
 // audio/README.md), spelade med WebAudio. Filerna laddas i bakgrunden efter första trycket. Tills en fil finns, eller
 // om den inte går att ladda, spelas det gamla syntljudet som reserv. Inga köpta ljud, inget från molnet.
 let ac = null, master = null, sfxBus = null, musicBus = null, muted = false;
@@ -10,31 +10,33 @@ try { muted = localStorage.getItem(LJUD_KEY) === 'av'; musicOff = localStorage.g
 
 // ---------- tabellerna ----------
 // spelets namn → { f: fil i audio/sfx/, v: volym 0..1, j: slumpad tonhöjd ±, med: [[annat ljud, fördröjning s]] }
+// Omgång 2 (18 dec 2026): v jämnar nivåerna, så att varje effekt når samma högsta momentana ljudstyrka i spelet
+// (EBU R128: stora −27,4 LUFS, små gränssnitts- och foleyljud 3 dB lägre, knarr 6 dB lägre). ai-ljud\fa2_valj.py vol.
 const SFX = {
-  click: { f: 'klick', v: 0.5, j: 0.05 },         // knappar och val
-  open: { f: 'oppna', v: 0.45, j: 0.03 },         // en ruta öppnas (stugdörren)
-  close: { f: 'stang', v: 0.4, j: 0.03 },
-  page: { f: 'sida', v: 0.45, j: 0.05 },          // journalen bläddras
-  fel: { f: 'fel', v: 0.5, j: 0.03 },             // går inte
-  drill: { f: 'borr', v: 0.5, j: 0.04 },          // isborren
-  hole: { f: 'hal', v: 0.5, j: 0.05 },            // borren går igenom
-  sink: { f: 'sank', v: 0.45, j: 0.1 },           // linan sänks
-  bite: { f: 'napp', v: 0.6, j: 0.05 },           // napp!
-  reel: { f: 'rulle', v: 0.35, j: 0.08 },         // rullen vevas
-  snap: { f: 'brast', v: 0.6, j: 0.03 },          // linan brister
-  splash: { f: 'plask', v: 0.55, j: 0.08 },       // fisken upp ur hålet
-  flop: { f: 'sprattel', v: 0.45, j: 0.1 },       // fisken sprattlar på isen
-  collect: { f: 'hamta', v: 0.5, j: 0.08 },       // saxarna tas in
-  creak: { f: 'knarr', v: 0.35, j: 0.05 },        // isen knarrar (småljud)
-  newfish: { f: 'ny_art', v: 0.6, j: 0 },         // ny art i journalen
-  star: { f: 'stjarna', v: 0.5, j: 0.04 },
-  coins: { f: 'mynt', v: 0.5, j: 0.06 },          // sälj
-  buy: { f: 'kop', v: 0.55, j: 0 },
+  click: { f: 'klick', v: 0.79, j: 0.05 },         // knappar och val
+  open: { f: 'oppna', v: 0.37, j: 0.03 },         // en ruta öppnas (stugdörren)
+  close: { f: 'stang', v: 0.59, j: 0.03 },
+  page: { f: 'sida', v: 0.53, j: 0.05 },          // journalen bläddras
+  fel: { f: 'fel', v: 0.66, j: 0.03 },             // går inte
+  drill: { f: 'borr', v: 0.86, j: 0.04 },          // isborren
+  hole: { f: 'hal', v: 0.59, j: 0.05 },            // borren går igenom
+  sink: { f: 'sank', v: 0.72, j: 0.1 },           // linan sänks
+  bite: { f: 'napp', v: 0.46, j: 0.05 },           // napp!
+  reel: { f: 'rulle', v: 0.44, j: 0.08 },         // rullen vevas
+  snap: { f: 'brast', v: 0.79, j: 0.03 },          // linan brister
+  splash: { f: 'plask', v: 0.48, j: 0.08 },       // fisken upp ur hålet
+  flop: { f: 'sprattel', v: 0.62, j: 0.1 },       // fisken sprattlar på isen
+  collect: { f: 'hamta', v: 0.43, j: 0.08 },       // saxarna tas in
+  creak: { f: 'knarr', v: 0.45, j: 0.05 },        // isen knarrar (småljud)
+  newfish: { f: 'ny_art', v: 0.48, j: 0 },         // ny art i journalen
+  star: { f: 'stjarna', v: 0.57, j: 0.04 },
+  coins: { f: 'mynt', v: 0.44, j: 0.06 },          // sälj
+  buy: { f: 'kop', v: 0.28, j: 0 },
   gift: { f: 'gava', v: 0.55, j: 0 },
   build: { f: 'bygg', v: 0.55, j: 0 },            // stugan byggs ut
-  smoke: { f: 'rok', v: 0.5, j: 0.05 },           // rökeriet
-  aurora: { f: 'norrsken', v: 0.55, j: 0 },       // norrskenet tänds
-  zone: { f: 'zon', v: 0.55, j: 0 },              // ny zon öppen
+  smoke: { f: 'rok', v: 0.79, j: 0.05 },           // rökeriet
+  aurora: { f: 'norrsken', v: 0.54, j: 0 },       // norrskenet tänds
+  zone: { f: 'zon', v: 0.17, j: 0 },              // ny zon öppen
 };
 const LOOPS = { amb: { f: 'vind', v: 0.22 } };
 const MUSIC = { meny: { f: 'meny', v: 0.3 }, sjo: { f: 'sjo', v: 0.26 }, natt: { f: 'natt', v: 0.28 } };

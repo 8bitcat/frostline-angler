@@ -1,0 +1,200 @@
+{
+ "mal": -27.406673061697376,
+ "mal_sma": -30.406673061697376,
+ "vol": {
+  "klick": 0.794,
+  "oppna": 0.371,
+  "stang": 0.588,
+  "sida": 0.53,
+  "fel": 0.66,
+  "borr": 0.86,
+  "hal": 0.588,
+  "sank": 0.724,
+  "napp": 0.457,
+  "rulle": 0.436,
+  "brast": 0.785,
+  "plask": 0.478,
+  "sprattel": 0.616,
+  "hamta": 0.426,
+  "knarr": 0.446,
+  "ny_art": 0.484,
+  "stjarna": 0.568,
+  "mynt": 0.441,
+  "kop": 0.275,
+  "gava": 0.549,
+  "bygg": 0.549,
+  "rok": 0.794,
+  "norrsken": 0.543,
+  "zon": 0.168
+ },
+ "info": {
+  "klick": {
+   "fil_lufs_max": -28.4,
+   "mal": -30.4,
+   "vol": 0.794,
+   "i_spelet": -30.4,
+   "gammal_i_spelet": -28.1
+  },
+  "oppna": {
+   "fil_lufs_max": -21.8,
+   "mal": -30.4,
+   "vol": 0.371,
+   "i_spelet": -30.4,
+   "gammal_i_spelet": -31.1
+  },
+  "stang": {
+   "fil_lufs_max": -25.8,
+   "mal": -30.4,
+   "vol": 0.588,
+   "i_spelet": -30.4,
+   "gammal_i_spelet": -29.4
+  },
+  "sida": {
+   "fil_lufs_max": -24.9,
+   "mal": -30.4,
+   "vol": 0.53,
+   "i_spelet": -30.4,
+   "gammal_i_spelet": -32.1
+  },
+  "fel": {
+   "fil_lufs_max": -23.8,
+   "mal": -27.4,
+   "vol": 0.66,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -27.5
+  },
+  "borr": {
+   "fil_lufs_max": -26.1,
+   "mal": -27.4,
+   "vol": 0.86,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -26.0
+  },
+  "hal": {
+   "fil_lufs_max": -22.8,
+   "mal": -27.4,
+   "vol": 0.588,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -20.6
+  },
+  "sank": {
+   "fil_lufs_max": -27.6,
+   "mal": -30.4,
+   "vol": 0.724,
+   "i_spelet": -30.4,
+   "gammal_i_spelet": -35.6
+  },
+  "napp": {
+   "fil_lufs_max": -20.6,
+   "mal": -27.4,
+   "vol": 0.457,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -20.0
+  },
+  "rulle": {
+   "fil_lufs_max": -23.2,
+   "mal": -30.4,
+   "vol": 0.436,
+   "i_spelet": -30.4,
+   "gammal_i_spelet": -32.3
+  },
+  "brast": {
+   "fil_lufs_max": -25.3,
+   "mal": -27.4,
+   "vol": 0.785,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -32.2
+  },
+  "plask": {
+   "fil_lufs_max": -21.0,
+   "mal": -27.4,
+   "vol": 0.478,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -23.4
+  },
+  "sprattel": {
+   "fil_lufs_max": -23.2,
+   "mal": -27.4,
+   "vol": 0.616,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -30.1
+  },
+  "hamta": {
+   "fil_lufs_max": -23.0,
+   "mal": -30.4,
+   "vol": 0.426,
+   "i_spelet": -30.4,
+   "gammal_i_spelet": -35.3
+  },
+  "knarr": {
+   "fil_lufs_max": -26.4,
+   "mal": -33.4,
+   "vol": 0.446,
+   "i_spelet": -33.4,
+   "gammal_i_spelet": -34.5
+  },
+  "ny_art": {
+   "fil_lufs_max": -21.1,
+   "mal": -27.4,
+   "vol": 0.484,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -31.9
+  },
+  "stjarna": {
+   "fil_lufs_max": -22.5,
+   "mal": -27.4,
+   "vol": 0.568,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -27.5
+  },
+  "mynt": {
+   "fil_lufs_max": -20.3,
+   "mal": -27.4,
+   "vol": 0.441,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -29.4
+  },
+  "kop": {
+   "fil_lufs_max": -16.2,
+   "mal": -27.4,
+   "vol": 0.275,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -20.0
+  },
+  "gava": {
+   "fil_lufs_max": -22.2,
+   "mal": -27.4,
+   "vol": 0.549,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -32.3
+  },
+  "bygg": {
+   "fil_lufs_max": -22.2,
+   "mal": -27.4,
+   "vol": 0.549,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -27.3
+  },
+  "rok": {
+   "fil_lufs_max": -25.4,
+   "mal": -27.4,
+   "vol": 0.794,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -32.7
+  },
+  "norrsken": {
+   "fil_lufs_max": -22.1,
+   "mal": -27.4,
+   "vol": 0.543,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -22.9
+  },
+  "zon": {
+   "fil_lufs_max": -11.9,
+   "mal": -27.4,
+   "vol": 0.168,
+   "i_spelet": -27.4,
+   "gammal_i_spelet": -18.0
+  }
+ }
+}
