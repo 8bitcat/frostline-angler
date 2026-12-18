@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "Was für ein Fang!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Das Startpaket gibt dir den Eisenbohrer, ein extra Tip-Up und 500 Münzen.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Der Münzeimer gibt 2.000 Münzen für bessere Bohrer, Köder und die Hütte.",
+    "Guldrullen": "Goldrolle",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Alle Fische bringen am Kiosk das Doppelte, für immer",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Die Goldrolle gehört dir: Alle Fische bringen am Kiosk jetzt das Doppelte.",
   },
   fisk: {
     abborre: "Barsch",

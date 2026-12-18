@@ -194,6 +194,7 @@ export function makeMenus(G) {
       const v = bucketValue();
       text(c, save.bucket.length === 1 ? t('1 fisk i hinken') : t('{0} fiskar i hinken', save.bucket.length), p.x + 50, p.y + 7, { color: C.ink });
       icon(c, 'coin', p.x + 48, p.y + 15); text(c, fmtNum(save.coins), p.x + 66, p.y + 20, { color: C.gold });
+      if (owns('guldrulle')) { icon(c, 'iap_guldrulle', p.x + p.w - 22, p.y + 12); text(c, 'x2', p.x + p.w - 26, p.y + 20, { align: 'right', color: C.gold }); }
       if (v) guide.kioskHint(c, p.x + 48, p.y + 30, p.w - 52, 22);
       button(c, p.x + 48, p.y + 30, p.w - 52, 22, v ? t('Sälj allt: +{0}', fmtNum(v)) : t('Hinken är tom'), () => { const k = sellAll(); if (k) { play('coins'); G.coinFx?.(); say(t('+{0} mynt!', fmtNum(k))); guide.done('kiosk'); G.st8Once?.('forsta_salj'); } }, { color: 'yellow', icon: 'sell', disabled: !v, sound: v ? 'click' : false });
       let yy = p.y + 60;
@@ -203,6 +204,7 @@ export function makeMenus(G) {
       if (save.cabin >= 3) rows.push('smoke');
       if (G.starterActive?.()) rows.push('starter');
       if (G.fjordOfferActive?.()) rows.push('fjordoffer');
+      if (!owns('guldrulle') && save.sessions >= 2) rows.push('guld');   // 1.2: Guldrullen syns där fisken säljs
       for (const u of upgradeInfo()) rows.push(u);
       const RH = 44, sc = ui.scroll('kiosk', p.x, listTop, p.w, listH, rows.length * RH + 14);
       ui.clip(c, p.x, listTop, p.w, listH);
@@ -225,6 +227,13 @@ export function makeMenus(G) {
           para(c, t('Isbrytarborren, Sillbiten och 3 000 mynt'), p.x + 26, ry + 16, p.w - 90, { font: 'small', color: C.blue2, lh: 8 });
           text(c, t('{0} h kvar', Math.ceil(Math.max(0, (G.fjordOfferEnds() - Date.now()) / HOUR))), p.x + p.w - 32, ry + 5, { font: 'small', align: 'center', color: C.terra });
           button(c, p.x + p.w - 60, ry + 16, 56, 20, priceText('fjordpaket') || t('Visa'), () => M.show('shop', 'fjordpaket'), { color: 'yellow', font: 'med' });
+        } else if (r === 'guld') {
+          nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
+          c.fillStyle = C.gold; c.fillRect(p.x + 3, ry + 3, 3, RH - 9);
+          icon(c, 'iap_guldrulle', p.x + 7, ry + 5);
+          text(c, fit(t('Guldrullen'), p.w - 90), p.x + 26, ry + 5, { color: C.ink });
+          para(c, t('All fisk säljs för dubbelt i kiosken, för alltid'), p.x + 26, ry + 16, p.w - 90, { font: 'small', color: C.blue2, lh: 8 });
+          button(c, p.x + p.w - 60, ry + 12, 56, 20, priceText('guldrulle') || t('Visa'), () => { G.st8Once?.('guldrulle_kiosk'); M.show('shop', 'guldrulle'); }, { color: 'yellow', font: 'med' });
         } else if (r === 'starter') {
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
           c.fillStyle = C.terra; c.fillRect(p.x + 3, ry + 3, 3, RH - 9);

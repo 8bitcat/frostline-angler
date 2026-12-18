@@ -681,6 +681,13 @@
    "frames": 1,
    "fps": 1
   },
+  "iap_guldrulle": {
+   "file": "icons/iap_guldrulle.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
   "iap_garderob": {
    "file": "icons/iap_garderob.png",
    "w": 16,

@@ -406,4 +406,7 @@ export const EN = {
   "Vilken fångst!": "What a catch!",
   "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "The Starter Pack gives you the Iron Drill, an extra tip-up and 500 coins.",
   "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "The Coin Bucket gives 2,000 coins for better drills, bait and the cabin.",
+  "Guldrullen": "Golden Reel",
+  "All fisk säljs för dubbelt i kiosken, för alltid": "All fish sell for double at the kiosk, forever",
+  "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "The Golden Reel is yours: all fish now sell for double at the kiosk.",
 };

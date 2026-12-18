@@ -165,6 +165,7 @@ const G = {
     else if (k === 'fjordkort') G.menus.reward({ icon: 'iap_fjord', title: t('Tack!'), text: t('Ishavsfjorden är öppen: 20 nya arter.'), go: () => G.goto('map', 'z7') });
     else if (k === 'fjordpaket') G.menus.reward({ icon: 'iap_fjordpaket', title: t('Tack!'), text: t('Isbrytarborren, Sillbiten och 3 000 mynt är dina.') });
     else if (k === 'garderob') G.menus.reward({ icon: 'iap_garderob', title: t('Tack!'), text: t('Fyra mössor och Sälungen Pricken väntar i garderoben.'), go: () => G.menus.show('garderob') });
+    else if (k === 'guldrulle') G.menus.reward({ icon: 'iap_guldrulle', title: t('Tack!'), text: t('Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.') });
     if (k) G.checkUnlocks();
   },
   onBod() {

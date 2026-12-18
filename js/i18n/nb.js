@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "For en fangst!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Startpakken gir deg Jernboret, en ekstra tip-up og 500 mynter.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Myntbøtta gir 2 000 mynter til bedre bor, agn og hytta.",
+    "Guldrullen": "Gullsnella",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "All fisk selges for det dobbelte i kiosken, for alltid",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Gullsnella er din: all fisk selges nå for det dobbelte i kiosken.",
   },
   fisk: {
     abborre: "Abbor",

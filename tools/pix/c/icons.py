@@ -1043,6 +1043,30 @@ def i_iap_garderob():
     return im
 
 
+def i_iap_guldrulle():
+    """Guldrullen (1.2, köpet «dubbla mynt»): rullen i guld med ett mynt och en gnista."""
+    im = new(S, S)
+    foot = box(3, 1, 9, 2) | box(5, 2, 7, 4)
+    shade(im, foot, 'y2', 'y3', 'y4')
+    m = disc(6.5, 9.5, 5.2)
+    shade(im, m, 'y1', 'y2', 'y3', 'y4')
+    paint(im, ring(disc(6.5, 9.5, 3.4)), 'y4')
+    paint(im, erode(disc(6.5, 9.5, 3.4)), 'y2')
+    paint(im, disc(6.5, 9.5, 1.2), 'y5')
+    arm = thick(path((7, 9), (12, 7)), 0) | thick(path((7, 10), (12, 8)), 0)
+    paint(im, arm, 'y4')
+    knob = disc(13, 6.5, 1.8)
+    shade(im, knob, 'r2', 'r3', 'r4')
+    sep(im, knob, m)
+    out = fin(im)
+    paint(out, {(13, 0), (12, 1), (13, 1), (14, 1), (13, 2)}, 'y1'); px(out, 13, 1, 'n1')
+    paint(out, {(1, 3), (0, 4), (1, 4), (2, 4), (1, 5)}, 'n1')
+    return out
+
+
+NEW12 = ['iap_guldrulle']
+
+
 def i_face(kind):
     """Följeslagarna i garderoben: huvudet rakt framifrån."""
     im = new(S, S)
@@ -1143,6 +1167,8 @@ def build():
         else:
             out[n] = globals()['i_' + n]()
     out['badge_new'] = i_badge_new()
+    for n in NEW12:   # 1.2
+        out[n] = globals()['i_' + n]()
     man = {}
     for n, im in out.items():
         check_alpha(im, n)

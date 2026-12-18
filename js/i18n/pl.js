@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "Co za połów!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Pakiet startowy daje żelazny świder, dodatkową zastawkę i 500 monet.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Wiadro monet daje 2000 monet na lepszy świder, przynętę i chatę.",
+    "Guldrullen": "Złoty kołowrotek",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Wszystkie ryby sprzedajesz w kiosku za podwójną cenę, na zawsze",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Złoty kołowrotek jest twój: teraz wszystkie ryby sprzedajesz w kiosku za podwójną cenę.",
   },
   fisk: {
     abborre: 'Okoń', mort: 'Płoć', benloja: 'Ukleja', sarv: 'Wzdręga', gers: 'Jazgarz', elritsa: 'Strzebla',

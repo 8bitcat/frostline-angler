@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "To je úlovek!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Startovní balíček ti dá železný vrták, udici navíc a 500 mincí.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Kbelík mincí dá 2 000 mincí na lepší vrták, návnadu a chatu.",
+    "Guldrullen": "Zlatý naviják",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Všechny ryby se v kiosku prodávají za dvojnásobek, navždy",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Zlatý naviják je tvůj: všechny ryby se teď v kiosku prodávají za dvojnásobek.",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',

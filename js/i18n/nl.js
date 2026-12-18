@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "Wat een vangst!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Het startpakket geeft je de ijzeren boor, een extra tip-up en 500 munten.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "De muntenemmer geeft 2.000 munten voor een betere boor, aas en de hut.",
+    "Guldrullen": "Gouden molen",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Alle vis verkoopt voor het dubbele bij de kiosk, voor altijd",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "De gouden molen is van jou: alle vis verkoopt nu voor het dubbele bij de kiosk.",
   },
   fisk: {
     abborre: "Baars",

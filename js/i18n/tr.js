@@ -401,9 +401,12 @@ export default {
     "Ny prestation! Tryck här för att hämta mynten.": "Yeni başarı! Paraları almak için buraya dokun.",
     "{0} min": "{0} dk",
     "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Tuzak, uygulama kapalıyken bile her {0} dakikada bir balık yakalar.",
-    "Vilken fångst!": "Ne av ama!",
+    "Vilken fångst!": "Harika bir av!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Başlangıç paketi demir matkap, ekstra bir tuzak ve 500 para verir.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Para kovası daha iyi matkap, yem ve kulübe için 2.000 para verir.",
+    "Guldrullen": "Altın Makara",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Tüm balıklar büfede iki katına satılır, sonsuza dek",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Altın Makara senin: artık tüm balıklar büfede iki katına satılıyor.",
   },
   fisk: {
     abborre: "Tatlısu Levreği",

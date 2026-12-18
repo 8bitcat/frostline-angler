@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "Mikä saalis!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Aloituspaketti antaa rautakairan, lisälippuongen ja 500 kolikkoa.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Kolikkoämpäri antaa 2 000 kolikkoa parempaan kairaan, syöttiin ja mökkiin.",
+    "Guldrullen": "Kultakela",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Kaikki kalat myydään kioskilla tuplahintaan, ikuisesti",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Kultakela on sinun: kaikki kalat myydään nyt kioskilla tuplahintaan.",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',

@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "Che pesca!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Il pacchetto iniziale ti dà la trivella di ferro, una trappola in più e 500 monete.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Il secchio di monete dà 2.000 monete per trivella, esche e baita.",
+    "Guldrullen": "Mulinello d'oro",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Tutti i pesci valgono il doppio al chiosco, per sempre",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Il mulinello d'oro è tuo: ora tutti i pesci valgono il doppio al chiosco.",
   },
   fisk: {
     abborre: 'Persico',

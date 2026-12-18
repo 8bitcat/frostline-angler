@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "¡Qué captura!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "El paquete inicial te da el taladro de hierro, una trampa extra y 500 monedas.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "El cubo de monedas da 2000 monedas para mejor taladro, cebo y cabaña.",
+    "Guldrullen": "Carrete dorado",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Todos los peces se venden al doble en el quiosco, para siempre",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "El carrete dorado es tuyo: ahora todos los peces se venden al doble en el quiosco.",
   },
   fisk: {
     abborre: 'Perca',

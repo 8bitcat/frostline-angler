@@ -114,7 +114,9 @@ const BASE = [0, 6, 18, 60, 180, 900];
 export const grams = (f, w) => Math.round((f.kmin + (f.kmax - f.kmin) * w) * 1000);
 export const wnorm = (f, g) => Math.max(0, Math.min(1, (g / 1000 - f.kmin) / Math.max(0.001, f.kmax - f.kmin)));
 export const starsFor = (f, g) => { const w = wnorm(f, g); return w < 0.4 ? 1 : w < 0.8 ? 2 : 3; };
-export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1) * (save.bod >= 1 && ZONE[f.zon].lake === 'f' ? 1.1 : 1)));
+// 1.2: Guldrullen (köp) säljer all fisk för dubbelt. Veckans topplista räknar utan den, så att den inte går att köpa.
+export const guldFaktor = () => (owns('guldrulle') ? 2 : 1);
+export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1) * (save.bod >= 1 && ZONE[f.zon].lake === 'f' ? 1.1 : 1) * guldFaktor()));
 export const fmtKg = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 1 : 2).replace('.', DEC) + ' kg' : g + ' g');
 
 // ---------- vilken fisk nappar ----------
@@ -168,7 +170,7 @@ export function veckaSalj(v) { const w = veckaNr(); if (save.vecka?.v !== w) sav
 export const veckaMynt = () => (save.vecka?.v === veckaNr() ? save.vecka.n : 0);
 export function sellAll() {
   const v = bucketValue(); if (!v) return 0;
-  save.coins += v; save.bucket = []; veckaSalj(v); questEvent('salj', v); stat('salt', v); persist();
+  save.coins += v; save.bucket = []; veckaSalj(Math.round(v / guldFaktor())); questEvent('salj', v); stat('salt', v); persist();
   return v;
 }
 
@@ -184,7 +186,7 @@ export function smokeStart(now = Date.now()) {
 }
 export const smokeReady = (now = Date.now()) => !!save.smoker && now >= save.smoker.klar;
 export const smokeValue = () => (save.smoker ? save.smoker.fisk.reduce((a, [i, g]) => a + priceFor(FISKAR[i], g, true), 0) : 0);
-export function smokeCollect(now = Date.now()) { if (!smokeReady(now)) return 0; const v = smokeValue(); save.coins += v; save.smoker = null; veckaSalj(v); questEvent('salj', v); stat('salt', v); persist(); return v; }
+export function smokeCollect(now = Date.now()) { if (!smokeReady(now)) return 0; const v = smokeValue(); save.coins += v; save.smoker = null; veckaSalj(Math.round(v / guldFaktor())); questEvent('salj', v); stat('salt', v); persist(); return v; }
 
 // ---------- hålen och saxarna ----------
 export const SLOTS = 5;

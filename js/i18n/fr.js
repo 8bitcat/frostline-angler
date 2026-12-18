@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "Quelle prise !",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Le pack de départ te donne la tarière en fer, une brimbale en plus et 500 pièces.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Le seau de pièces donne 2 000 pièces pour tarière, appâts et cabane.",
+    "Guldrullen": "Moulinet doré",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Tous les poissons se vendent le double au kiosque, pour toujours",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Le moulinet doré est à toi : tous les poissons se vendent maintenant le double au kiosque.",
   },
   fisk: {
     abborre: 'Perche',

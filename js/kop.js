@@ -14,8 +14,10 @@ export const PRODUCTS = {
   fjordkort: { once: true, usd: '3.99 USD', name: 'Sjökort: Ishavsfjorden', desc: 'Öppnar Ishavsfjorden direkt med 20 nya arter', icon: 'iap_fjord', nytt: true },
   fjordpaket: { once: true, usd: '4.99 USD', coins: 3000, name: 'Fjordpaketet', desc: 'Isbrytarborren, Sillbiten och 3 000 mynt', icon: 'iap_fjordpaket', nytt: true },
   garderob: { once: true, usd: '2.99 USD', name: 'Garderoben', desc: 'Fyra mössor och Sälungen Pricken som följeslagare', icon: 'iap_garderob', nytt: true },
+  // 1.2: Guldrullen, all fisk säljs för dubbelt i kiosken (apprapporten p7)
+  guldrulle: { once: true, usd: '3.99 USD', name: 'Guldrullen', desc: 'All fisk säljs för dubbelt i kiosken, för alltid', icon: 'iap_guldrulle', nytt: true },
 };
-export const ORDER = ['polarnatt', 'fjordpaket', 'vedkamin', 'djupsjon', 'fjordkort', 'garderob', 'mynthink'];
+export const ORDER = ['polarnatt', 'guldrulle', 'fjordpaket', 'vedkamin', 'djupsjon', 'fjordkort', 'garderob', 'mynthink'];
 
 function read() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = read();

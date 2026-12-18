@@ -404,6 +404,9 @@ export default {
     "Vilken fångst!": "Tangkapan hebat!",
     "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Paket Awal memberimu Bor Besi, satu jebakan ekstra, dan 500 koin.",
     "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Ember Koin memberi 2.000 koin untuk bor, umpan, dan pondok yang lebih baik.",
+    "Guldrullen": "Gulungan Emas",
+    "All fisk säljs för dubbelt i kiosken, för alltid": "Semua ikan terjual dua kali lipat di kios, selamanya",
+    "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Gulungan Emas milikmu: semua ikan kini terjual dua kali lipat di kios.",
   },
   fisk: {
     abborre: "Ikan Perch",
