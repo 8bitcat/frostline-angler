@@ -73,6 +73,7 @@ const G = {
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
   goto(name, arg) {
     if (G.menus?.open && G.menus.open !== 'reward') G.menus.hide();
+    if (G.sceneName && G.sceneName !== name) sceneWipe = 0.32;   // ränder som öppnar sig över den nya bilden
     G.sceneName = name;
     if (name === 'map') G.scene = makeMap(G, arg);
     else G.scene = lake;
@@ -231,6 +232,7 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 // ---------- rita ----------
 let last = performance.now(), ambT = 14, aurWas = null, presT = 2;
 // flygande mynt (G.coinFx): coinSeen = saldot förra bildrutan, coinShown = det myntrutan visar medan mynten flyger
+let sceneWipe = 0;
 const coinsFx = []; let coinSeen = save.coins, coinShown = null, coinFrom = 0, coinTo = 0, coinPop = 0, coinN = 0, coinGot = 0;
 function drawCoins(ctx, dt) {
   if (!coinsFx.length && coinShown == null) { coinSeen = save.coins; return; }
@@ -273,6 +275,11 @@ function frame(now) {
   G.scene?.draw(ctx, dt);
   if (shk) ctx.translate(-shk, 0);
   const Fk = window.__fa?.F; if (Fk?.ph === 'fight') { if (Fk !== fightRef) { fightRef = Fk; fightMax = 0; } fightMax = Math.max(fightMax, Fk.T); }
+  if (sceneWipe > 0) {   // sjön ⇄ sjökortet: 8 px höga ränder i nattblått som krymper till ingenting
+    const k = sceneWipe / 0.32, hh = Math.ceil(8 * k * k);
+    ctx.fillStyle = '#1c1a30'; for (let y = 0; y < ui.H; y += 8) ctx.fillRect(0, y + ((8 - hh) >> 1), ui.W, hh);
+    sceneWipe -= dt;
+  }
   G.menus.draw(ctx, dt);
   drawCoins(ctx, dt);
   if (G.flash) {
