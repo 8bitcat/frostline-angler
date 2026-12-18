@@ -356,3 +356,8 @@ is som knakar», «flera ambient-slingor med ljud för livet ute på en isvak/ku
   bara «Visa», pausen pausar inte kampen, ett tryck på stranden mitt i kampen öppnar stugan och tappar fisken, och
   spelet syns nästan inte i App Store (104 visningar på tre dagar). Därför står namnbytet enligt NAMNVAL först. Ljudet
   bedömdes inte, eftersom omgång 2 görs i 1.1.2. Verktygen: `kontrolltorn\app\rapporter\_verktyg\frostline\`.
+
+- **2026-12-18 · rapporten genomförd (33/35).**
+  - OTA 1.1.5–1.1.9 släpptes efter inskicket av 1.2.
+  - Isfiskepasset (p6) är ett förbrukningsköp för 3.99 USD, samma prisnivå som Guldrullen. Den betalda raden gäller kalendermånaden och sakerna behålls för alltid. Köpet ligger som READY_TO_SUBMIT och knappen syns först när Apple har godkänt köpet. Rekommenderat val, eftersom det är ett nytt köp och inte ändrar priset på något som redan är ute.
+  - Kvar: p4 (eventen) och p5 (PPO). Båda kräver att 1.2 först är godkänd.
