@@ -91,7 +91,7 @@ export function makeLake(G) {
     const depth = L.WATER + 30 + (L.BOT - L.WATER - 70) * (0.35 + 0.5 * Math.random());
     const side = Math.random() < 0.5 ? -1 : 1;     // -1 = fisken kommer från vänster (tittar åt höger)
     F = { ph: 'sink', t0: time, f, g, T: 0.25, P: 0, slack: 0, spike: 0, depth, ly: L.holeY, wait: tut ? 1.2 : 1.2 + Math.random() * 3.2, tut,
-      side, fx: side < 0 ? -60 : ui.W + 60, fy: depth + (Math.random() * 30 - 15), dir: 1, arr: null };
+      side, fx: tut ? L.ax + 1 + side * 34 : side < 0 ? -60 : ui.W + 60, fy: depth + (Math.random() * 30 - 15), dir: 1, arr: null };   // i guiden kommer fisken nära
     play('sink');
     G.st8Once('forsta_kast');
     guide.done('fiska');
@@ -142,7 +142,9 @@ export function makeLake(G) {
       const hold = holding.on;
       F.T += (hold ? 0.42 + pull * 1.6 : -0.55 + pull * 0.6) * dt;
       F.T = Math.max(0, F.T);
-      if (hold && F.T >= 0.3 && F.T < 0.85) F.P += (0.22 + 0.05 * save.reel) / sf * dt * (F.T < 0.78 ? 1 : 0.5);
+      // små fiskar landas fort (6–10 s), tunga och sällsynta får ta tid; lite framsteg även strax under det gröna
+      const quick = 1.9 - 0.9 * Math.max(0, Math.min(1, Math.log(F.g / 300) / Math.log(2000 / 300))) - 0.15 * (F.f.rar - 1);   // under 300 g: snabbast, 2 kg och uppåt: som förut
+      if (hold && F.T >= 0.15 && F.T < 0.85) F.P += (0.22 + 0.05 * save.reel) * quick / sf * dt * (F.T < 0.3 ? 0.5 : F.T < 0.78 ? 1 : 0.5);
       else if (!hold) F.P = Math.max(0, F.P - 0.03 * dt);
       if (hold && Math.random() < dt * 8) play('reel');
       F.slack = F.T < 0.12 ? F.slack + dt : 0;
@@ -323,7 +325,7 @@ export function makeLake(G) {
 
   function drawFight(ctx, L) {
     const el = time - F.t0;
-    if (F.ph === 'wait' || F.ph === 'sink') text(ctx, t('Väntar på napp …'), ui.W >> 1, L.BOT - 14, { align: 'center', color: C.cream, outline: C.ink });
+    if (F.ph === 'wait' || F.ph === 'sink') text(ctx, t('Väntar på napp …'), ui.W >> 1, L.BOT - 20, { align: 'center', font: 'big', color: C.cream, outline: C.ink });
     if (F.ph === 'bite') {
       // NAPP! – fisken sitter på kroken. En stor knapp som «trycks» av sig själv visar att man ska hålla inne.
       text(ctx, t('NAPP!'), L.ax + 30, L.holeY - 34 - Math.round(Math.abs(Math.sin(time * 12)) * 3), { font: 'big', color: C.sun, outline: C.ink });

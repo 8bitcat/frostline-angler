@@ -20,7 +20,7 @@ await p.waitForTimeout(800);
 const res = [];
 for (let i = 0; i < N; i++) {
   await p.evaluate(() => { const M = window.__fa.G.menus; for (let j = 0; j < 9 && M.open; j++) M.hide(); window.__fa.lake.startFishing(); });   // en öppen ruta fryser kampen
-  let shot = false, maxT = 0, ph = '';
+  let shot = false, maxT = 0, ph = '', tF = 0;
   for (let k = 0; k < 600; k++) {
     const s = await p.evaluate(({ slarv }) => {
       const F = window.__fa.F; if (!F) return null;
@@ -29,9 +29,9 @@ for (let i = 0; i < N; i++) {
       return { ph: F.ph, T: F.T, P: F.P, f: F.f.id, g: F.g, why: F.why };
     }, { slarv });
     if (!s) break;
-    ph = s.ph; maxT = Math.max(maxT, s.T);
+    ph = s.ph; maxT = Math.max(maxT, s.T); if (s.ph === 'fight' && !tF) tF = Date.now();
     if (s.ph === 'fight' && s.P > 0.4 && !shot && i === 0) { await p.screenshot({ path: path.join(ROOT, 'shots/bot-kamp.png') }); shot = true; }
-    if (s.ph === 'landed' || s.ph === 'lost') { res.push({ ...s, maxT: +maxT.toFixed(2) }); }
+    if (s.ph === 'landed' || s.ph === 'lost') { res.push({ ...s, maxT: +maxT.toFixed(2), sek: tF ? ((Date.now() - tF) / 1000).toFixed(1) : '-' }); break; }
     await p.waitForTimeout(50);
   }
   await p.waitForTimeout(1500);
@@ -39,7 +39,7 @@ for (let i = 0; i < N; i++) {
 }
 const save = await p.evaluate(() => ({ coins: window.__fa.save.coins, caught: window.__fa.save.caught, bucket: window.__fa.save.bucket.length, arter: Object.keys(window.__fa.save.journal).length, guide: window.__fa.guide.current?.() }));
 const seen = new Map(); for (const r of res) seen.set(r.f + r.ph + r.g, r);
-console.log([...seen.values()].map((r) => `${r.ph.padEnd(6)} ${r.f.padEnd(14)} ${String(r.g).padStart(6)} g  maxT ${r.maxT}${r.why ? '  ' + r.why : ''}`).join('\n'));
+console.log([...seen.values()].map((r) => `${r.ph.padEnd(6)} ${r.f.padEnd(14)} ${String(r.g).padStart(6)} g  maxT ${r.maxT}  ${r.sek} s${r.why ? '  ' + r.why : ''}`).join('\n'));
 console.log('spara:', JSON.stringify(save));
 console.log(fel.length ? fel.join('\n') : 'inga fel');
 await b.close(); srv.close?.();
