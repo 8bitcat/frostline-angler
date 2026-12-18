@@ -438,6 +438,10 @@ export default {
     "En fisk var 8:e minut": "Ryba co 8 minut",
     "+10 % i kiosken": "+10% w kiosku",
     "Hittar mynt varje dag": "Codziennie znajduje monety",
+    "{0} har synts i {1}. Den nappar bara i {2}.": "{0} został zauważony! Strefa: {1}. Bierze tylko w tym miesiącu ({2}).",
+    "Månadens sägenfisk": "Legenda miesiąca",
+    "Månadens sägenfisk! Nappar bara i {0}.": "Legenda miesiąca! Bierze tylko w miesiącu: {0}.",
+    "Nappar bara i {0}.": "Bierze tylko w miesiącu: {0}.",
   },
   fisk: {
     abborre: 'Okoń', mort: 'Płoć', benloja: 'Ukleja', sarv: 'Wzdręga', gers: 'Jazgarz', elritsa: 'Strzebla',
@@ -472,6 +476,10 @@ export default {
     halleflundra: "Halibut",
     norrskenstorsk: "Dorsz zorzy",
     ishavshajen: "Rekin Arktyczny",
+    julabborre: "Okoń Gwiazdkowy",
+    midvinterlax: "Łosoś Przesilenia",
+    rosenroding: "Różany Golec",
+    islossgadda: "Szczupak Roztopów",
   },
   dagar: ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So'],
   namn: {

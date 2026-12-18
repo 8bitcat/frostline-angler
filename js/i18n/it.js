@@ -438,6 +438,10 @@ export default {
     "En fisk var 8:e minut": "Un pesce ogni 8 minuti",
     "+10 % i kiosken": "+10% al chiosco",
     "Hittar mynt varje dag": "Trova monete ogni giorno",
+    "{0} har synts i {1}. Den nappar bara i {2}.": "{0} è apparso! Zona: {1}. Abbocca solo a {2}.",
+    "Månadens sägenfisk": "Leggenda del mese",
+    "Månadens sägenfisk! Nappar bara i {0}.": "Leggenda del mese! Abbocca solo a {0}.",
+    "Nappar bara i {0}.": "Abbocca solo a {0}.",
   },
   fisk: {
     abborre: 'Persico',
@@ -520,6 +524,10 @@ export default {
     halleflundra: "Ippoglosso",
     norrskenstorsk: "Merluzzo boreale",
     ishavshajen: "Squalo Artico",
+    julabborre: "Persico di Natale",
+    midvinterlax: "Salmone del solstizio",
+    rosenroding: "Salmerino rosa",
+    islossgadda: "Luccio del disgelo",
   },
   dagar: ['Do', 'Lu', 'Ma', 'Me', 'Gi', 'Ve', 'Sa'],
   namn: {

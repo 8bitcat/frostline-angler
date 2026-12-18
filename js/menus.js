@@ -12,7 +12,7 @@ import {
   ZONES, ZONE, LAKES, zoneFish, speciesCount, lakeFish, zoneLock, BAITS, DRILLS, REELS, CABIN, nextCabin, buildCabin,
   upgradeInfo, buyUpgrade, sellAll, bucketValue, priceFor, fmtKg, starsFor, smokeStart, smokeReady, smokeValue,
   smokeCollect, SMOKE_MAX, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
-  BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish, vader, VADER,
+  BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish, vader, VADER, manadNu, manadNamn,
 } from './game.js';
 import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
@@ -187,6 +187,7 @@ export function makeMenus(G) {
         text(c, fit(j ? fishName(f) : '???', cw - 6, 'small'), cx + (cw >> 1), cy + 25, { font: 'small', align: 'center', color: j ? C.ink : C.grey });
         if (j) for (let k = 0; k < 3; k++) { if (k >= j.s) c.globalAlpha = 0.25; draw(c, 's_star', cx + (cw >> 1) - 13 + k * 9, cy + 32); c.globalAlpha = 1; }
         else if (f.natt === 'a') draw(c, 's_star', cx + (cw >> 1) - 4, cy + 32);
+        else if (f.man) draw(c, 's_crown', cx + (cw >> 1) - 4, cy + 32);
         ui.hit(cx, cy, cw, chh, () => { jsel = on ? null : f.i; play('page'); }, { sound: false });
       });
       ui.unclip(c);
@@ -202,6 +203,7 @@ export function makeMenus(G) {
         const bits = [];
         if (j) bits.push(t('Fångad {0} gånger, rekord {1}.', j.n, fmtKg(j.g)));
         if (f.bete > 1) bits.push(t('Bete: {0} eller bättre.', t(BAITS[f.bete].name)));
+        if (f.man) bits.push(f.man === manadNu() ? t('Månadens sägenfisk! Nappar bara i {0}.', manadNamn(f.man)) : t('Nappar bara i {0}.', manadNamn(f.man)));
         if (f.natt === 'a') bits.push(t('Nappar bara när norrskenet brinner.')); else if (f.natt === 'n') bits.push(t('Nappar på kvällen och natten.'));
         if (!j && !bits.length) bits.push(t('Nappar hela dagen här.'));
         para(c, bits.join(' '), p.x + 6, dy + 17, p.w - 12, { font: 'small', color: C.ink, lh: 8 });

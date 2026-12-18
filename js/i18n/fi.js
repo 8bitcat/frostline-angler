@@ -438,6 +438,10 @@ export default {
     "En fisk var 8:e minut": "Kala 8 minuutin välein",
     "+10 % i kiosken": "+10 % kioskilla",
     "Hittar mynt varje dag": "Löytää kolikoita päivittäin",
+    "{0} har synts i {1}. Den nappar bara i {2}.": "{0} on nähty! Alue: {1}. Nappaa vain tänä kuukautena ({2}).",
+    "Månadens sägenfisk": "Kuukauden tarukala",
+    "Månadens sägenfisk! Nappar bara i {0}.": "Kuukauden tarukala! Nappaa vain kuukautena: {0}.",
+    "Nappar bara i {0}.": "Nappaa vain kuukautena: {0}.",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',
@@ -472,6 +476,10 @@ export default {
     halleflundra: "Ruijanpallas",
     norrskenstorsk: "Revontuliturska",
     ishavshajen: "Napahai",
+    julabborre: "Jouluahven",
+    midvinterlax: "Keskitalven lohi",
+    rosenroding: "Ruusunieriä",
+    islossgadda: "Jäidenlähdön hauki",
   },
   dagar: ['Su', 'Ma', 'Ti', 'Ke', 'To', 'Pe', 'La'],
   namn: {

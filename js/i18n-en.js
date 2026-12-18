@@ -440,4 +440,8 @@ export const EN = {
   "En fisk var 8:e minut": "A fish every 8 minutes",
   "+10 % i kiosken": "+10% at the kiosk",
   "Hittar mynt varje dag": "Finds coins every day",
+  "{0} har synts i {1}. Den nappar bara i {2}.": "{0} has been seen in {1}. It only bites in {2}.",
+  "Månadens sägenfisk": "Legend of the Month",
+  "Månadens sägenfisk! Nappar bara i {0}.": "Legend of the Month! Only bites in {0}.",
+  "Nappar bara i {0}.": "Only bites in {0}.",
 };

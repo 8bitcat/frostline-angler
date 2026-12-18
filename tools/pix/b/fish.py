@@ -294,6 +294,19 @@ SPECIES = {
                      pat=[('speckle', dict(c='gs4', n=12)), ('gillslits', dict(c='gs4')), ('finedge', dict(c='a2')),
                           ('crown', dict(c='y3', c2='y1', c3='y4', big=True)),
                           ('glitter', dict(n=6, pal=['a1', 'n1', 'w1']))]),
+    # ---- månadens sägenfiskar (1.2, s5): nappar bara under sin månad
+    'julabborre': S('r5', 'r3', 'y1', 'g4', tail='g4', low='y3', sheen='r1', iris='y3', shade='r4', ink='r6',
+                    pat=[('bands', dict(n=5, c='g5')), ('finedge', dict(c='y3')), ('crown', dict(c='y3', c2='y1', c3='y4')),
+                         ('glitter', dict(n=8, pal=['y1', 'n1', 'r1']))]),
+    'midvinterlax': S('n8', 'n6', 'n2', 'p4', tail='p4', sheen='n1', iris='y2', shade='n7',
+                      pat=[('stars', dict(c='y1', c2='y2', n=6)), ('finedge', dict(c='y3')),
+                           ('crown', dict(c='y3', c2='y1', c3='y4'))]),
+    'rosenroding': S('pk3', 'pk2', 'pk1', 'r3', tail='r3', low='r2', sheen='n1', iris='y3', shade='pk3', ink='r6',
+                     pat=[('spots', dict(c='n1', n=8, rows=(.15, .55))), ('lowedge', dict(c='y1')),
+                          ('crown', dict(c='y3', c2='y1', c3='y4')), ('glitter', dict(n=6, pal=['pk1', 'n1', 'y1']))]),
+    'islossgadda': S('w5', 'w3', 'n1', 'g3', sheen='n1', iris='y3', shade='w4',
+                     pat=[('spots', dict(c='g2', n=12, rows=(.25, .75))), ('cracks', dict(c='w2', c2='n1')),
+                          ('crown', dict(c='y3', c2='y1', c3='y4', big=True)), ('finedge', dict(c='n1'))]),
 }
 
 
@@ -1422,7 +1435,7 @@ POST = {'bumps': q_bumps, 'moss': q_moss, 'crown': q_crown, 'crownsmall': q_crow
 # ------------------------------------------------------------------ bygg
 def build(put):
     lst = load_fish_list()
-    assert len(lst) == 80, len(lst)
+    assert len(lst) >= 84, len(lst)
     zones = {}
     for f in lst:
         assert f['id'] in SPECIES, f['id']

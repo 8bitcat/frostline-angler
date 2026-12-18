@@ -7,6 +7,7 @@
 // sällsynthet 1–5 (5 = sägenfisk), beteende = hur fisken drar i spänningsspelet (lugn ryck tung snabb vild),
 // bete = lägsta bete som fungerar (1 mask, 2 räka, 3 blänke, 4 glimmerjigg, 5 norrskensfluga, 6 sillbit),
 // natt: '' = alltid, n = bara på kvällen (18–06), a = bara när norrskenet brinner.
+// manad (1.2, s5): månadens sägenfisk nappar bara den månaden (1–12), varje år.
 const RADER = `
 abborre|Abborre|Perch|z1|perch|M|1|0.1|0.9|ryck|1|
 mort|Mört|Roach|z1|roach|S|1|0.05|0.4|lugn|1|
@@ -88,9 +89,13 @@ frostsej|Frostsej|Frost Saithe|z9|cod|L|3|2|10|snabb|5|
 halleflundra|Hälleflundra|Halibut|z9|flat|XL|4|10|40|tung|6|
 norrskenstorsk|Norrskenstorsk|Aurora Cod|z9|cod|L|4|3|12|vild|6|a
 ishavshajen|Ishavshajen|The Arctic Shark|z9|shark|XL|5|40|120|tung|6|a
+julabborre|Julabborren|The Yule Perch|z1|perch|L|5|1.5|4|vild|2||12
+midvinterlax|Midvinterlaxen|The Midwinter Salmon|z3|salmon|L|5|4|14|vild|3||1
+rosenroding|Rosenrödingen|The Rose Char|z2|char|L|5|2|7|snabb|2||2
+islossgadda|Islossningsgäddan|The Thaw Pike|z1|pike|XL|5|6|20|tung|3||3
 `;
 export const FISKAR = RADER.trim().split('\n').map((r, i) => {
-  const [id, sv, en, zon, form, stl, rar, kmin, kmax, typ, bete, natt] = r.split('|');
-  return { i, id, sv, en, zon, form, stl, rar: +rar, kmin: +kmin, kmax: +kmax, typ, bete: +bete, natt: natt || '' };
+  const [id, sv, en, zon, form, stl, rar, kmin, kmax, typ, bete, natt, man] = r.split('|');
+  return { i, id, sv, en, zon, form, stl, rar: +rar, kmin: +kmin, kmax: +kmax, typ, bete: +bete, natt: natt || '', man: +man || 0 };
 });
 export const FISK = Object.fromEntries(FISKAR.map((f) => [f.id, f]));

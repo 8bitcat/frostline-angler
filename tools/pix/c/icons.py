@@ -1140,6 +1140,7 @@ SMALL = {
     's_clock': [".www.", "wwkws", "wwkks", "wwwws", ".sss."],
     's_streak': ["..r..", ".rYr.", "rYlYr", "rYYYR", ".RRR."],
     's_line': ["..s.", "..s.", "..V.", "V.V.", ".VV."],
+    's_crown': ["y.y.y", "yYlYy", "YYYYY", "oooo."],   # 1.2: månadens sägenfisk i journalen
 }
 
 

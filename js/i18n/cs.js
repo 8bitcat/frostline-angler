@@ -438,6 +438,10 @@ export default {
     "En fisk var 8:e minut": "Ryba každých 8 minut",
     "+10 % i kiosken": "+10 % v kiosku",
     "Hittar mynt varje dag": "Denně najde mince",
+    "{0} har synts i {1}. Den nappar bara i {2}.": "{0} byl spatřen! Oblast: {1}. Bere jen tento měsíc ({2}).",
+    "Månadens sägenfisk": "Legenda měsíce",
+    "Månadens sägenfisk! Nappar bara i {0}.": "Legenda měsíce! Bere jen v měsíci: {0}.",
+    "Nappar bara i {0}.": "Bere jen v měsíci: {0}.",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',
@@ -472,6 +476,10 @@ export default {
     halleflundra: "Halibut",
     norrskenstorsk: "Zářivá treska",
     ishavshajen: "Arktický žralok",
+    julabborre: "Vánoční okoun",
+    midvinterlax: "Slunovratový losos",
+    rosenroding: "Růžový siven",
+    islossgadda: "Štika tání",
   },
   dagar: ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'],
   namn: {

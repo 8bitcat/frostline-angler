@@ -20,7 +20,7 @@ export const stat = (k, n = 1) => { const s = st(); s[k] = (s[k] | 0) + n; persi
 
 const maxG = () => Object.values(save.journal || {}).reduce((a, j) => Math.max(a, j.g | 0), 0);
 const treStj = () => FISKAR.filter((f) => (save.journal[f.id]?.s | 0) >= 3).length;
-const sagen = () => FISKAR.filter((f) => f.rar === 5 && save.journal[f.id]).length;
+const sagen = () => FISKAR.filter((f) => f.rar === 5 && !f.man && save.journal[f.id]).length;   // månadens sägenfiskar räknas inte (1.2)
 const fjordArter = () => FISKAR.filter((f) => ZONE[f.zon]?.lake === 'f' && save.journal[f.id]).length;
 const zoner = () => ZONES.filter((z) => zoneOpen(z.id)).length;
 

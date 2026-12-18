@@ -10,7 +10,7 @@ import { save, persist, isNew } from './state.js';
 import { FISKAR } from './fiskar.js';
 import {
   addCatch, newSpeciesBonus, collectLines, waiting, ZONES, zoneOpen, ZONE, speciesCount, lakeFish, dayNo, fmtKg,
-  auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS, vader, VADER,
+  auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS, vader, VADER, manadensFisk, manadNamn,
 } from './game.js';
 import { eventInit, eventCatch } from './handelse.js';
 import { GC, gcLogin, gcScore, gcAchieve } from './gamecenter.js';
@@ -337,7 +337,10 @@ function frame(now) {
       const hj = !nya.length && save.tut?.kiosk ? foljeslagareTick(1, lake.fishing) : null;
       if (hj?.typ === 'katt') { lake.hopPet?.(); play('flop'); lake.say?.(hj.ny ? t('Morris kom med en ny art: {0}!', fishName(hj.f)) : t('Morris kom med {0} från isen!', fishName(hj.f)), 3.5, () => G.menus.show('kiosk')); }
       else if (hj?.typ === 'sal') { lake.hopPet?.(); play('coins'); G.coinFx?.(); lake.say?.(t('Pricken hittade {0} mynt på isen!', hj.n), 3.5); }
-      if (!nya.length && save.tut?.kiosk && save.vaderSagt !== dayNo()) { save.vaderSagt = dayNo(); persist(); const v = vader(); lake.say?.(t('Väder i dag: {0}', t(VADER[v].namn)) + '. ' + t(VADER[v].text), 4.5); }
+      // månadens sägenfisk (s5): en ruta första gången man står på sjön varje månad
+      const mf = !nya.length && save.tut?.kiosk ? manadensFisk() : null, mk = mf && new Date().getFullYear() + '-' + mf.man;
+      if (mf && save.manSagt !== mk) { save.manSagt = mk; persist(); G.st8('manadens_fisk_visad'); G.menus.reward({ fish: mf, title: t('Månadens sägenfisk'), text: t('{0} har synts i {1}. Den nappar bara i {2}.', fishName(mf), t(ZONE[mf.zon].name), manadNamn(mf.man)), go: () => G.goto('map', mf.zon) }); }
+      else if (!nya.length && save.tut?.kiosk && save.vaderSagt !== dayNo()) { save.vaderSagt = dayNo(); persist(); const v = vader(); lake.say?.(t('Väder i dag: {0}', t(VADER[v].namn)) + '. ' + t(VADER[v].text), 4.5); }
       if (nya.length) { play('coins'); lake.say?.(nya.length > 1 ? t('{0} nya prestationer! Tryck här för att hämta mynten.', nya.length) : t('Ny prestation! Tryck här för att hämta mynten.'), 5, () => G.menus.show('pres')); }
     }
   }

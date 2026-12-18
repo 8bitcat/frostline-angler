@@ -660,6 +660,13 @@
    "frames": 1,
    "fps": 1
   },
+  "s_crown": {
+   "file": "icons/s_crown.png",
+   "w": 8,
+   "h": 8,
+   "frames": 1,
+   "fps": 1
+  },
   "s_line": {
    "file": "icons/s_line.png",
    "w": 8,

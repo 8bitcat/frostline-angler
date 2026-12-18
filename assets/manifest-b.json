@@ -470,6 +470,13 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_islossgadda": {
+   "file": "fish/fish_islossgadda.png",
+   "w": 40,
+   "h": 16,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_isogat": {
    "file": "fish/fish_isogat.png",
    "w": 32,
@@ -479,6 +486,13 @@
   },
   "fish_jarngos": {
    "file": "fish/fish_jarngos.png",
+   "w": 32,
+   "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_julabborre": {
+   "file": "fish/fish_julabborre.png",
    "w": 32,
    "h": 12,
    "frames": 2,
@@ -565,6 +579,13 @@
    "file": "fish/fish_manabborre.png",
    "w": 24,
    "h": 10,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_midvinterlax": {
+   "file": "fish/fish_midvinterlax.png",
+   "w": 32,
+   "h": 12,
    "frames": 2,
    "fps": 4
   },
@@ -663,6 +684,13 @@
    "file": "fish/fish_rodspatta.png",
    "w": 24,
    "h": 10,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_rosenroding": {
+   "file": "fish/fish_rosenroding.png",
+   "w": 32,
+   "h": 12,
    "frames": 2,
    "fps": 4
   },
