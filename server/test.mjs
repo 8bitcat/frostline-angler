@@ -63,7 +63,7 @@ try {
   check((await post('/dagens', { id: A.id, dag: DAG + 2, t: 100, h: 0, s: 3 })).fel === 'dag', 'dagens: framtida dag nekas');
   check((await post('/dagens', { id: A.id, dag: DAG, t: 3, h: 0, s: 3 })).fel === 'resultat', 'dagens: 3 gram nekas');
   check((await post('/dagens', { id: A.id, dag: DAG, t: 100, h: 0, s: 4 })).fel === 'resultat', 'dagens: 4 stjärnor nekas');
-  check((await post('/dagens', { id: A.id, dag: DAG, t: 500, h: 60, s: 1 })).fel === 'resultat', 'dagens: okänd art nekas');
+  check((await post('/dagens', { id: A.id, dag: DAG, t: 500, h: 9999, s: 1 })).fel === 'resultat', 'dagens: okänd art nekas');
   r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG - 1, t: 4210, h: 18, s: 2 });
   check(r.ok && r.plats === 1 && r.ny === true, 'dagens: A fiskar i går, plats 1');
   check(r.push.length === 1 && r.push[0].kod === C.kod && /^.+ drog just upp en .+ på 4,21 kg\. Kan du slå det\?$/.test(r.push[0].text) && r.push[0].text.startsWith(namnText(A.namn, 'sv')), `dagens: bara C får push (natt hos B): «${r.push?.[0]?.text}»`);
@@ -88,6 +88,24 @@ try {
   check(lika(r.vanner[0], { kod: C.kod, namn: C.namn, inne: true, dagens: { t: 2500, h: 0, s: 3 }, svit: 1 }), 'vanner: raden har kod, namn, inne, dagens och svit');
   r = await post('/vanner', { id: B.id, dag: DAG + 1 });
   check(r.vanner.length === 2 && r.vanner.every((v) => v.dagens === null) && r.vanner.find((v) => v.kod === A.kod).svit === 2 && r.svit === 1, 'vanner i morgon: ingen har fiskat, sviten räknas från i går (A 2, B 1)');
+
+  // ---------- helgtävlingen (1.2): nr = lördagens dagnummer, bästa per helg ----------
+  const NR = [DAG - 2, DAG - 1, DAG, DAG + 1].find((n) => ((n % 7) + 7) % 7 === 4);
+  check((await post('/helg', { id: A.id, nr: DAG + 8, t: 1000, h: 0 })).fel === 'helg', 'helg: en helg långt fram nekas');
+  check((await post('/helg', { id: A.id, nr: [DAG - 2, DAG - 1, DAG, DAG + 1].find((n) => n !== NR), t: 1000, h: 0 })).fel === 'helg', 'helg: en vardag nekas');
+  if (NR != null) {
+    check((await post('/helg', { id: A.id, nr: NR, t: 1000, h: 9999 })).fel === 'resultat', 'helg: okänd art nekas');
+    r = await post('/helg', { id: A.id, nr: NR, t: 1200, h: 0 });
+    check(r.ok && r.plats === 1 && lika(r.helg, { t: 1200, h: 0 }), 'helg: A 1,2 kg → plats 1');
+    r = await post('/helg', { id: C.id, nr: NR, t: 3000, h: 18 });
+    check(r.ok && r.plats === 1, 'helg: C 3 kg → plats 1');
+    r = await post('/helg', { id: A.id, nr: NR, t: 900, h: 0 });
+    check(r.ok && r.plats === 2 && r.helg.t === 1200, 'helg: A:s mindre fisk ändrar inget, plats 2 efter C');
+    r = await post('/vanner', { id: A.id, dag: DAG, helg: NR });
+    check(r.ok && lika(r.helg, { t: 1200, h: 0 }) && lika(r.vanner.find((v) => v.kod === C.kod).helg, { t: 3000, h: 18 }) && r.vanner.find((v) => v.kod === B.kod).helg === null, 'vanner med helg: egen och vännernas helgfisk');
+  } else console.log('(ingen helg nära i dag – bara felen provas)');
+  r = await post('/vanner', { id: A.id, dag: DAG });
+  check(r.ok && !('helg' in r) && r.vanner.every((v) => !('helg' in v)), 'vanner utan helg: som förr (gamla appar)');
 
   // ---------- ta bort vän ----------
   check((await post('/bort', { id: A.id, kod: B.kod })).ok, 'bort: A tar bort B');

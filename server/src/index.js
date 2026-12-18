@@ -13,7 +13,9 @@
 //   POST /dagens {id, dag, t, h, s}        → t = vikten i gram, h = artens nummer i js/fiskar.js, s = stjärnor. Sparar
 //                                            dagens största fisk (dag = dagar sedan 2026-12-01, bara dagens ±1); den första
 //                                            fisken för dagen pushar vännerna som inte fiskat än. Svar {ok, plats, ny, dagens}
-//   POST /vanner {id, dag}                 → {ok, kod, namn, dagens, svit, vanner: [{kod, namn, inne, dagens, svit}]}
+//   POST /vanner {id, dag, helg?}          → {ok, kod, namn, dagens, svit, helg?, vanner: [{kod, namn, inne, dagens, svit, helg?}]}
+//   POST /helg {id, nr, t, h}              → helgtävlingen (1.2): nr = dagnumret för helgens lördag, t = tyngsta fisken (gram),
+//                                            h = arten. Sparar den bästa per helg. Svar {ok, plats, helg: {t, h}}
 //   POST /token {token, lang, tz, on, id?} → som förr: sparar bara pushkoden (med id: samma som /hej)
 //   POST /av {token}                       → tar bort pushkoden
 //   GET  /                                 → {ok, tjanst, spelare, koder}
@@ -76,6 +78,8 @@ const lokalDag = (nu, tz) => Math.floor((nu - (tz || 0) * 60000 - EPOK) / DAG);
 const dagNu = (nu) => Math.floor((nu - EPOK) / DAG);
 const vaken = (nu, tz) => { const h = lokalTimme(nu, tz); return h >= 8 && h < 21; };   // aldrig push 21–08
 const hel = (v) => (typeof v === 'number' && Number.isInteger(v) ? v : (typeof v === 'string' && /^-?\d{1,9}$/.test(v) ? +v : NaN));
+// helgtävlingens nummer: en lördag (dag 0 = tisdag 2026-12-01, så lördag = 4 mod 7) från i förrgår till i morgon (tidszoner)
+const helgOk = (nr, nu) => Number.isInteger(nr) && ((nr % 7) + 7) % 7 === 4 && nr >= dagNu(nu) - 2 && nr <= dagNu(nu) + 1;
 const klampTz = (v) => Math.max(-840, Math.min(720, Math.round(+v || 0)));
 
 // ---------- APNs (samma upplägg som Santa Surfer, Knuffrakan och Earn Your Time) ----------
@@ -226,10 +230,18 @@ export default {
       else ctx.waitUntil(skickaVanpush(env, r.push));
       return svar(ut);
     }
+    if (stig === '/helg') {
+      const nr = hel(d.nr), t = hel(d.t), h = hel(d.h);
+      if (!helgOk(nr, nu)) return svar({ ok: false, fel: 'helg' });
+      if (!(t >= 5 && t <= 200000 && h >= 0 && h < FISKAR.length)) return svar({ ok: false, fel: 'resultat' });
+      const r = await hub.helg(id, nr, t, h, nu);
+      return svar({ ok: true, plats: r.plats, helg: r.helg });
+    }
     if (stig === '/vanner') {
       let dag = hel(d.dag);
       if (!(Math.abs(dag - dagNu(nu)) <= 1)) dag = dagNu(nu);
-      return svar({ ok: true, ...(await hub.vanner(id, dag, nu)) });
+      const nr = d.helg == null ? null : hel(d.helg);
+      return svar({ ok: true, ...(await hub.vanner(id, dag, nu, helgOk(nr, nu) ? nr : null)) });
     }
     return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
@@ -242,6 +254,7 @@ export default {
 //          En pushkod utan spelare (gamla /token) ligger som en rad med id 'tok:<koden>' och kod NULL.
 // vanner   a, b – båda riktningarna sparas (a→b och b→a)
 // dagens   id, dag, t (gram), h (art), s (stjärnor) – dagens största fisk
+// helg     id, nr (lördagens dagnummer), t (gram), h (art) – helgtävlingens tyngsta fisk (1.2)
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -252,7 +265,8 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS dagens (id TEXT NOT NULL, dag INTEGER NOT NULL, t INTEGER NOT NULL, h INTEGER NOT NULL, s INTEGER NOT NULL, PRIMARY KEY (id, dag));
-      CREATE INDEX IF NOT EXISTS dagens_dag ON dagens (dag);`);
+      CREATE INDEX IF NOT EXISTS dagens_dag ON dagens (dag);
+      CREATE TABLE IF NOT EXISTS helg (id TEXT NOT NULL, nr INTEGER NOT NULL, t INTEGER NOT NULL, h INTEGER NOT NULL, PRIMARY KEY (id, nr));`);
     // 1.1: kolumnen nyvarld (när «Ny värld öppen!» skickades) – läggs till en gång
     if (!this.alla("SELECT name FROM pragma_table_info('spelare') WHERE name = 'nyvarld'").length) this.sql.exec('ALTER TABLE spelare ADD COLUMN nyvarld INTEGER');
     // timjobbet: larmet sätts första gången hubben vaknar och ställer sedan om sig självt
@@ -332,6 +346,7 @@ export class Hub extends DurableObject {
   // timjobbets städning: vi sparar inte mer än funktionen kräver
   stada(nu) {
     this.sql.exec('DELETE FROM dagens WHERE dag < ?', dagNu(nu) - SPARA_DAGENS);
+    this.sql.exec('DELETE FROM helg WHERE nr < ?', dagNu(nu) - SPARA_DAGENS);
     this.sql.exec('DELETE FROM spelare WHERE kod IS NULL AND sedd < ?', nu - SLUTA - 7 * DAG);   // lösa pushkoder
     const gamla = this.alla('SELECT id FROM spelare WHERE sedd < ? LIMIT 500', nu - GLOM_SPELARE).map((r) => r.id);
     this.tabort(gamla, []);
@@ -343,6 +358,7 @@ export class Hub extends DurableObject {
       n += this.en('SELECT COUNT(*) AS n FROM spelare WHERE id = ?', i).n;
       this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', i, i);
       this.sql.exec('DELETE FROM dagens WHERE id = ?', i);
+      this.sql.exec('DELETE FROM helg WHERE id = ?', i);
       this.sql.exec('DELETE FROM spelare WHERE id = ?', i);
     }
     for (const t of tokens) {
@@ -407,12 +423,24 @@ export class Hub extends DurableObject {
     while (dagar.has(d)) { n++; d--; }
     return n;
   }
-  vanner(id, dag, nu) {
+  // ---------- helgtävlingen (1.2) ----------
+  helg(id, nr, t, h, nu) {
+    this.finns(id, nu);
+    let rad = this.en('SELECT t, h FROM helg WHERE id = ? AND nr = ?', id, nr);
+    if (!rad) { this.sql.exec('INSERT INTO helg (id, nr, t, h) VALUES (?, ?, ?, ?)', id, nr, t, h); rad = { t, h }; }
+    else if (t > rad.t) { this.sql.exec('UPDATE helg SET t = ?, h = ? WHERE id = ? AND nr = ?', t, h, id, nr); rad = { t, h }; }
+    const plats = 1 + this.en('SELECT COUNT(*) AS n FROM vanner v JOIN helg g ON g.id = v.b WHERE v.a = ? AND g.nr = ? AND g.t > ?', id, nr, rad.t).n;
+    return { plats, helg: rad };
+  }
+  vanner(id, dag, nu, nr = null) {
     const jag = this.finns(id, nu);
     const lista = this.alla(`SELECT s.id, s.kod, s.sedd, d.t, d.h, d.s FROM vanner v JOIN spelare s ON s.id = v.b
       LEFT JOIN dagens d ON d.id = s.id AND d.dag = ? WHERE v.a = ?`, dag, id)
-      .map((r) => ({ kod: r.kod, namn: namnAvKod(r.kod), inne: nu - r.sedd < INNE, dagens: r.t == null ? null : { t: r.t, h: r.h, s: r.s }, svit: this.svit(r.id, dag) }))
+      .map((r) => ({ kod: r.kod, namn: namnAvKod(r.kod), inne: nu - r.sedd < INNE, dagens: r.t == null ? null : { t: r.t, h: r.h, s: r.s }, svit: this.svit(r.id, dag),
+        ...(nr == null ? {} : { helg: this.en('SELECT t, h FROM helg WHERE id = ? AND nr = ?', r.id, nr) || null }) }))
       .sort((x, y) => (x.dagens && y.dagens ? y.dagens.t - x.dagens.t : (x.dagens ? -1 : y.dagens ? 1 : y.svit - x.svit)) || (x.kod < y.kod ? -1 : 1));
-    return { kod: jag.kod, namn: namnAvKod(jag.kod), dagens: this.en('SELECT t, h, s FROM dagens WHERE id = ? AND dag = ?', id, dag), svit: this.svit(id, dag), vanner: lista };
+    const ut = { kod: jag.kod, namn: namnAvKod(jag.kod), dagens: this.en('SELECT t, h, s FROM dagens WHERE id = ? AND dag = ?', id, dag), svit: this.svit(id, dag), vanner: lista };
+    if (nr != null) ut.helg = this.en('SELECT t, h FROM helg WHERE id = ? AND nr = ?', id, nr) || null;
+    return ut;
   }
 }
