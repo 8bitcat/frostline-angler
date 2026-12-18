@@ -1,18 +1,22 @@
-# Frostline Angler – överlämning (2026-12-16 kväll, miljöslingorna)
+# Frostline Angler – överlämning (2026-12-18, ljudeffekterna omgång 2)
 
-Stängd 16 dec kl. 23:xx. Ljudrättningen (status 0 på iPhone) är ute i 1.0.3, Carls ljudval (ny `sprattel`) i
-**1.0.4 «Nya ljud»**, och miljöslingorna (Carls «Ja, lägg in» 22:21) i **1.0.5 «Miljöljud»** (se «Miljöslingorna» nedan).
-1.1 var fortfarande WAITING_FOR_REVIEW kl. 23. Det som är kvar väntar på att 1.1 godkänns:
+18 dec: 1.1 är godkänd (READY_FOR_SALE). v1.1 är mergad till master (7be9a0c), och **master är nu enda grenen**.
+Självuppdateringarna skrivs till `version-1.1.json`. `version.json` står kvar på 1.0.5 för 1.0-apparna, och
+`app/paket.mjs` tar aldrig bort paketen som de två filerna pekar på.
 
-1. Kolla läget: `node app/tools/asc-app.mjs inskick` (1.1 ska stå som APPROVED / READY_FOR_SALE).
-2. Merga v1.1 till master. Stasha först `app/ios/App/App/capacitor.config.json` och `app/ios/App/App/public/`.
-   Vid krock: **behåll 1.1.0 i js/config.js och masters version.json 1.0.5** (BESLUT.md: behåll båda sidorna).
-   Miljöslingorna finns på båda grenarna (master c05c13e/32f0bf7, v1.1 5ea867f/85b0350). Krockar js/map.js: behåll
-   v1.1:s karta med `music('meny', { sky: skyNow() })`.
-3. Kör `npm test`. Den tar med `tools/ljud-status0.mjs` (`m_natt` får saknas) och `tools/miljo-prov.mjs`.
-4. `node tools/slapp.mjs 1.1.1 "Ljudet spelas nu på iPhone"` med 8bitcat-token (se «Att tänka på»). Kolla sedan
-   att Pages version-1.1.json har 1.1.1 och att zip-filens sha256 stämmer.
-5. Därefter steg 2–4 under «Efter att 1.1 är godkänd»: NY_VARLD, eventet «Fjorden öppnar» och PPO-testet.
+- **1.1.1** (6c50538) «Ljudet spelas nu på iPhone»: dagens ljud till 1.1-appen, eftersom bygge 3 inte hade något.
+- **1.1.2** (47bcc65) «Nya ljudeffekter»: alla effekter omgjorda med Stable Audio (3–6 tagningar, bästa vald med CLAP),
+  med jämna nivåer. Där ingår också apprapportens u1, u2, m5, m6 och p2 (sessionen lovely-seal). Detaljerna står i
+  BESLUT.md «Ljudeffekterna omgång 2», och skripten ligger i `tools/ljud/`.
+- **Apprapportens förslag** (Carl: «genomför allt») byggs av sessionen som gjorde rapporten, i Carls ordning.
+- **Släpp när någon annan har osparade ändringar i mappen:** släpp från en egen worktree på master-commiten
+  (`git worktree add -b rel/x ../frostline-rel master`, junction till node_modules, sedan slapp med
+  `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=push.default GIT_CONFIG_VALUE_0=upstream` och `-u origin/master`), eftersom
+  slapp bygger paketet ur arbetskatalogen och kör `git add -A`. Ta bort junctionerna med `rmdir` före
+  `git worktree remove`.
+- `capacitor.config.json` och `public/` ligger i `stash@{0}` («WIP v1.1 — capacitor-kopior»). Committa dem aldrig.
+- Kvar från listan nedan: NY_VARLD, eventet «Fjorden öppnar» (p4 i rapporten), PPO-testet (p5) och de 27
+  Game Center-prestationerna i nästa App Store-version.
 
 ## Läget
 
@@ -24,7 +28,9 @@ Stängd 16 dec kl. 23:xx. Ljudrättningen (status 0 på iPhone) är ute i 1.0.3,
 | OTA 1.0.3 (master, version.json) | Ute 16 dec (9f8170a + 7f18b56, tagg v1.0.3): «Ljudet spelas nu på iPhone». Capacitor svarar ljudfiler med status 0, och sound.js kastade bort dem. Pages serverar 1.0.3, sha256 91a10c83… stämmer |
 | OTA 1.0.4 (master, version.json) | Ute 16 dec 16:3x (a5c9922, tagg v1.0.4): «Nya ljud», ny `sprattel` av en riktig CC0-fiskinspelning. Pages serverar 1.0.4, sha256 8de350aa… stämmer |
 | OTA 1.0.5 (master, version.json) | Ute 16 dec 23:xx (615d20b, tagg v1.0.5): «Miljöljud», de fyra godkända slingorna. Pages serverar 1.0.5, sha256 34e7e7de… stämmer |
-| 1.1 bygge 3 (branchen v1.1) | Inskickad 15 dec 03:4x, inskick `e54de01d-3379-4218-bc6a-fe3a1950d568`, AFTER_APPROVAL, WAITING_FOR_REVIEW |
+| 1.1 bygge 3 | READY_FOR_SALE (inskick e54de01d), godkänd till 18 dec |
+| OTA 1.1.1 (master, version-1.1.json) | Ute 18 dec (6c50538): ljudet i 1.1-appen. sha256 e3fd2659… stämmer |
+| OTA 1.1.2 (master, version-1.1.json) | Ute 18 dec (47bcc65): nya ljudeffekter, jämna nivåer + rapporten u1/u2/m5/m6/p2. sha256 603e1c16… stämmer |
 
 Med i 1.1:
 - Drömgården-grafiken och den nya ikonen.
