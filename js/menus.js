@@ -649,15 +649,23 @@ export function makeMenus(G) {
     reward(c) {
       dim(c);
       const r = arg, w = 184, h = 136, [x, y] = center(w, h), el = time - t0;
+      // säljrutor (r.sell = köpets nyckel) går att stänga: ✕ och «Inte nu», och priset står på knappen
+      const nej = () => { G.st8('ruta_nej_' + r.sell); M.hide(); };
+      if (r.sell && !r.seen) { r.seen = 1; G.st8('ruta_visad_' + r.sell); }
       const p = panel(c, x, y, w, h, null, null, 'panel_knit');
       nine(c, 'panel_paper', x + 6, y + 6, w - 12, h - 12);
+      if (r.sell) roundButton(c, x + w - 19, y - 9, 'close', nej, { sound: 'close' });
       for (let i = 0; i < 6; i++) { const a = i * 1.05 + time * 0.8, rr = 34 + Math.sin(time * 2 + i) * 4; draw(c, 'fx_sparkle', x + w / 2 + Math.cos(a) * rr - 4, y + 34 + Math.sin(a) * 18 - 4, Math.floor(time * 6 + i)); }
       const bob = Math.round(Math.max(0, 1 - el * 3) * -10);
       if (r.fish) bigFish(c, r.fish, x + w / 2, y + 32 + bob, 2, Math.floor(time * 3));
       else icon(c, r.icon || 'gift', x + w / 2 - 8, y + 22 + bob);
       { const tf = tw(r.title, 'big') > w - 16 ? 'med' : 'big'; text(c, fit(r.title, w - 16, tf), x + w / 2, y + (tf === 'big' ? 52 : 55), { font: tf, align: 'center', color: C.ink }); }
       para(c, r.text || '', x + 12, y + 70, w - 24, { align: 'center', color: C.blue2 });
-      button(c, x + 40, y + h - 32, w - 80, 22, r.go ? t('Visa') : t('Fint!'), () => { M.hide(); r.go?.(); }, { font: 'med', color: 'yellow' });
+      if (r.sell) {
+        const bw = (w - 22) >> 1, pr = priceText(r.sell);
+        button(c, x + 8, y + h - 32, bw, 22, t('Inte nu'), nej, { color: 'cream', font: 'med', sound: 'close' });
+        button(c, x + 14 + bw, y + h - 32, bw, 22, pr ? t('Visa') + ' · ' + pr : t('Visa'), () => { M.hide(); r.go?.(); }, { font: 'med', color: 'yellow' });
+      } else button(c, x + 40, y + h - 32, w - 80, 22, r.go ? t('Visa') : t('Fint!'), () => { M.hide(); r.go?.(); }, { font: 'med', color: 'yellow' });
     },
   };
   M._ = { get arg() { return arg; }, fr };

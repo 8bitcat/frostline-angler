@@ -117,7 +117,7 @@ const G = {
     G.menus.show('collect', list);
     if (list.some((x) => x.ny)) play('newfish', { delay: 0.4 });
     // Vedkaminen erbjuds när fångsten har stått still vid taket
-    if (w.full && !owns('vedkamin') && !save.offered.vedkamin && save.sessions >= 2) { save.offered.vedkamin = 1; persist(); G.menus.reward({ icon: 'wood', title: t('Isboxen blev full'), text: t('Med Vedkaminen får saxarna fånga dubbelt så mycket medan du är borta.'), go: () => G.menus.show('shop', 'vedkamin') }); }
+    if (w.full && !owns('vedkamin') && !save.offered.vedkamin && save.sessions >= 2) { save.offered.vedkamin = 1; persist(); G.menus.reward({ icon: 'wood', title: t('Isboxen blev full'), text: t('Med Vedkaminen får saxarna fånga dubbelt så mycket medan du är borta.'), go: () => G.menus.show('shop', 'vedkamin'), sell: 'vedkamin' }); }
     G.checkUnlocks();
   },
   // nya zoner som öppnats (arter eller borr) och Djupsjöns erbjudande
@@ -135,9 +135,9 @@ const G = {
     }
     // 1.1: Ishavsfjorden lockar när Djupsjön är nästan full, och fjordpaketet när Djupsjön är nådd
     const nD = speciesCount(lakeFish('d')), totD = lakeFish('d').length;
-    if (nD >= Math.ceil(totD * 0.6) && !owns('fjordkort') && !zoneOpen('z7') && !save.offered.fjordkort) { save.offered.fjordkort = 1; persist(); G.menus.reward({ icon: 'iap_fjord', title: t('Ishavsfjorden lockar'), text: t('Sjökortet öppnar Ishavsfjorden direkt: 20 nya arter i havsisen.'), go: () => G.menus.show('shop', 'fjordkort') }); }
+    if (nD >= Math.ceil(totD * 0.6) && !owns('fjordkort') && !zoneOpen('z7') && !save.offered.fjordkort) { save.offered.fjordkort = 1; persist(); G.menus.reward({ icon: 'iap_fjord', title: t('Ishavsfjorden lockar'), text: t('Sjökortet öppnar Ishavsfjorden direkt: 20 nya arter i havsisen.'), go: () => G.menus.show('shop', 'fjordkort'), sell: 'fjordkort' }); }
     if (zoneOpen('z5') && !owns('fjordpaket') && !save.offered.fjordAt && save.sessions >= 3) { save.offered.fjordAt = Date.now(); persist(); G.st8Once('fjordpaket_visat'); }
-    if (nN >= Math.ceil(tot * 0.75) && !owns('djupsjon') && !zoneOpen('z5') && !save.offered.djupsjon) { save.offered.djupsjon = 1; persist(); G.menus.reward({ icon: 'chart', title: t('Djupsjön lockar'), text: t('Norrsjöns journal är nästan full. Sjökortet öppnar Djupsjön direkt.'), go: () => G.menus.show('shop', 'djupsjon') }); }
+    if (nN >= Math.ceil(tot * 0.75) && !owns('djupsjon') && !zoneOpen('z5') && !save.offered.djupsjon) { save.offered.djupsjon = 1; persist(); G.menus.reward({ icon: 'chart', title: t('Djupsjön lockar'), text: t('Norrsjöns journal är nästan full. Sjökortet öppnar Djupsjön direkt.'), go: () => G.menus.show('shop', 'djupsjon'), sell: 'djupsjon' }); }
   },
   onBought(k) {
     if (k === 'polarnatt') G.menus.reward({ icon: 'polar', title: t('Tack!'), text: t('Järnborren, en extra sax och 500 mynt är dina.') });
@@ -172,7 +172,7 @@ const G = {
     if (owns('polarnatt') || save.offered.starterAt || save.sessions < 3) return;
     save.offered.starterAt = Date.now(); persist();
     G.st8Once('startpaket_visat');
-    G.menus.reward({ icon: 'polar', title: t('Startpaket Polarnatt'), text: t('Järnborr, en extra sax och 500 mynt. Finns i kiosken i 72 timmar.'), go: () => G.menus.show('shop', 'polarnatt') });
+    G.menus.reward({ icon: 'polar', title: t('Startpaket Polarnatt'), text: t('Järnborr, en extra sax och 500 mynt. Finns i kiosken i 72 timmar.'), go: () => G.menus.show('shop', 'polarnatt'), sell: 'polarnatt' });
   },
   coinFx() {},
   shareToday() {
