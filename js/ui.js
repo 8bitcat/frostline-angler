@@ -129,6 +129,7 @@ export const ui = {
   find(px, py) { for (let i = regions.length - 1; i >= 0; i--) { const r = regions[i]; if (px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h) return r; } return null; },
   pointerDown(px, py) { down = ui.find(px, py); return down; },
   tap(px, py) {
+    ui.lastTap = [px, py];                      // var fingret var (mynten flyger därifrån)
     const r = ui.find(px, py);
     if (!r) return false;
     if (r.opt.sound !== false && !r.opt.block) play(r.opt.sound || 'click');

@@ -195,7 +195,7 @@ export function makeMenus(G) {
       text(c, save.bucket.length === 1 ? t('1 fisk i hinken') : t('{0} fiskar i hinken', save.bucket.length), p.x + 50, p.y + 7, { color: C.ink });
       icon(c, 'coin', p.x + 48, p.y + 15); text(c, fmtNum(save.coins), p.x + 66, p.y + 20, { color: C.gold });
       if (v) guide.kioskHint(c, p.x + 48, p.y + 30, p.w - 52, 22);
-      button(c, p.x + 48, p.y + 30, p.w - 52, 22, v ? t('Sälj allt: +{0}', fmtNum(v)) : t('Hinken är tom'), () => { const k = sellAll(); if (k) { play('coins'); say(t('+{0} mynt!', fmtNum(k))); guide.done('kiosk'); G.st8Once?.('forsta_salj'); G.coinFx?.(); } }, { color: 'yellow', icon: 'sell', disabled: !v, sound: v ? 'click' : false });
+      button(c, p.x + 48, p.y + 30, p.w - 52, 22, v ? t('Sälj allt: +{0}', fmtNum(v)) : t('Hinken är tom'), () => { const k = sellAll(); if (k) { play('coins'); G.coinFx?.(); say(t('+{0} mynt!', fmtNum(k))); guide.done('kiosk'); G.st8Once?.('forsta_salj'); } }, { color: 'yellow', icon: 'sell', disabled: !v, sound: v ? 'click' : false });
       let yy = p.y + 60;
       const listTop = yy, listH = p.y + p.h - listTop - 18;
       // listan (rullar): rökeriet, startpaketet, uppgraderingarna
@@ -215,7 +215,7 @@ export function makeMenus(G) {
           icon(c, 'smoke', p.x + 4, ry + 4);
           const now = Date.now();
           if (!save.smoker) { text(c, t('Rökeriet'), p.x + 24, ry + 5, { color: C.ink }); para(c, t('Röker de {0} bästa fiskarna i hinken på en timme. Dubbelt pris.', SMOKE_MAX), p.x + 24, ry + 16, p.w - 84, { font: 'small', color: C.blue2, lh: 8 }); button(c, p.x + p.w - 56, ry + 12, 52, 20, t('Röka'), () => { const n = smokeStart(); if (n) { play('smoke'); say(t('{0} fiskar i rökeriet.', n)); } else say(t('Hinken är tom.')); }, { color: 'green', font: 'med', disabled: !save.bucket.length }); }
-          else if (smokeReady(now)) { text(c, t('Den rökta fisken är klar!'), p.x + 24, ry + 5, { color: C.ink }); button(c, p.x + 24, ry + 17, p.w - 28, 20, t('Sälj rökt fisk: +{0}', fmtNum(smokeValue())), () => { const k = smokeCollect(); if (k) { play('coins'); say(t('+{0} mynt!', fmtNum(k))); } }, { color: 'yellow', icon: 'coin', font: 'med' }); }
+          else if (smokeReady(now)) { text(c, t('Den rökta fisken är klar!'), p.x + 24, ry + 5, { color: C.ink }); button(c, p.x + 24, ry + 17, p.w - 28, 20, t('Sälj rökt fisk: +{0}', fmtNum(smokeValue())), () => { const k = smokeCollect(); if (k) { play('coins'); G.coinFx?.(); say(t('+{0} mynt!', fmtNum(k))); } }, { color: 'yellow', icon: 'coin', font: 'med' }); }
           else { const mins = Math.ceil((save.smoker.klar - now) / MIN); text(c, t('Fisken röks …'), p.x + 24, ry + 5, { color: C.ink }); text(c, t('Klar om {0} min ({1} fiskar)', mins, save.smoker.fisk.length), p.x + 24, ry + 18, { font: 'small', color: C.blue2 }); bar(c, p.x + 24, ry + 28, p.w - 32, 1 - (save.smoker.klar - now) / HOUR); }
         } else if (r === 'fjordoffer') {
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
@@ -311,7 +311,7 @@ export function makeMenus(G) {
         bar(c, p.x + 22, yy + 17, p.w - 90, q.n / q.mal, 7);
         text(c, `${fmtNum(q.n)}/${fmtNum(q.mal)}`, p.x + 22, yy + 27, { font: 'small', color: C.blue2 });
         if (q.tagen) text(c, t('Klart!'), p.x + p.w - 6, yy + 20, { align: 'right', color: C.green3 });
-        else button(c, p.x + p.w - 62, yy + 14, 58, 20, '+' + q.pris, () => { const v = claimQuest(k); if (v) { play('coins'); say(t('+{0} mynt!', v)); G.st8Once?.('uppdrag_klart'); } }, { color: q.n >= q.mal ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: q.n < q.mal });
+        else button(c, p.x + p.w - 62, yy + 14, 58, 20, '+' + q.pris, () => { const v = claimQuest(k); if (v) { play('coins'); G.coinFx?.(); say(t('+{0} mynt!', v)); G.st8Once?.('uppdrag_klart'); } }, { color: q.n >= q.mal ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: q.n < q.mal });
         yy += 40;
       });
       // dagens bonus: alla tre klara
@@ -320,7 +320,7 @@ export function makeMenus(G) {
       icon(c, bonusTagen ? 'check' : 'gift', p.x + 3, yy + 3);
       text(c, fit(t('Bonus för alla tre'), p.w - 92), p.x + 22, yy + 8, { color: C.ink });
       if (bonusTagen) text(c, t('Klart!'), p.x + p.w - 6, yy + 8, { align: 'right', color: C.green3 });
-      else button(c, p.x + p.w - 62, yy + 1, 58, 20, '+' + bonusValue(), () => { const v = claimBonus(); if (v) { play('coins'); say(t('+{0} mynt!', v)); G.st8Once?.('dagsbonus'); } }, { color: bonusReady() ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !bonusReady() });
+      else button(c, p.x + p.w - 62, yy + 1, 58, 20, '+' + bonusValue(), () => { const v = claimBonus(); if (v) { play('coins'); G.coinFx?.(); say(t('+{0} mynt!', v)); G.st8Once?.('dagsbonus'); } }, { color: bonusReady() ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !bonusReady() });
       yy += 26;
       // prestationerna
       const pr = presReady();
@@ -360,7 +360,7 @@ export function makeMenus(G) {
           for (let i = 0; i < n; i++) icon(c, i < tk ? 's_star' : 's_lock', p.x + p.w - 36 + (i - n + 1) * 10 + 20, yy + 3);
         }
         if (klar) icon(c, 'check', p.x + p.w - 22, yy + 20);
-        else button(c, p.x + p.w - 62, yy + 20, 58, 18, '+' + fmtNum(m ? g.pris : g.pris[k]), () => { const v = claimPres(g.id); if (v) { play('coins'); say(t('+{0} mynt!', fmtNum(v))); G.st8Once?.('pres_hamtad'); } }, { color: kan ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !kan });
+        else button(c, p.x + p.w - 62, yy + 20, 58, 18, '+' + fmtNum(m ? g.pris : g.pris[k]), () => { const v = claimPres(g.id); if (v) { play('coins'); G.coinFx?.(); say(t('+{0} mynt!', fmtNum(v))); G.st8Once?.('pres_hamtad'); } }, { color: kan ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !kan });
         yy += RH;
       }
       ui.unclip(c);
@@ -521,7 +521,7 @@ export function makeMenus(G) {
       bar(c, p.x + 24, yy + 17, p.w - 92, ch.n / ch.mal, 7);
       text(c, `${ch.n}/${ch.mal}`, p.x + 24, yy + 28, { font: 'small', color: C.blue2 });
       if (ch.tagen) text(c, t('Klart!'), p.x + p.w - 6, yy + 20, { align: 'right', color: C.green3 });
-      else button(c, p.x + p.w - 62, yy + 14, 58, 18, '+' + EVENT_PRIZE, () => { const v = eventClaimChallenge(); if (v) { play('coins'); say(t('+{0} mynt!', v)); } }, { color: ch.klar ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !ch.klar });
+      else button(c, p.x + p.w - 62, yy + 14, 58, 18, '+' + EVENT_PRIZE, () => { const v = eventClaimChallenge(); if (v) { play('coins'); G.coinFx?.(); say(t('+{0} mynt!', v)); } }, { color: ch.klar ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !ch.klar });
       yy += 50;
       if (!fjordOpen()) button(c, p.x + 14, yy, p.w - 28, 22, t('Till sjökortet'), () => { M.hide(); G.goto('map', 'z7'); }, { color: 'cream', icon: 'map', font: 'med' });
       sayBelow(c, x, y + h + 4, w);

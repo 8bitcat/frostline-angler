@@ -2,7 +2,7 @@
 // (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 206–264 spelpixlar bred och minst 330 hög.
 // På breda skärmar (dator, liggande) ritas spelet i en mittkolumn.
 // Scenerna: sjön (huvudskärmen, lake.js) och sjökartan (map.js). Ovanpå ligger rutorna i menus.js.
-import { ui, C, text, tw, nine } from './ui.js';
+import { ui, C, text, tw, nine, icon } from './ui.js';
 import { loadAssets } from './assets.js';
 import { unlockAudio, play, loop } from './sound.js';
 import { t, LANG } from './i18n.js';
@@ -15,7 +15,7 @@ import {
 import { eventInit, eventCatch } from './handelse.js';
 import { GC, gcLogin, gcScore, gcAchieve } from './gamecenter.js';
 import { veckaMynt } from './game.js';
-import { makeLake, fishName } from './lake.js';
+import { makeLake, fishName, fmtNum } from './lake.js';
 import { makeMap } from './map.js';
 import { makeMenus } from './menus.js';
 import { guide } from './guide.js';
@@ -174,7 +174,13 @@ const G = {
     G.st8Once('startpaket_visat');
     G.menus.reward({ icon: 'polar', title: t('Startpaket Polarnatt'), text: t('Järnborr, en extra sax och 500 mynt. Finns i kiosken i 72 timmar.'), go: () => G.menus.show('shop', 'polarnatt'), sell: 'polarnatt' });
   },
-  coinFx() {},
+  // mynt flyger från fingret (eller (x, y)) till myntrutan uppe till vänster, som räknar upp och studsar
+  coinFx(x, y, n = 8) {
+    const [tx, ty] = ui.lastTap || [ui.W >> 1, ui.H >> 1];
+    x ??= tx; y ??= ty;
+    coinFrom = coinShown ?? coinSeen; coinTo = save.coins; coinN = coinsFx.length + n; coinGot = 0;
+    for (let i = 0; i < n; i++) coinsFx.push({ x: x + (Math.random() * 16 - 8), y: y + (Math.random() * 10 - 5), t: -i * 0.045, arc: 20 + Math.random() * 24 });
+  },
   shareToday() {
     const td = save.today; if (!td || td.f < 0) return;
     const f = FISKAR[td.f];
@@ -207,6 +213,32 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 
 // ---------- rita ----------
 let last = performance.now(), ambT = 14, aurWas = null, presT = 2;
+// flygande mynt (G.coinFx): coinSeen = saldot förra bildrutan, coinShown = det myntrutan visar medan mynten flyger
+const coinsFx = []; let coinSeen = save.coins, coinShown = null, coinFrom = 0, coinTo = 0, coinPop = 0, coinN = 0, coinGot = 0;
+function drawCoins(ctx, dt) {
+  if (!coinsFx.length && coinShown == null) { coinSeen = save.coins; return; }
+  const tx = 12, ty = ui.safeT + 8;
+  let landed = 0;
+  for (let i = coinsFx.length - 1; i >= 0; i--) {
+    const c = coinsFx[i]; c.t += dt;
+    if (c.t < 0) continue;
+    const k = Math.min(1, c.t / 0.55), e = k * k * (3 - 2 * k);
+    const x = c.x + (tx - c.x) * e, y = c.y + (ty - c.y) * e - Math.sin(k * Math.PI) * c.arc;
+    icon(ctx, 's_coin', Math.round(x) - 4, Math.round(y) - 4);
+    if (k >= 1) { coinsFx.splice(i, 1); landed++; coinPop = 0.25; }
+  }
+  coinGot += landed;
+  const left = coinsFx.length;
+  coinShown = left ? Math.round(coinFrom + (coinTo - coinFrom) * coinGot / Math.max(1, coinN)) : coinTo;
+  coinPop = Math.max(0, coinPop - dt);
+  // myntrutan ovanpå mörkret medan mynten flyger
+  const bob = coinPop > 0 ? -Math.round(Math.sin(coinPop / 0.25 * Math.PI) * 2) : 0;
+  nine(ctx, 'panel_dark', 4, ui.safeT + 4 + bob, 70, 20);
+  icon(ctx, 'coin', 6, ui.safeT + 6 + bob);
+  text(ctx, fmtNum(coinShown), 24, ui.safeT + 11 + bob, { color: C.sun2 });
+  if (!left && coinPop <= 0) { coinShown = null; }
+  coinSeen = save.coins;
+}
 // högsta spänningen i pågående kamp (lake.js visar sin kamp i window.__fa.F) → «utan att nålen når det röda»
 let fightRef = null, fightMax = 0;
 presInit();
@@ -221,6 +253,7 @@ function frame(now) {
   G.scene?.draw(ctx, dt);
   const Fk = window.__fa?.F; if (Fk?.ph === 'fight') { if (Fk !== fightRef) { fightRef = Fk; fightMax = 0; } fightMax = Math.max(fightMax, Fk.T); }
   G.menus.draw(ctx, dt);
+  drawCoins(ctx, dt);
   if (G.flash) {
     G.flash.life -= dt;
     if (G.flash.life <= 0) G.flash = null;
