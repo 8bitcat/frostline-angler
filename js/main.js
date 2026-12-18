@@ -102,7 +102,18 @@ const G = {
   // efter fångstkortet: notisfrågan (efter andra fisken), betygsfrågan i ett glatt ögonblick, och fiska igen
   afterCatch(r, again) {
     if (save.caught >= 2 && canAsk()) { G.menus.show('notis'); return; }
-    if ((r.ny && (r.f.rar >= 3 || r.stars === 3)) || (r.rekord && r.f.rar >= 3)) happyMoment('fisk', save.days.length);
+    const stor = (r.ny && (r.f.rar >= 3 || r.stars === 3)) || (r.rekord && r.f.rar >= 3);
+    if (stor) happyMoment('fisk', save.days.length);
+    // en gång: efter en stor fångst, när spelaren är som gladast, visas Startpaketet (om det gäller) eller Mynthinken
+    if (stor && save.sessions >= 2 && !save.offered.storfangst) {
+      save.offered.storfangst = 1; persist();
+      const k = G.starterActive() ? 'polarnatt' : 'mynthink';
+      G.st8Once('erbjudande_stor_fangst');
+      G.menus.reward(k === 'polarnatt'
+        ? { icon: 'polar', title: t('Vilken fångst!'), text: t('Startpaketet ger dig Järnborren, en extra sax och 500 mynt.'), go: () => G.menus.show('shop', 'polarnatt'), sell: 'polarnatt' }
+        : { icon: 'coinbag', title: t('Vilken fångst!'), text: t('Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.'), go: () => G.menus.show('shop', 'mynthink'), sell: 'mynthink' });
+      return;                                            // ingen ny kamp bakom rutan
+    }
     if (again) lake.startFishing();
   },
   // saxarnas fångst

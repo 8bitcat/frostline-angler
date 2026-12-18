@@ -401,6 +401,9 @@ export default {
     "Ny prestation! Tryck här för att hämta mynten.": "Nuovo obiettivo! Tocca qui per riscuotere le monete.",
     "{0} min": "{0} min",
     "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "La trappola pesca un pesce ogni {0} minuti, anche ad app chiusa.",
+    "Vilken fångst!": "Che pesca!",
+    "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Il pacchetto iniziale ti dà la trivella di ferro, una trappola in più e 500 monete.",
+    "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Il secchio di monete dà 2.000 monete per trivella, esche e baita.",
   },
   fisk: {
     abborre: 'Persico',

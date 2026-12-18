@@ -403,4 +403,7 @@ export const EN = {
   "Ny prestation! Tryck här för att hämta mynten.": "New achievement! Tap here to collect the coins.",
   "{0} min": "{0} min",
   "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "The tip-up catches a fish every {0} minutes, even when the app is closed.",
+  "Vilken fångst!": "What a catch!",
+  "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "The Starter Pack gives you the Iron Drill, an extra tip-up and 500 coins.",
+  "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "The Coin Bucket gives 2,000 coins for better drills, bait and the cabin.",
 };

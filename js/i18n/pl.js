@@ -401,6 +401,9 @@ export default {
     "Ny prestation! Tryck här för att hämta mynten.": "Nowe osiągnięcie! Stuknij tutaj, by odebrać monety.",
     "{0} min": "{0} min",
     "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Zastawka łowi rybę co {0} minut, nawet gdy aplikacja jest zamknięta.",
+    "Vilken fångst!": "Co za połów!",
+    "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Pakiet startowy daje żelazny świder, dodatkową zastawkę i 500 monet.",
+    "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Wiadro monet daje 2000 monet na lepszy świder, przynętę i chatę.",
   },
   fisk: {
     abborre: 'Okoń', mort: 'Płoć', benloja: 'Ukleja', sarv: 'Wzdręga', gers: 'Jazgarz', elritsa: 'Strzebla',

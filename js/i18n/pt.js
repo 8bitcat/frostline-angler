@@ -401,6 +401,9 @@ export default {
     "Ny prestation! Tryck här för att hämta mynten.": "Nova conquista! Toca aqui para recolher as moedas.",
     "{0} min": "{0} min",
     "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "A armadilha pega um peixe a cada {0} minutos, mesmo com o app fechado.",
+    "Vilken fångst!": "Que pescaria!",
+    "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "O pacote inicial dá a broca de ferro, uma armadilha extra e 500 moedas.",
+    "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "O balde de moedas dá 2.000 moedas para broca, isca e cabana melhores.",
   },
   fisk: {
     abborre: 'Perca',

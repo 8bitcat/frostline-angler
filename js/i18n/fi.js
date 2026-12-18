@@ -401,6 +401,9 @@ export default {
     "Ny prestation! Tryck här för att hämta mynten.": "Uusi saavutus! Napauta tästä ja nouda kolikot.",
     "{0} min": "{0} min",
     "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Lippuonki saa kalan {0} minuutin välein, myös kun sovellus on kiinni.",
+    "Vilken fångst!": "Mikä saalis!",
+    "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Aloituspaketti antaa rautakairan, lisälippuongen ja 500 kolikkoa.",
+    "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Kolikkoämpäri antaa 2 000 kolikkoa parempaan kairaan, syöttiin ja mökkiin.",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',

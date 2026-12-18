@@ -401,6 +401,9 @@ export default {
     "Ny prestation! Tryck här för att hämta mynten.": "Nouveau succès ! Touche ici pour récupérer les pièces.",
     "{0} min": "{0} min",
     "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "La brimbale attrape un poisson toutes les {0} minutes, même appli fermée.",
+    "Vilken fångst!": "Quelle prise !",
+    "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Le pack de départ te donne la tarière en fer, une brimbale en plus et 500 pièces.",
+    "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Le seau de pièces donne 2 000 pièces pour tarière, appâts et cabane.",
   },
   fisk: {
     abborre: 'Perche',

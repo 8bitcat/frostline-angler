@@ -401,6 +401,9 @@ export default {
     "Ny prestation! Tryck här för att hämta mynten.": "Prestasi baru! Ketuk di sini untuk mengambil koin.",
     "{0} min": "{0} mnt",
     "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Jebakan menangkap ikan setiap {0} menit, bahkan saat aplikasi ditutup.",
+    "Vilken fångst!": "Tangkapan hebat!",
+    "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Paket Awal memberimu Bor Besi, satu jebakan ekstra, dan 500 koin.",
+    "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Ember Koin memberi 2.000 koin untuk bor, umpan, dan pondok yang lebih baik.",
   },
   fisk: {
     abborre: "Ikan Perch",

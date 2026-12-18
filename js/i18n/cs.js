@@ -401,6 +401,9 @@ export default {
     "Ny prestation! Tryck här för att hämta mynten.": "Nový úspěch! Klepni sem a vyzvedni mince.",
     "{0} min": "{0} min",
     "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Udice chytí rybu každých {0} minut, i když je aplikace zavřená.",
+    "Vilken fångst!": "To je úlovek!",
+    "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Startovní balíček ti dá železný vrták, udici navíc a 500 mincí.",
+    "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Kbelík mincí dá 2 000 mincí na lepší vrták, návnadu a chatu.",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',

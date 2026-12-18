@@ -401,6 +401,9 @@ export default {
     "Ny prestation! Tryck här för att hämta mynten.": "Neuer Erfolg! Tippe hier, um die Münzen abzuholen.",
     "{0} min": "{0} Min.",
     "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Das Tip-Up fängt alle {0} Minuten einen Fisch, auch wenn die App geschlossen ist.",
+    "Vilken fångst!": "Was für ein Fang!",
+    "Startpaketet ger dig Järnborren, en extra sax och 500 mynt.": "Das Startpaket gibt dir den Eisenbohrer, ein extra Tip-Up und 500 Münzen.",
+    "Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.": "Der Münzeimer gibt 2.000 Münzen für bessere Bohrer, Köder und die Hütte.",
   },
   fisk: {
     abborre: "Barsch",
