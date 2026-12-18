@@ -76,7 +76,8 @@ export function makeLake(G) {
   const addFx = (n, x, y) => { const s = spr(n); fx.push({ n, x, y, t0: time, len: s ? s.frames / (s.fps || 10) : 0.5 }); };
   let drilling = null;                             // { k, t0, secs }
   let armed = null;                                // sax som ett första tryck pekat ut (andra trycket tar upp den)
-  const skyFx = { sky: null, prev: null, f: 1, aur: 0 };   // övertoning av himlen och norrskenet
+  const skyFx = { sky: null, prev: null, f: 1, aur: 0 };
+  let fly = null;                                  // saxarnas fångst på väg till hinken   // övertoning av himlen och norrskenet
   let msg = null;                                  // { s, t }
   const say = (s, d = 2.6, onTap = null) => { msg = { s, t: time, d, onTap }; };   // onTap: lappen går att trycka på
 
@@ -323,6 +324,19 @@ export function makeLake(G) {
         }
         ui.hit(x - 15, L.holeY - 26, 30, 36, () => tapSlot(k), { sound: false });
       });
+      // saxarnas fångst hoppar upp ur hålen och flyger till fiskarens hink (S.flyFish)
+      if (fly) {
+        let alive = false;
+        for (const q of fly.items) {
+          const k = (time - fly.t0 - q.d) / 0.6; if (k < 0) { alive = true; continue; } if (k >= 1) continue; alive = true;
+          if (!q.splash) { q.splash = 1; addFx('fx_ripple', q.x - 10, L.holeY - 3); }
+          const e = k * k * (3 - 2 * k), tx = L.ax - 14, ty = L.holeY - 2;
+          const x = q.x + (tx - q.x) * e, y = L.holeY - 8 + (ty - L.holeY + 8) * e - Math.sin(k * Math.PI) * 34;
+          draw(ctx, q.n, Math.round(x) - 8, Math.round(y) - 4, Math.floor(time * 12), tx < q.x);
+        }
+        if (!alive) fly = null;
+        else ui.block();                                 // inga tryck medan fångsten flyger (rutan kommer strax)
+      }
       // natten: isen, hålen, saxarna och vattnet har ingen egen nattbild – de mörknar med strandens nattblå (n5 / n4)
       if (night) {
         ctx.globalCompositeOperation = 'multiply';
@@ -483,6 +497,14 @@ export function makeLake(G) {
   S.say = say;
   S._end = endFishing; S.cancelFishing = endFishing;
   S.addFx = addFx;
+  // per = [{ k, n }] saxarnas fångst i den här zonen, fish = fiskarna i samma ordning → hur länge flygningen tar (s)
+  S.flyFish = (per, fish) => {
+    const L = layout(), items = []; let i = 0;
+    for (const l of per) for (let j = 0; j < l.n && i < fish.length && items.length < 12; j++, i++) items.push({ x: L.slots[l.k], n: 'fish_' + fish[i].f.id, d: items.length * 0.06 });
+    if (!items.length) return 0;
+    fly = { t0: time, items };
+    return items[items.length - 1].d + 0.6;
+  };
   window.__fa = window.__fa || {}; window.__fa.lake = S; window.__fa.holding = holding;
   Object.defineProperty(window.__fa, 'F', { get: () => F, configurable: true });
   return S;

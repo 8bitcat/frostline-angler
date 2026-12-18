@@ -114,11 +114,17 @@ const G = {
     if (bonus) { save.coins += bonus; persist(); }
     play('collect'); setTimeout(() => play('flop'), 300);
     G.st8Once('forsta_saxfangst');
-    G.menus.show('collect', list);
-    if (list.some((x) => x.ny)) play('newfish', { delay: 0.4 });
-    // Vedkaminen erbjuds när fångsten har stått still vid taket
-    if (w.full && !owns('vedkamin') && !save.offered.vedkamin && save.sessions >= 2) { save.offered.vedkamin = 1; persist(); G.menus.reward({ icon: 'wood', title: t('Isboxen blev full'), text: t('Med Vedkaminen får saxarna fånga dubbelt så mycket medan du är borta.'), go: () => G.menus.show('shop', 'vedkamin'), sell: 'vedkamin' }); }
-    G.checkUnlocks();
+    // fiskarna hoppar först upp ur hålen och flyger till hinken, sedan kommer rutan
+    const here = G.sceneName === 'lake' ? w.perLine.filter((l) => l.z === save.zone && l.n > 0) : [];
+    const dur = here.length ? lake.flyFish?.(here, list) || 0 : 0;
+    const visa = () => {
+      G.menus.show('collect', list);
+      if (list.some((x) => x.ny)) play('newfish', { delay: 0.4 });
+      // Vedkaminen erbjuds när fångsten har stått still vid taket
+      if (w.full && !owns('vedkamin') && !save.offered.vedkamin && save.sessions >= 2) { save.offered.vedkamin = 1; persist(); G.menus.reward({ icon: 'wood', title: t('Isboxen blev full'), text: t('Med Vedkaminen får saxarna fånga dubbelt så mycket medan du är borta.'), go: () => G.menus.show('shop', 'vedkamin'), sell: 'vedkamin' }); }
+      G.checkUnlocks();
+    };
+    if (dur > 0) setTimeout(visa, dur * 1000 + 150); else visa();
   },
   // nya zoner som öppnats (arter eller borr) och Djupsjöns erbjudande
   checkUnlocks() {
