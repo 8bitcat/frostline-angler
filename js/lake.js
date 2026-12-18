@@ -495,7 +495,9 @@ export function makeLake(G) {
     const n = 'pet_' + save.pet, s = spr(n); if (!s) return;
     const P = assets.anchors?.angler?.pet || [-7, 36];   // fotpunkten, räknat från fiskarbildens övre vänstra hörn
     skugga(ctx, axp + P[0], ayp + P[1], (s.w >> 1) - 1);
-    drawFoot(ctx, n, axp + P[0], ayp + P[1], animFrame(n, 'idle', time));
+    // följeslagaren hoppar till två gånger när fisken landas
+    const hop = F?.ph === 'landed' ? -Math.round(Math.abs(Math.sin((time - F.t0) * Math.PI * 2.2)) * 5) : 0;
+    drawFoot(ctx, n, axp + P[0], ayp + P[1] + hop, animFrame(n, 'idle', time));
   }
   // mössan: ett lager lika stort som fiskaren med samma bildrutor (angler_hat_<id>), ritat ovanpå den röda mössan
   function drawHat(ctx, axp, ayp, fr) {
