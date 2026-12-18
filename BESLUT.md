@@ -348,3 +348,11 @@ is som knakar», «flera ambient-slingor med ljud för livet ute på en isvak/ku
   mellan tystast och starkast bland de stora ljuden (hämta, sänk och rulle låg nästan i nivå med miljön).
 - **Valt:** v1.1 mergades till master 18 dec (1.1 READY_FOR_SALE). Ljuden släpps som självuppdatering 1.1.1, som också
   tar med ljudet i 1.1-appen (bygge 3 har inget) och rättningen på sjökortet.
+
+## Apprapporten 18 dec
+
+- **Rapporten med fem flikar (UX, Spelmoment, Animationer, Utbyggnad, Försäljning) ligger i tornet:**
+  https://kingensdator.taildec823.ts.net/rapport/frostline-angler/ med 35 förslag. Största fynden: säljrutorna har
+  bara «Visa», pausen pausar inte kampen, ett tryck på stranden mitt i kampen öppnar stugan och tappar fisken, och
+  spelet syns nästan inte i App Store (104 visningar på tre dagar). Därför står namnbytet enligt NAMNVAL först. Ljudet
+  bedömdes inte, eftersom omgång 2 görs i 1.1.2. Verktygen: `kontrolltorn\app\rapporter\_verktyg\frostline\`.
