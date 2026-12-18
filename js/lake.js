@@ -76,6 +76,7 @@ export function makeLake(G) {
   const addFx = (n, x, y) => { const s = spr(n); fx.push({ n, x, y, t0: time, len: s ? s.frames / (s.fps || 10) : 0.5 }); };
   let drilling = null;                             // { k, t0, secs }
   let armed = null;                                // sax som ett första tryck pekat ut (andra trycket tar upp den)
+  const skyFx = { sky: null, prev: null, f: 1, aur: 0 };   // övertoning av himlen och norrskenet
   let msg = null;                                  // { s, t }
   const say = (s, d = 2.6, onTap = null) => { msg = { s, t: time, d, onTap }; };   // onTap: lappen går att trycka på
 
@@ -206,11 +207,24 @@ export function makeLake(G) {
       if (swimZone !== save.zone) fillSwim(L);
       music(aur ? 'natt' : 'sjo', { sjo: ZONE[save.zone].lake, sky });   // miljöslingan väljs efter sjö och tid (sound.js)
       // ---------- himlen ----------
-      const skyN = 'sky_' + sky;
-      ctx.fillStyle = skyTop(skyN); ctx.fillRect(0, 0, ui.W, L.HZ);
-      draw(ctx, skyN, 0, 0) && tileX(ctx, skyN, L.HZ - 150);
-      if (sky !== 'day') tileX(ctx, 'stars', L.HZ - 150, 0, Math.floor(time * 1.3) % 2) && sky === 'night' && tileX(ctx, 'stars', L.HZ - 214, 0, Math.floor(time * 1.3 + 1) % 2);
-      if (aur) { tileX(ctx, 'env_aurora', L.HZ - 118, time * 4, Math.floor(time * 2.5) % 6); }
+      // himlen och norrskenet tonar över i steg om en fjärdedel (pixelkänsla) i stället för att byta på en bildruta
+      if (skyFx.sky == null) { skyFx.sky = sky; skyFx.prev = sky; skyFx.f = 1; skyFx.aur = aur ? 1 : 0; }
+      if (sky !== skyFx.sky) { skyFx.prev = skyFx.sky; skyFx.sky = sky; skyFx.f = 0; }
+      skyFx.f = Math.min(1, skyFx.f + dt / 3);
+      skyFx.aur = Math.max(0, Math.min(1, skyFx.aur + (aur ? dt : -dt) / 3.5));
+      const step4 = (v) => Math.round(v * 4) / 4;
+      const drawSky = (sk) => {
+        const n = 'sky_' + sk;
+        ctx.fillStyle = skyTop(n); ctx.fillRect(0, 0, ui.W, L.HZ);
+        draw(ctx, n, 0, 0) && tileX(ctx, n, L.HZ - 150);
+        if (sk !== 'day') tileX(ctx, 'stars', L.HZ - 150, 0, Math.floor(time * 1.3) % 2) && sk === 'night' && tileX(ctx, 'stars', L.HZ - 214, 0, Math.floor(time * 1.3 + 1) % 2);
+      };
+      const sf = step4(skyFx.f);
+      if (sf < 1) { drawSky(skyFx.prev); ctx.globalAlpha = sf; }
+      if (sf > 0) drawSky(sky);
+      ctx.globalAlpha = 1;
+      const af = step4(skyFx.aur);
+      if (af > 0) { ctx.globalAlpha = af; tileX(ctx, 'env_aurora', L.HZ - 118, time * 4, Math.floor(time * 2.5) % 6); ctx.globalAlpha = 1; }
       const fjord = ZONE[save.zone].lake === 'f';
       // fjorden: klipporna och fyren täcker kullarna (bildens nederkant hamnar på HZ + 2, som sjöns strand)
       if (!(fjord && tileX(ctx, night ? 'shore_f_night' : 'shore_f', L.HZ - 78, 0))) { tileX(ctx, 'hills', L.HZ - 46, 0); tileX(ctx, night ? 'shore_night' : 'shore', L.HZ - 42, 0); }
