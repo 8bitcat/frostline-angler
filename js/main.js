@@ -267,7 +267,11 @@ function frame(now) {
   ctx.imageSmoothingEnabled = false;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
+  // kampen känns: bilden skakar en pixel när nålen är nära det röda
+  const Fs = window.__fa?.F, shk = Fs?.ph === 'fight' && Fs.T > 0.8 && !G.menus.open ? (Math.floor(now / 45) % 2 ? 1 : -1) : 0;
+  if (shk) ctx.translate(shk, 0);
   G.scene?.draw(ctx, dt);
+  if (shk) ctx.translate(-shk, 0);
   const Fk = window.__fa?.F; if (Fk?.ph === 'fight') { if (Fk !== fightRef) { fightRef = Fk; fightMax = 0; } fightMax = Math.max(fightMax, Fk.T); }
   G.menus.draw(ctx, dt);
   drawCoins(ctx, dt);

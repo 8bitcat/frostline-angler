@@ -92,6 +92,8 @@ export function makeLake(G) {
     if (el < 0.95 && Math.floor(el * 6) !== Math.floor((el - 1 / 60) * 6)) addFx('fx_sparkle', cx - 4 + (Math.floor(el * 6) % 3 - 1) * 12, by - 30);
   }   // övertoning av himlen och norrskenet
   let msg = null;                                  // { s, t }
+  // vibration i iPhone-appen (Capacitor Haptics, finns från appbygget efter 1.1); tyst annars
+  const buzz = (k) => { try { const H = window.Capacitor?.Plugins?.Haptics; if (!H) return; if (k === 'ok') H.notification?.({ type: 'SUCCESS' }); else H.impact?.({ style: k }); } catch { /* ingen vibration */ } };
   const say = (s, d = 2.6, onTap = null) => { msg = { s, t: time, d, onTap }; };   // onTap: lappen går att trycka på
 
   // ---------- pimpelfisket ----------
@@ -137,7 +139,7 @@ export function makeLake(G) {
       if (F.arr == null && Math.abs(tx - F.fx) < 2) F.arr = time;
       if (el >= F.wait && F.arr != null && time - F.arr > 0.9) {
         F.ph = 'bite'; F.t0 = time; F.fx = hx; F.fy = hy + 3; F.ly += 3; holding.on = false;
-        play('bite'); addFx('fx_ripple', L.ax - 10, L.holeY - 3);
+        play('bite'); buzz('MEDIUM'); addFx('fx_ripple', L.ax - 10, L.holeY - 3);
       }
     } else if (F.ph === 'bite') {
       // fisken sitter på kroken: spelaren måste hålla inne för att börja rulla in
@@ -157,6 +159,7 @@ export function makeLake(G) {
       const hold = holding.on;
       F.T += (hold ? 0.42 + pull * 1.6 : -0.55 + pull * 0.6) * dt;
       F.T = Math.max(0, F.T);
+      if (F.T > 0.85 && !F.red) { F.red = 1; buzz('LIGHT'); } else if (F.T < 0.78) F.red = 0;   // en lätt knack när nålen går in i det röda
       // små fiskar landas fort (6–10 s), tunga och sällsynta får ta tid; lite framsteg även strax under det gröna
       const quick = 1.9 - 0.9 * Math.max(0, Math.min(1, Math.log(F.g / 300) / Math.log(2000 / 300))) - 0.15 * (F.f.rar - 1);   // under 300 g: snabbast, 2 kg och uppåt: som förut
       if (hold && F.T >= 0.15 && F.T < 0.85) F.P += (0.22 + 0.05 * save.reel) * quick / sf * dt * (F.T < 0.3 ? 0.5 : F.T < 0.78 ? 1 : 0.5);
@@ -167,9 +170,9 @@ export function makeLake(G) {
       F.fx += F.dir * (10 + pull * 40) * dt; if (F.fx < 16 || F.fx > ui.W - 40) F.dir *= -1; if (Math.random() < dt * 0.8) F.dir *= -1;
       F.fy = F.depth + (L.holeY + 14 - F.depth) * F.P;
       F.ly = F.fy;
-      if (F.T >= 1) { F.from = 'fight'; F.ph = 'lost'; F.t0 = time; F.why = t('Linan brast!'); play('snap'); addFx('fx_snap', F.fx, F.fy - 8); G.st8Once('forsta_brast'); }
+      if (F.T >= 1) { F.from = 'fight'; F.ph = 'lost'; F.t0 = time; F.why = t('Linan brast!'); play('snap'); buzz('HEAVY'); addFx('fx_snap', F.fx, F.fy - 8); G.st8Once('forsta_brast'); }
       else if (F.slack > 3) { F.from = 'fight'; F.ph = 'lost'; F.t0 = time; F.why = t('Fisken slet sig.'); play('fel'); }
-      else if (F.P >= 1) { F.ph = 'landed'; F.t0 = time; play('splash'); addFx('fx_splash', L.ax - 12, L.holeY - 14); setTimeout(() => play('flop'), 450); }
+      else if (F.P >= 1) { F.ph = 'landed'; F.t0 = time; play('splash'); buzz('ok'); addFx('fx_splash', L.ax - 12, L.holeY - 14); setTimeout(() => play('flop'), 450); }
     } else if (F.ph === 'landed') {
       if (el > 1.1) { const c = F; endFishing(); G.landed(c.f, c.g); }
     } else if (F.ph === 'lost') {
