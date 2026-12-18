@@ -407,6 +407,13 @@ export default {
     "Guldrullen": "Zlatý naviják",
     "All fisk säljs för dubbelt i kiosken, för alltid": "Všechny ryby se v kiosku prodávají za dvojnásobek, navždy",
     "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Zlatý naviják je tvůj: všechny ryby se teď v kiosku prodávají za dvojnásobek.",
+    "Ingas beställning": "Ingina objednávka",
+    "Ingas helgbeställning": "Ingina víkendová objednávka",
+    "Levererad!": "Doručeno!",
+    "{0}/{1} i hinken": "{0}/{1} v kbelíku",
+    "Dubbelt pris +{0}": "Dvojnásobná cena +{0}",
+    "Inga tackar! +{0} mynt": "Inga děkuje! +{0} mincí",
+    "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga dnes chce: {0}! Dones ji do kiosku.",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',

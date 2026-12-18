@@ -407,6 +407,13 @@ export default {
     "Guldrullen": "Altın Makara",
     "All fisk säljs för dubbelt i kiosken, för alltid": "Tüm balıklar büfede iki katına satılır, sonsuza dek",
     "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Altın Makara senin: artık tüm balıklar büfede iki katına satılıyor.",
+    "Ingas beställning": "Inga'nın siparişi",
+    "Ingas helgbeställning": "Inga'nın hafta sonu siparişi",
+    "Levererad!": "Teslim edildi!",
+    "{0}/{1} i hinken": "Kovada {0}/{1}",
+    "Dubbelt pris +{0}": "Çift fiyat +{0}",
+    "Inga tackar! +{0} mynt": "Inga teşekkür ediyor! +{0} para",
+    "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga bugün {0} istiyor! Büfeye getir.",
   },
   fisk: {
     abborre: "Tatlısu Levreği",

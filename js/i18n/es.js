@@ -407,6 +407,13 @@ export default {
     "Guldrullen": "Carrete dorado",
     "All fisk säljs för dubbelt i kiosken, för alltid": "Todos los peces se venden al doble en el quiosco, para siempre",
     "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "El carrete dorado es tuyo: ahora todos los peces se venden al doble en el quiosco.",
+    "Ingas beställning": "Pedido de Inga",
+    "Ingas helgbeställning": "Pedido de fin de semana de Inga",
+    "Levererad!": "¡Entregado!",
+    "{0}/{1} i hinken": "{0}/{1} en el cubo",
+    "Dubbelt pris +{0}": "Precio doble +{0}",
+    "Inga tackar! +{0} mynt": "¡Inga te da las gracias! +{0} monedas",
+    "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga busca {0} hoy. ¡Llévalo al quiosco!",
   },
   fisk: {
     abborre: 'Perca',

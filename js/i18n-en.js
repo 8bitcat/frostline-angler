@@ -409,4 +409,11 @@ export const EN = {
   "Guldrullen": "Golden Reel",
   "All fisk säljs för dubbelt i kiosken, för alltid": "All fish sell for double at the kiosk, forever",
   "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "The Golden Reel is yours: all fish now sell for double at the kiosk.",
+  "Ingas beställning": "Inga's order",
+  "Ingas helgbeställning": "Inga's weekend order",
+  "Levererad!": "Delivered!",
+  "{0}/{1} i hinken": "{0}/{1} in the bucket",
+  "Dubbelt pris +{0}": "Double price +{0}",
+  "Inga tackar! +{0} mynt": "Inga says thanks! +{0} coins",
+  "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga wants {0} today! Bring it to the kiosk.",
 };

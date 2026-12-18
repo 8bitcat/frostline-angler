@@ -407,6 +407,13 @@ export default {
     "Guldrullen": "Goldrolle",
     "All fisk säljs för dubbelt i kiosken, för alltid": "Alle Fische bringen am Kiosk das Doppelte, für immer",
     "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Die Goldrolle gehört dir: Alle Fische bringen am Kiosk jetzt das Doppelte.",
+    "Ingas beställning": "Ingas Bestellung",
+    "Ingas helgbeställning": "Ingas Wochenendbestellung",
+    "Levererad!": "Geliefert!",
+    "{0}/{1} i hinken": "{0}/{1} im Eimer",
+    "Dubbelt pris +{0}": "Doppelter Preis +{0}",
+    "Inga tackar! +{0} mynt": "Inga sagt danke! +{0} Münzen",
+    "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga möchte heute {0}! Bring den Fisch zum Kiosk.",
   },
   fisk: {
     abborre: "Barsch",

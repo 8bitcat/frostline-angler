@@ -407,6 +407,13 @@ export default {
     "Guldrullen": "Mulinello d'oro",
     "All fisk säljs för dubbelt i kiosken, för alltid": "Tutti i pesci valgono il doppio al chiosco, per sempre",
     "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Il mulinello d'oro è tuo: ora tutti i pesci valgono il doppio al chiosco.",
+    "Ingas beställning": "Ordine di Inga",
+    "Ingas helgbeställning": "Ordine del weekend di Inga",
+    "Levererad!": "Consegnato!",
+    "{0}/{1} i hinken": "{0}/{1} nel secchio",
+    "Dubbelt pris +{0}": "Prezzo doppio +{0}",
+    "Inga tackar! +{0} mynt": "Inga ringrazia! +{0} monete",
+    "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga cerca {0} oggi! Portalo al chiosco.",
   },
   fisk: {
     abborre: 'Persico',

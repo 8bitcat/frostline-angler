@@ -407,6 +407,13 @@ export default {
     "Guldrullen": "Kultakela",
     "All fisk säljs för dubbelt i kiosken, för alltid": "Kaikki kalat myydään kioskilla tuplahintaan, ikuisesti",
     "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Kultakela on sinun: kaikki kalat myydään nyt kioskilla tuplahintaan.",
+    "Ingas beställning": "Ingan tilaus",
+    "Ingas helgbeställning": "Ingan viikonlopputilaus",
+    "Levererad!": "Toimitettu!",
+    "{0}/{1} i hinken": "{0}/{1} ämpärissä",
+    "Dubbelt pris +{0}": "Tuplahinta +{0}",
+    "Inga tackar! +{0} mynt": "Inga kiittää! +{0} kolikkoa",
+    "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga haluaa tänään: {0}! Vie se kioskille.",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',

@@ -407,6 +407,13 @@ export default {
     "Guldrullen": "Gouden molen",
     "All fisk säljs för dubbelt i kiosken, för alltid": "Alle vis verkoopt voor het dubbele bij de kiosk, voor altijd",
     "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "De gouden molen is van jou: alle vis verkoopt nu voor het dubbele bij de kiosk.",
+    "Ingas beställning": "Inga's bestelling",
+    "Ingas helgbeställning": "Inga's weekendbestelling",
+    "Levererad!": "Geleverd!",
+    "{0}/{1} i hinken": "{0}/{1} in de emmer",
+    "Dubbelt pris +{0}": "Dubbele prijs +{0}",
+    "Inga tackar! +{0} mynt": "Inga zegt dank je! +{0} munten",
+    "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga wil vandaag {0}! Breng hem naar de kiosk.",
   },
   fisk: {
     abborre: "Baars",

@@ -407,6 +407,13 @@ export default {
     "Guldrullen": "Złoty kołowrotek",
     "All fisk säljs för dubbelt i kiosken, för alltid": "Wszystkie ryby sprzedajesz w kiosku za podwójną cenę, na zawsze",
     "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Złoty kołowrotek jest twój: teraz wszystkie ryby sprzedajesz w kiosku za podwójną cenę.",
+    "Ingas beställning": "Zamówienie Ingi",
+    "Ingas helgbeställning": "Weekendowe zamówienie Ingi",
+    "Levererad!": "Dostarczone!",
+    "{0}/{1} i hinken": "{0}/{1} w wiadrze",
+    "Dubbelt pris +{0}": "Podwójna cena +{0}",
+    "Inga tackar! +{0} mynt": "Inga dziękuje! +{0} monet",
+    "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga chce dziś: {0}! Zanieś do kiosku.",
   },
   fisk: {
     abborre: 'Okoń', mort: 'Płoć', benloja: 'Ukleja', sarv: 'Wzdręga', gers: 'Jazgarz', elritsa: 'Strzebla',

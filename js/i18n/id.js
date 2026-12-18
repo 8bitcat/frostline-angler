@@ -407,6 +407,13 @@ export default {
     "Guldrullen": "Gulungan Emas",
     "All fisk säljs för dubbelt i kiosken, för alltid": "Semua ikan terjual dua kali lipat di kios, selamanya",
     "Guldrullen är din: all fisk säljs nu för dubbelt i kiosken.": "Gulungan Emas milikmu: semua ikan kini terjual dua kali lipat di kios.",
+    "Ingas beställning": "Pesanan Inga",
+    "Ingas helgbeställning": "Pesanan akhir pekan Inga",
+    "Levererad!": "Terkirim!",
+    "{0}/{1} i hinken": "{0}/{1} di ember",
+    "Dubbelt pris +{0}": "Harga ganda +{0}",
+    "Inga tackar! +{0} mynt": "Inga berterima kasih! +{0} koin",
+    "Inga vill ha {0} i dag! Lämna den i kiosken.": "Inga ingin {0} hari ini! Bawa ke kios.",
   },
   fisk: {
     abborre: "Ikan Perch",

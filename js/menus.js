@@ -16,6 +16,7 @@ import {
 } from './game.js';
 import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
+import { bestallning, matcha, betalning, leverera, extra } from './bestallning.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { CARDS, gv, giftReady, streakNow, claim, freezes, nextMilestone } from './gavor.js';
 import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify.js';
@@ -200,7 +201,8 @@ export function makeMenus(G) {
       let yy = p.y + 60;
       const listTop = yy, listH = p.y + p.h - listTop - 18;
       // listan (rullar): rökeriet, startpaketet, uppgraderingarna
-      const rows = [];
+      const rows = [], ord = bestallning();
+      if (ord) rows.push('order');   // 1.2: Ingas beställning överst (apprapporten s2)
       if (save.cabin >= 3) rows.push('smoke');
       if (G.starterActive?.()) rows.push('starter');
       if (G.fjordOfferActive?.()) rows.push('fjordoffer');
@@ -209,10 +211,28 @@ export function makeMenus(G) {
       const RH = 44, sc = ui.scroll('kiosk', p.x, listTop, p.w, listH, rows.length * RH + 14);
       ui.clip(c, p.x, listTop, p.w, listH);
       let ry = listTop - Math.round(sc.y);
-      text(c, t('Uppgraderingar'), p.x + 2, ry + 3, { font: 'small', color: C.paper });
-      ry += 12;
+      let rubrik = false;
       for (const r of rows) {
-        if (r === 'smoke') {
+        if (!rubrik && r !== 'order') { text(c, t('Uppgraderingar'), p.x + 2, ry + 3, { font: 'small', color: C.paper }); ry += 12; rubrik = true; }
+        if (r === 'order') {
+          const o = ord, idx = matcha(o), har = idx.filter((k) => k >= 0).length, v = betalning(o, idx);
+          nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
+          c.fillStyle = C.green3; c.fillRect(p.x + 3, ry + 3, 3, RH - 9);
+          text(c, fit(o.helg ? t('Ingas helgbeställning') : t('Ingas beställning'), p.w - 76), p.x + 9, ry + 4, { color: C.ink });
+          const slot = Math.min(44, Math.floor((p.w - 76) / o.arter.length));
+          ui.clip(c, p.x + 7, ry + 12, p.w - 74, RH - 15);
+          o.arter.forEach((i, n) => {
+            const f = FISKAR[i], s = spr('fish_' + f.id), sw = s?.w || 16, sh = s?.h || 8, fx = p.x + 9 + n * slot + Math.max(0, (slot - sw) >> 1), fy = ry + 26 - (sh >> 1);
+            if (idx[n] < 0 && !o.klar) c.globalAlpha = 0.35;
+            draw(c, 'fish_' + f.id, fx, fy); c.globalAlpha = 1;
+            if (idx[n] >= 0 || o.klar) draw(c, 's_check', p.x + 9 + n * slot + slot - 12, ry + 30);
+          });
+          ui.unclip(c);
+          if (o.klar) text(c, t('Levererad!'), p.x + p.w - 32, ry + 16, { align: 'center', color: C.green3 });
+          else if (v) button(c, p.x + p.w - 60, ry + 10, 56, 20, fmtNum(v), () => { const k = leverera(); if (k) { play('coins'); G.coinFx?.(); say(t('Inga tackar! +{0} mynt', fmtNum(k))); G.st8Once?.('bestallning_klar'); } }, { color: 'green', icon: 'coin', font: 'med' });
+          else text(c, t('{0}/{1} i hinken', har, o.arter.length), p.x + p.w - 32, ry + 14, { align: 'center', font: 'small', color: C.blue2 });
+          if (!o.klar) text(c, t('Dubbelt pris +{0}', extra(o.helg)), p.x + p.w - 32, ry + 33, { align: 'center', font: 'small', color: C.terra });
+        } else if (r === 'smoke') {
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
           icon(c, 'smoke', p.x + 4, ry + 4);
           const now = Date.now();

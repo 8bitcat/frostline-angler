@@ -27,6 +27,7 @@ import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V } from './vanner.js';
 import { MORE } from './more.js';
 import { owns } from './kop.js';
+import { iBestallning } from './bestallning.js';
 import { stat, newlyReached, presInit } from './prestationer.js';
 import { questEvent } from './game.js';
 
@@ -104,6 +105,7 @@ const G = {
     if (save.caught >= 2 && canAsk()) { G.menus.show('notis'); return; }
     const stor = (r.ny && (r.f.rar >= 3 || r.stars === 3)) || (r.rekord && r.f.rar >= 3);
     if (stor) happyMoment('fisk', save.days.length);
+    if (r.f && iBestallning(r.f)) lake.say?.(t('Inga vill ha {0} i dag! Lämna den i kiosken.', fishName(r.f)), 3.5);
     // en gång: efter en stor fångst, när spelaren är som gladast, visas Startpaketet (om det gäller) eller Mynthinken
     if (stor && save.sessions >= 2 && !save.offered.storfangst) {
       save.offered.storfangst = 1; persist();
