@@ -210,5 +210,6 @@ export function stars(ctx, x, y, n, big = false) {
   const sz = big ? 24 : 16;
   for (let i = 0; i < 3; i++) icon(ctx, (big ? 'star_big' : 'star') + (i < n ? '' : '_empty'), x + i * (sz + 1), y);
 }
-export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(11,20,40,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
+// ui.dimK tonar in mörkret när en ruta öppnas; ytan är tre skärmar hög så att den täcker även när rutan glider
+export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(11,20,40,${a * (ui.dimK ?? 1)})`; ctx.fillRect(0, -ui.H, ui.W, ui.H * 3); };
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

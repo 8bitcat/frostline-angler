@@ -60,7 +60,16 @@ export function makeMenus(G) {
     },
     hide() { cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
-    draw(c, dt) { time += dt; if (cur && DRAW[cur]) { ui.block(); DRAW[cur](c); } },
+    draw(c, dt) {
+      time += dt; if (!cur || !DRAW[cur]) return;
+      ui.block();
+      // rutorna glider upp 36 px och mörkret tonar in under 0,2 s (fångstkortet har en egen rörelse)
+      const el = time - t0;
+      if (cur === 'catch' || el >= 0.2) { DRAW[cur](c); return; }
+      const e = 1 - Math.pow(1 - el / 0.2, 3);
+      ui.dimK = e; c.save(); c.translate(0, Math.round((1 - e) * 36));
+      try { DRAW[cur](c); } finally { c.restore(); ui.dimK = 1; }
+    },
   };
   const close = () => { play('close'); M.hide(); };
   const center = (w, h) => [Math.round((ui.W - w) / 2), Math.round(ui.safeT + (ui.H - ui.safeT - ui.safeB - h) / 2)];
