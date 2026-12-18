@@ -255,7 +255,7 @@ canvas.addEventListener('pointerdown', (e) => {
   pts.set(e.pointerId, p);
   if (pts.size > 1) return;
   // under fisket: hela isen och vattnet är RULLA IN (håll), utom pausknappen
-  if (G.sceneName === 'lake' && lake.fishing && !G.menus.open) { const r = ui.find(x, y); if (!r) { lake.pointerDown(x, y); p.hold = true; return; } }
+  if (G.sceneName === 'lake' && lake.fishing && !G.menus.open) { const r = ui.find(x, y); if (!r || !r.opt.keep) { lake.pointerDown(x, y); p.hold = true; return; } }
   const r = ui.pointerDown(x, y);
   p.ui = !!r;
   p.scroll = ui.scrollAt(x, y);
@@ -296,7 +296,7 @@ function sessionTick() {
   const w = waiting(now);
   if (w.n) lake.say?.(w.n === 1 ? t('En fisk väntar på saxarna!') : t('{0} fiskar väntar på saxarna!', w.n), 3.5);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save.lastSeen = Date.now(); persist(); } else sessionTick(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save.lastSeen = Date.now(); persist(); if (G.sceneName === 'lake' && lake.fishing && !G.menus.open) G.menus.show('pause'); } else sessionTick(); });
 window.addEventListener('pagehide', () => { save.lastSeen = Date.now(); persist(); });
 // speldagar (betygsfrågan kräver några)
 { const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; if (!save.days.includes(k)) { save.days.push(k); if (save.days.length > 90) save.days.shift(); persist(); } }

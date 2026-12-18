@@ -183,7 +183,7 @@ export function roundButton(ctx, x, y, name, onTap, o = {}) {
     ctx.fillStyle = C.ink; ctx.fillRect(x + size - bw + 3, y + size - 9, bw, 9); ctx.fillStyle = o.badgeColor || C.blue2; ctx.fillRect(x + size - bw + 4, y + size - 8, bw - 2, 7);
     text(ctx, s, x + size - bw / 2 + 3, y + size - 7, { font: 'small', align: 'center', color: C.paper });
   }
-  if (onTap) ui.hit(x - 2, y - 2, size + 4, size + 4, onTap, { sound: o.sound });
+  if (onTap) ui.hit(x - 2, y - 2, size + 4, size + 4, onTap, { sound: o.sound, keep: o.keep });
 }
 // panel med rubrikskylt och stängknapp → inre rektangel
 export function panel(ctx, x, y, w, h, title, onClose, kind = 'panel_paper') {

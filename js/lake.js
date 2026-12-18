@@ -190,12 +190,13 @@ export function makeLake(G) {
     startFishing,
     pointerDown(x, y) {
       const L = layout();
-      if (F?.ph === 'fight' || F?.ph === 'bite') { if (y > L.ICE - 10) holding.on = true; return; }
+      if (F?.ph === 'fight' || F?.ph === 'bite') { holding.on = true; return; }   // hela skärmen är RULLA IN under kampen
     },
     pointerUp() { holding.on = false; },
     key(down) { if (F) holding.on = down; },
     draw(ctx, dt) {
-      time += dt;
+      const frozen = !!F && !!G.menus.open;          // pausen (och inställningarna i den) fryser kampen
+      if (frozen) holding.on = false; else time += dt;
       const L = layout(), sky = skyNow(), aur = auroraNow(), night = sky === 'night';
       if (swimZone !== save.zone) fillSwim(L);
       music(aur ? 'natt' : 'sjo', { sjo: ZONE[save.zone].lake, sky });   // miljöslingan väljs efter sjö och tid (sound.js)
@@ -304,7 +305,7 @@ export function makeLake(G) {
       // effekter
       for (let i = fx.length - 1; i >= 0; i--) { const e = fx[i], el = time - e.t0; if (el > e.len) { fx.splice(i, 1); continue; } const s = spr(e.n); draw(ctx, e.n, e.x, e.y, Math.floor(el * (s?.fps || 10))); }
       // ---------- spänningsspelet ----------
-      stepFishing(dt);
+      if (!frozen) stepFishing(dt);
       if (F) drawFight(ctx, L);
       // ---------- HUD ----------
       drawHud(ctx, L, w, aur);
@@ -361,7 +362,7 @@ export function makeLake(G) {
     }
     if (F.ph === 'lost') { const wd = tw(F.why, 'big'); text(ctx, F.why, ui.W >> 1, L.EDGE + 40, { font: 'big', align: 'center', color: C.cream, outline: C.ink }); }
     // pausknappen under fisket
-    if (F.ph === 'fight' || F.ph === 'wait' || F.ph === 'bite') roundButton(ctx, 6, L.top + 4, 'pause', () => G.menus.show('pause'));
+    if (F.ph === 'fight' || F.ph === 'wait' || F.ph === 'bite') roundButton(ctx, 6, L.top + 4, 'pause', () => { holding.on = false; G.menus.show('pause'); }, { keep: true });
   }
 
   function drawHud(ctx, L, w, aur) {
