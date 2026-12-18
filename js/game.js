@@ -322,7 +322,9 @@ export const SAMLINGAR = [
   { id: 'f', name: 'Ishavsfjorden', coins: 3000, pet: 'dog' },
   { id: 'alla', name: 'Alla arter', coins: 5000, hat: 'gold' },
 ];
-export const samlingFish = (id) => (id === 'alla' ? FISKAR : lakeFish(id));
+// säsongsfiskarna (månadens sägenfisk, 1.2) räknas inte i samlingarna: annars fick nya spelare vänta på rätt månad
+export const sasongsFisk = (f) => !!f.man || f.natt === 'v';
+export const samlingFish = (id) => (id === 'alla' ? FISKAR : lakeFish(id)).filter((f) => !sasongsFisk(f));
 export const samlingDone = (id) => speciesCount(samlingFish(id)) >= samlingFish(id).length;
 // samlingar som är kompletta men inte har gett sin belöning än
 export const samlingarNya = () => SAMLINGAR.filter((s) => samlingDone(s.id) && !save.samlat[s.id]);
