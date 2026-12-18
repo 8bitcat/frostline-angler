@@ -4,12 +4,12 @@ Läses av `node app/tools/asc-app.mjs info|version` (kodblocken under de feta ru
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Mysigt pimpelfiske vid stugan
+Samla pixelfisk i lugn takt
 ```
 
 **Promotional Text**
@@ -52,13 +52,13 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-Ishavsfjorden är öppen!
-- En ny värld med tre zoner och 20 havsarter, från sill och torsk till hälleflundra och Ishavshajen.
-- Sigges sjöbod: bygg ett nätlager och en fyr som lockar de sällsynta fiskarna närmare.
-- Garderoben: mössor och följeslagare att ha på isen, och samlingar som ger belöningar.
-- Game Center: 43 prestationer och veckans topplista.
-- «Fjorden öppnar»: en händelse i sju dagar med gåvor och utmaningar varje dag.
-- Nu på 15 språk.
+Frostline Angler heter nu Ice Fishing: Cozy Winter Lake!
+- Nytt: Guldrullen säljer all fisk för dubbelt.
+- Tydligare knappar med namn, och en guide som visar vägen.
+- Kortare kamp: släpp linan när nålen är i det röda.
+- En levande sjö: tappad fisk simmar iväg, mynten flyger till plånboken, borren vevas och följeslagaren hoppar av glädje.
+- Telefonen vibrerar när fisken nappar och när den landas.
+- 27 nya prestationer i Game Center.
 ```
 
 **Keywords**

@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Gemütliches Eisangeln am See
+Idle-Pixel-Fischsammlung
 ```
 
 **Promotional Text**
@@ -50,13 +50,13 @@ Von 8bitcat.
 
 **What's New**
 ```
-Der Eismeerfjord ist offen!
-- Eine neue Welt mit drei Zonen und 20 Meeresarten, von Hering und Dorsch bis zu Heilbutt und dem Eismeerhai.
-- Sigges Bootshaus: Bau ein Netzlager und einen Leuchtturm, der die seltenen Fische näher lockt.
-- Die Garderobe: Mützen und Begleiter für das Eis, und Sammlungen, die dich belohnen.
-- Game Center: 43 Erfolge und wöchentliche Bestenlisten.
-- „Der Fjord ist offen“: ein siebentägiges Start-Event mit täglichen Geschenken und Aufgaben.
-- Jetzt in 15 Sprachen.
+Frostline Angler heißt jetzt Ice Fishing: Cozy Winter Lake!
+- Neu: Die Goldrolle verkauft jeden Fisch für das Doppelte.
+- Klarere Knöpfe mit Namen und eine Anleitung, die den Weg zeigt.
+- Kürzere Drills: Lass die Schnur los, wenn die Nadel im Roten ist.
+- Ein lebendiger See: Verlorene Fische schwimmen davon, Münzen fliegen ins Portemonnaie, der Bohrer dreht sich und dein Begleiter freut sich.
+- Dein Handy vibriert, wenn ein Fisch beißt und wenn er an Land ist.
+- 27 neue Game-Center-Erfolge.
 ```
 
 **Keywords**

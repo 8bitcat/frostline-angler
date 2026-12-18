@@ -22,6 +22,8 @@ let package = Package(
         .package(name: "CapacitorShare", path: "plugins/share"),
         // 1.1: Game Center, lokal plugin i app/plugins/frostline-gamecenter (forbered.sh kopierar den hit)
         .package(name: "FrostlineGamecenter", path: "plugins/frostline-gamecenter"),
+        // 1.2: vibration i kampen (apprapporten a10)
+        .package(name: "CapacitorHaptics", path: "plugins/haptics"),
     ],
     targets: [
         .target(
@@ -37,6 +39,7 @@ let package = Package(
                 .product(name: "CapgoNativePurchases", package: "CapgoNativePurchases"),
                 .product(name: "CapacitorShare", package: "CapacitorShare"),
                 .product(name: "FrostlineGamecenter", package: "FrostlineGamecenter"),
+                .product(name: "CapacitorHaptics", package: "CapacitorHaptics"),
             ]
         ),
     ]

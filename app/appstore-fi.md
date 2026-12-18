@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Kodikasta pilkkimistä mökillä
+Kerää pikselikaloja rauhassa
 ```
 
 **Promotional Text**
@@ -50,13 +50,13 @@ Tekijä: 8bitcat.
 
 **What's New**
 ```
-Jäämeren vuono on auki!
-- Uusi maailma, jossa on kolme aluetta ja 20 merilajia sillistä ja turskasta ruijanpallakseen ja Napahaihin.
-- Siggen venevaja: rakenna verkkovaja ja majakka, joka houkuttelee harvinaiset kalat lähemmäs.
-- Vaatekaappi: lakkeja ja seuralaisia jäälle sekä kokoelmia, jotka palkitsevat.
-- Game Center: 43 saavutusta ja viikoittaiset tulostaulukot.
-- ”Vuono aukeaa”: seitsemän päivän avajaistapahtuma, jossa on päivittäisiä lahjoja ja haasteita.
-- Nyt 15 kielellä.
+Frostline Angler on nyt Ice Fishing: Cozy Winter Lake!
+- Uutta: Kultakela myy jokaisen kalan tuplahintaan.
+- Selkeämmät napit nimineen ja opas, joka näyttää tien.
+- Lyhyempi taistelu: päästä siimaa, kun neula on punaisella.
+- Elävämpi järvi: karannut kala ui pois, kolikot lentävät kukkaroon, kaira pyörii ja kaverisi hyppii ilosta.
+- Puhelin värisee, kun kala nappaa ja kun se on saatu ylös.
+- 27 uutta Game Center -saavutusta.
 ```
 
 **Keywords**

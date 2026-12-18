@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Memancing santai di atas es
+Koleksi ikan piksel santai
 ```
 
 **Promotional Text**
@@ -50,13 +50,13 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Fjord Arktik sudah dibuka!
-- Dunia baru dengan tiga zona dan 20 spesies laut, dari haring dan kod hingga halibut dan Hiu Arktik.
-- Rumah perahu Sigge: bangun loteng jaring dan mercusuar yang menarik ikan langka lebih dekat.
-- Lemari: topi dan pendamping untuk dipakai di atas es, serta koleksi yang memberimu hadiah.
-- Game Center: 43 pencapaian dan papan peringkat mingguan.
-- "Fjord Terbuka": acara peluncuran tujuh hari dengan hadiah dan tantangan harian.
-- Kini tersedia dalam 15 bahasa.
+Frostline Angler sekarang bernama Ice Fishing: Cozy Winter Lake!
+- Baru: Gulungan Emas menjual setiap ikan dua kali lipat.
+- Tombol lebih jelas dengan nama, dan panduan yang menunjukkan jalan.
+- Pertarungan lebih singkat: lepaskan tali saat jarum di zona merah.
+- Danau lebih hidup: ikan yang lepas berenang pergi, koin terbang ke dompet, bor berputar, dan temanmu melompat gembira.
+- Ponsel bergetar saat ikan menyambar dan saat berhasil ditarik.
+- 27 pencapaian Game Center baru.
 ```
 
 **Keywords**

@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Pêche blanche tout en douceur
+Collection de poissons pixel
 ```
 
 **Promotional Text**
@@ -50,13 +50,13 @@ Créé par 8bitcat.
 
 **What's New**
 ```
-Le Fjord arctique est ouvert !
-- Un nouveau monde avec trois zones et 20 espèces marines, du hareng et de la morue au flétan et au Requin arctique.
-- Le hangar de Sigge : construis un abri pour les filets et un phare qui attire les poissons rares.
-- La garde-robe : des bonnets et des compagnons pour t'accompagner sur la glace, et des collections qui te récompensent.
-- Game Center : 43 succès et des classements hebdomadaires.
-- « Le fjord s'ouvre » : un événement de lancement de sept jours avec des cadeaux et des défis quotidiens.
-- Désormais en 15 langues.
+Frostline Angler s'appelle désormais Ice Fishing: Cozy Winter Lake !
+- Nouveau : le moulinet doré vend chaque poisson le double.
+- Des boutons plus clairs avec leur nom, et un guide qui montre le chemin.
+- Des combats plus courts : relâche la ligne quand l'aiguille est dans le rouge.
+- Un lac plus vivant : les poissons perdus s'enfuient, les pièces volent vers ton porte-monnaie, la tarière tourne et ton compagnon fait la fête.
+- Ton téléphone vibre quand un poisson mord et quand il est sorti de l'eau.
+- 27 nouveaux succès Game Center.
 ```
 
 **Keywords**

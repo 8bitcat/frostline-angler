@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Kulübede huzurlu buz avı
+Idle piksel balık koleksiyonu
 ```
 
 **Promotional Text**
@@ -50,13 +50,13 @@ Hesap gerekmez. İsteğe bağlı satın alımlar: 80 türün tamamına, üç av 
 
 **What's New**
 ```
-Buz Denizi Fiyordu açıldı!
-- Üç bölgeli, 20 deniz türlü yeni bir dünya: ringa ve morinadan halibut ve Buz Köpekbalığı'na.
-- Sigge'nin kayıkhanesi: bir ağ deposu ve nadir balıkları yaklaştıran bir deniz feneri yap.
-- Gardırop: buzda takabileceğin şapkalar ve dostlar, ayrıca ödül veren koleksiyonlar.
-- Game Center: 43 başarı ve haftalık sıralamalar.
-- "Fiyort Açılıyor": günlük hediyeler ve görevlerle yedi günlük açılış etkinliği.
-- Artık 15 dilde.
+Frostline Angler'ın yeni adı Ice Fishing: Cozy Winter Lake!
+- Yeni: Altın Makara her balığı iki katına satar.
+- Adı yazan daha net düğmeler ve yolu gösteren bir rehber.
+- Daha kısa mücadele: ibre kırmızıdayken misinayı bırak.
+- Daha canlı bir göl: kaçan balıklar yüzüp gider, paralar cüzdana uçar, matkap döner ve arkadaşın sevinçle zıplar.
+- Balık vurduğunda ve karaya çıktığında telefon titrer.
+- 27 yeni Game Center başarısı.
 ```
 
 **Keywords**

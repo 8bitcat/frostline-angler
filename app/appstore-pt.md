@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Pesca no gelo aconchegante
+Coleção idle de peixes pixel
 ```
 
 **Promotional Text**
@@ -50,13 +50,13 @@ Feito pela 8bitcat.
 
 **What's New**
 ```
-O Fiorde Ártico está aberto!
-- Um mundo novo com três zonas e 20 espécies marinhas, do arenque e do bacalhau ao halibute e ao Tubarão Ártico.
-- O rancho do Sigge: construa uma sala de redes e um farol que atrai os peixes raros para mais perto.
-- O guarda-roupa: gorros e companheiros para levar ao gelo, e coleções que dão recompensas.
-- Game Center: 43 conquistas e placares semanais.
-- "O fiorde se abre": um evento de lançamento de sete dias com presentes e desafios diários.
-- Agora em 15 idiomas.
+Frostline Angler agora se chama Ice Fishing: Cozy Winter Lake!
+- Novo: o molinete dourado vende cada peixe pelo dobro.
+- Botões mais claros com nome e um guia que mostra o caminho.
+- Lutas mais curtas: solte a linha quando o ponteiro estiver no vermelho.
+- Um lago mais vivo: peixes perdidos fogem nadando, as moedas voam para a carteira, a broca gira e seu companheiro comemora.
+- O celular vibra quando o peixe morde e quando você o tira da água.
+- 27 novas conquistas no Game Center.
 ```
 
 **Keywords**

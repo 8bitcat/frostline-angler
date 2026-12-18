@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Koselig isfiske ved hytta
+Samle pikselfisk i rolig takt
 ```
 
 **Promotional Text**
@@ -50,13 +50,13 @@ Laget av 8bitcat.
 
 **What's New**
 ```
-Ishavsfjorden er åpen!
-- En ny verden med tre soner og 20 havarter, fra sild og torsk til kveite og Ishavshaien.
-- Sigges sjøbu: bygg et notloft og et fyr som lokker de sjeldne fiskene nærmere.
-- Garderoben: luer og følgesvenner å ha med på isen, og samlinger som gir belønninger.
-- Game Center: 43 prestasjoner og ukens toppliste.
-- «Fjorden åpner»: en hendelse i sju dager med gaver og utfordringer hver dag.
-- Nå på 15 språk.
+Frostline Angler heter nå Ice Fishing: Cozy Winter Lake!
+- Nytt: Gullsnella selger all fisk for det dobbelte.
+- Tydeligere knapper med navn, og en guide som viser vei.
+- Kortere kamp: slipp snøret når nålen er i det røde.
+- En levende innsjø: tapt fisk svømmer bort, myntene flyr til lommeboka, boret sveives og følgesvennen hopper av glede.
+- Telefonen vibrerer når fisken napper og når den er landet.
+- 27 nye prestasjoner i Game Center.
 ```
 
 **Keywords**

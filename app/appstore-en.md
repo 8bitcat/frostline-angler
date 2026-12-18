@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Cozy ice fishing by the cabin
+Idle pixel fish collection
 ```
 
 **Promotional Text**
@@ -52,18 +52,18 @@ Made by 8bitcat.
 
 **What's New**
 ```
-The Arctic Fjord is open!
-- A new world with three zones and 20 sea species, from herring and cod to halibut and the Arctic Shark.
-- Sigge's boathouse: build a net loft and a lighthouse that draws the rare fish closer.
-- The wardrobe: hats and companions to wear on the ice, and collections that reward you.
-- Game Center: 43 achievements and weekly leaderboards.
-- "The Fjord Opens": a seven-day launch event with daily gifts and challenges.
-- Now in 15 languages.
+Frostline Angler is now called Ice Fishing: Cozy Winter Lake!
+- New: the Golden Reel sells every fish for double.
+- Clearer buttons with labels, and a guide that shows the way.
+- Shorter fights: release the line when the needle is in the red.
+- A livelier lake: lost fish swim away, coins fly to your wallet, the drill turns and your companion cheers.
+- Your phone vibrates when a fish bites and when it lands.
+- 27 new Game Center achievements.
 ```
 
 **Keywords**
 ```
-fishing,ice,fish,angler,cozy,winter,cabin,lake,idle,relax,pixel,aurora,collect,casual,offline
+angler,cabin,relax,aurora,casual,offline,frozen,arctic,fjord,pike,perch,trout,snow,bait,catch,reel
 ```
 
 **Support URL**

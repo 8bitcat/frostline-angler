@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Gezellig ijsvissen bij de hut
+Idle pixelvissen verzamelen
 ```
 
 **Promotional Text**
@@ -50,13 +50,13 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-De IJszeefjord is open!
-- Een nieuwe wereld met drie zones en 20 zeesoorten, van haring en kabeljauw tot heilbot en de IJszeehaai.
-- Sigges botenhuis: bouw een nettenzolder en een vuurtoren die de zeldzame vissen dichterbij lokt.
-- De garderobe: mutsen en metgezellen voor op het ijs, en collecties die je belonen.
-- Game Center: 43 prestaties en wekelijkse ranglijsten.
-- "De fjord gaat open": een lanceringsevenement van zeven dagen met dagelijkse cadeaus en uitdagingen.
-- Nu in 15 talen.
+Frostline Angler heet nu Ice Fishing: Cozy Winter Lake!
+- Nieuw: de gouden molen verkoopt elke vis voor het dubbele.
+- Duidelijkere knoppen met namen, en een gids die de weg wijst.
+- Kortere gevechten: geef lijn als de naald in het rood staat.
+- Een levendiger meer: verloren vissen zwemmen weg, munten vliegen naar je portemonnee, de boor draait en je maatje juicht.
+- Je telefoon trilt als een vis bijt en als hij binnen is.
+- 27 nieuwe Game Center-prestaties.
 ```
 
 **Keywords**

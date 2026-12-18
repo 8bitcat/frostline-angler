@@ -2,12 +2,12 @@
 
 **Name**
 ```
-Frostline Angler
+Ice Fishing: Cozy Winter Lake
 ```
 
 **Subtitle**
 ```
-Útulné rybaření pod ledem
+Idle sbírka pixelových ryb
 ```
 
 **Promotional Text**
@@ -50,13 +50,13 @@ Vytvořilo 8bitcat.
 
 **What's New**
 ```
-Arktický fjord je otevřený!
-- Nový svět se třemi zónami a 20 mořskými druhy, od sledě a tresky po halibuta a Arktického žraloka.
-- Siggeho loděnice: postav sušárnu sítí a maják, který přiláká vzácné ryby blíž.
-- Šatník: čepice a společníci na led a sbírky, které tě odmění.
-- Game Center: 43 úspěchů a týdenní žebříčky.
-- „Fjord se otevírá“: sedmidenní úvodní akce s denními dárky a výzvami.
-- Nově v 15 jazycích.
+Frostline Angler se teď jmenuje Ice Fishing: Cozy Winter Lake!
+- Novinka: Zlatý naviják prodá každou rybu za dvojnásobek.
+- Jasnější tlačítka s názvy a průvodce, který ukáže cestu.
+- Kratší souboj: povol vlasec, když je ručička v červeném.
+- Živější jezero: ztracené ryby odplavou, mince letí do peněženky, vrták se točí a tvůj společník skáče radostí.
+- Telefon zavibruje, když ryba zabere a když ji vytáhneš.
+- 27 nových úspěchů v Game Center.
 ```
 
 **Keywords**
