@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Vis naar het wak",
     "Släpp i rött": "Los bij rood",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Tik op de kiosk aan de oever. Daar verkoop je je vangst met Verkoop alles.",
+    "Prestationer: {0} att hämta": "Prestaties: {0} ophalen",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} nieuwe prestaties! Tik hier om de munten op te halen.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Nieuwe prestatie! Tik hier om de munten op te halen.",
   },
   fisk: {
     abborre: "Baars",

@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Poisson vers le trou",
     "Släpp i rött": "Lâche au rouge",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Touche le kiosque sur la rive. Vends-y ta pêche avec Tout vendre.",
+    "Prestationer: {0} att hämta": "Succès: {0} à récupérer",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} nouveaux succès ! Touche ici pour récupérer les pièces.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Nouveau succès ! Touche ici pour récupérer les pièces.",
   },
   fisk: {
     abborre: 'Perche',

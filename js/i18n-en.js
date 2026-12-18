@@ -398,4 +398,7 @@ export const EN = {
   "Fisken mot hålet": "Fish to the hole",
   "Släpp i rött": "Let go at red",
   "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Tap the kiosk on the shore. Sell your catch there with Sell all.",
+  "Prestationer: {0} att hämta": "Achievements: {0} to collect",
+  "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} new achievements! Tap here to collect the coins.",
+  "Ny prestation! Tryck här för att hämta mynten.": "New achievement! Tap here to collect the coins.",
 };

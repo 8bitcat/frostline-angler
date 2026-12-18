@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Peixe ao buraco",
     "Släpp i rött": "Solte no vermelho",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Toca no quiosque da margem. Lá vendes a pesca com Vender tudo.",
+    "Prestationer: {0} att hämta": "Conquistas: {0} para recolher",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} novas conquistas! Toca aqui para recolher as moedas.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Nova conquista! Toca aqui para recolher as moedas.",
   },
   fisk: {
     abborre: 'Perca',

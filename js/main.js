@@ -238,7 +238,7 @@ function frame(now) {
     presT = 1;
     if (G.sceneName === 'lake' && !G.menus.open && !lake.fishing) {
       const nya = newlyReached();
-      if (nya.length) { play('coins'); lake.say?.(nya.length > 1 ? t('{0} nya prestationer! Hämta mynten under uppdragen.', nya.length) : t('Ny prestation! Hämta mynten under uppdragen.'), 3.5); }
+      if (nya.length) { play('coins'); lake.say?.(nya.length > 1 ? t('{0} nya prestationer! Tryck här för att hämta mynten.', nya.length) : t('Ny prestation! Tryck här för att hämta mynten.'), 5, () => G.menus.show('pres')); }
     }
   }
   requestAnimationFrame(frame);

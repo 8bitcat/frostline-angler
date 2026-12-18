@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Pesce al buco",
     "Släpp i rött": "Lascia sul rosso",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Tocca il chiosco sulla riva. Lì vendi il pescato con Vendi tutto.",
+    "Prestationer: {0} att hämta": "Obiettivi: {0} da riscuotere",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} nuovi obiettivi! Tocca qui per riscuotere le monete.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Nuovo obiettivo! Tocca qui per riscuotere le monete.",
   },
   fisk: {
     abborre: 'Persico',

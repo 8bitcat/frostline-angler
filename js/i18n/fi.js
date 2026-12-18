@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Kala reikää kohti",
     "Släpp i rött": "Päästä punaisella",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Napauta rannan kioskia. Siellä myyt saaliin napilla Myy kaikki.",
+    "Prestationer: {0} att hämta": "Saavutukset: {0} noudettavana",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} uutta saavutusta! Napauta tästä ja nouda kolikot.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Uusi saavutus! Napauta tästä ja nouda kolikot.",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',

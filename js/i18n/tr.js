@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Balık deliğe",
     "Släpp i rött": "Kırmızıda bırak",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Kıyıdaki büfeye dokun. Avını orada Hepsini sat ile satarsın.",
+    "Prestationer: {0} att hämta": "Başarılar: {0} alınacak",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} yeni başarı! Paraları almak için buraya dokun.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Yeni başarı! Paraları almak için buraya dokun.",
   },
   fisk: {
     abborre: "Tatlısu Levreği",

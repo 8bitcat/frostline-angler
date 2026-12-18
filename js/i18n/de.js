@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Fisch zum Loch",
     "Släpp i rött": "Bei Rot loslassen",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Tippe auf den Kiosk am Ufer. Dort verkaufst du den Fang mit Verkaufen.",
+    "Prestationer: {0} att hämta": "Erfolge: {0} abholen",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} neue Erfolge! Tippe hier, um die Münzen abzuholen.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Neuer Erfolg! Tippe hier, um die Münzen abzuholen.",
   },
   fisk: {
     abborre: "Barsch",

@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Fisken mod hullet",
     "Släpp i rött": "Slip ved rødt",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Tryk på kiosken på stranden. Der sælger du fangsten med Sælg alt.",
+    "Prestationer: {0} att hämta": "Præstationer: {0} at hente",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} nye præstationer! Tryk her for at hente mønterne.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Ny præstation! Tryk her for at hente mønterne.",
   },
   fisk: {
     abborre: "Aborre",

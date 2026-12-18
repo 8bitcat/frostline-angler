@@ -77,7 +77,7 @@ export function makeLake(G) {
   let drilling = null;                             // { k, t0, secs }
   let armed = null;                                // sax som ett första tryck pekat ut (andra trycket tar upp den)
   let msg = null;                                  // { s, t }
-  const say = (s, d = 2.6) => { msg = { s, t: time, d }; };
+  const say = (s, d = 2.6, onTap = null) => { msg = { s, t: time, d, onTap }; };   // onTap: lappen går att trycka på
 
   // ---------- pimpelfisket ----------
   let F = null;                                    // { ph, t0, f, g, T, P, hold, slack, spike, … }
@@ -310,7 +310,7 @@ export function makeLake(G) {
       // ---------- HUD ----------
       drawHud(ctx, L, w, aur);
       if (!F) drawBar(ctx, L, w);
-      if (msg && time - msg.t < msg.d) { const mw = Math.min(ui.W - 20, tw(msg.s) + 16), lines = wrap(msg.s, mw - 12); const mh = lines.length * 10 + 8; nine(ctx, 'panel_dark', (ui.W - mw) >> 1, L.EDGE + 16, mw, mh); lines.forEach((l, i) => text(ctx, l, ui.W >> 1, L.EDGE + 21 + i * 10, { align: 'center', color: C.cream })); }
+      if (msg && time - msg.t < msg.d) { const mw = Math.min(ui.W - 20, tw(msg.s) + 16), lines = wrap(msg.s, mw - 12); const mh = lines.length * 10 + 8; nine(ctx, 'panel_dark', (ui.W - mw) >> 1, L.EDGE + 16, mw, mh); lines.forEach((l, i) => text(ctx, l, ui.W >> 1, L.EDGE + 21 + i * 10, { align: 'center', color: C.cream })); if (msg.onTap && !F) { const f = msg.onTap; ui.hit((ui.W - mw) >> 1, L.EDGE + 12, mw, mh + 8, () => { msg = null; f(); }, { sound: 'open' }); } }
       guide.draw(ctx, L, S, G);
     },
   };

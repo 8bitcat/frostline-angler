@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Ryba k díře",
     "Släpp i rött": "V červené pusť",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Klepni na stánek na břehu. Tam úlovek prodáš tlačítkem Prodat vše.",
+    "Prestationer: {0} att hämta": "Úspěchy: {0} k vyzvednutí",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} nových úspěchů! Klepni sem a vyzvedni mince.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Nový úspěch! Klepni sem a vyzvedni mince.",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',

@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Ikan ke lubang",
     "Släpp i rött": "Lepas di merah",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Ketuk kios di tepi danau. Jual tangkapanmu di sana dengan Jual semua.",
+    "Prestationer: {0} att hämta": "Prestasi: {0} untuk diambil",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} prestasi baru! Ketuk di sini untuk mengambil koin.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Prestasi baru! Ketuk di sini untuk mengambil koin.",
   },
   fisk: {
     abborre: "Ikan Perch",

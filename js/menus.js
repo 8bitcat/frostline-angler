@@ -302,7 +302,7 @@ export function makeMenus(G) {
         bar(c, p.x + 22, yy + 17, p.w - 90, q.n / q.mal, 7);
         text(c, `${fmtNum(q.n)}/${fmtNum(q.mal)}`, p.x + 22, yy + 27, { font: 'small', color: C.blue2 });
         if (q.tagen) text(c, t('Klart!'), p.x + p.w - 6, yy + 20, { align: 'right', color: C.green3 });
-        else button(c, p.x + p.w - 62, yy + 14, 58, 18, '+' + q.pris, () => { const v = claimQuest(k); if (v) { play('coins'); say(t('+{0} mynt!', v)); G.st8Once?.('uppdrag_klart'); } }, { color: q.n >= q.mal ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: q.n < q.mal });
+        else button(c, p.x + p.w - 62, yy + 14, 58, 20, '+' + q.pris, () => { const v = claimQuest(k); if (v) { play('coins'); say(t('+{0} mynt!', v)); G.st8Once?.('uppdrag_klart'); } }, { color: q.n >= q.mal ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: q.n < q.mal });
         yy += 40;
       });
       // dagens bonus: alla tre klara
@@ -311,11 +311,11 @@ export function makeMenus(G) {
       icon(c, bonusTagen ? 'check' : 'gift', p.x + 3, yy + 3);
       text(c, fit(t('Bonus för alla tre'), p.w - 92), p.x + 22, yy + 8, { color: C.ink });
       if (bonusTagen) text(c, t('Klart!'), p.x + p.w - 6, yy + 8, { align: 'right', color: C.green3 });
-      else button(c, p.x + p.w - 62, yy + 2, 58, 18, '+' + bonusValue(), () => { const v = claimBonus(); if (v) { play('coins'); say(t('+{0} mynt!', v)); G.st8Once?.('dagsbonus'); } }, { color: bonusReady() ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !bonusReady() });
+      else button(c, p.x + p.w - 62, yy + 1, 58, 20, '+' + bonusValue(), () => { const v = claimBonus(); if (v) { play('coins'); say(t('+{0} mynt!', v)); G.st8Once?.('dagsbonus'); } }, { color: bonusReady() ? 'yellow' : 'cream', icon: 's_coin', font: 'med', disabled: !bonusReady() });
       yy += 26;
       // prestationerna
       const pr = presReady();
-      button(c, p.x, yy, p.w, 20, t('Prestationer {0}/{1}', presDone(), presTotal()), () => M.show('pres'), { color: pr ? 'yellow' : 'blue', icon: 'trophy', font: 'med', dot: pr > 0 });
+      button(c, p.x, yy, p.w, 20, pr ? t('Prestationer: {0} att hämta', pr) : t('Prestationer {0}/{1}', presDone(), presTotal()), () => M.show('pres'), { color: pr ? 'yellow' : 'blue', icon: 'trophy', font: 'med', dot: pr > 0 });
       yy += 24;
       // dagens storfisk
       const td = save.today?.dag === dayNo() && save.today.f >= 0 ? save.today : null;

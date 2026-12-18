@@ -396,6 +396,9 @@ export default {
     "Fisken mot hålet": "Ryba do przerębli",
     "Släpp i rött": "Puść na czerwonym",
     "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Stuknij kiosk na brzegu. Tam sprzedasz połów przyciskiem Sprzedaj.",
+    "Prestationer: {0} att hämta": "Osiągnięcia: {0} do odebrania",
+    "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} nowe osiągnięcia! Stuknij tutaj, by odebrać monety.",
+    "Ny prestation! Tryck här för att hämta mynten.": "Nowe osiągnięcie! Stuknij tutaj, by odebrać monety.",
   },
   fisk: {
     abborre: 'Okoń', mort: 'Płoć', benloja: 'Ukleja', sarv: 'Wzdręga', gers: 'Jazgarz', elritsa: 'Strzebla',
