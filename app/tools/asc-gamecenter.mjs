@@ -135,7 +135,7 @@ async function appversioner() { return alla(`/v1/apps/${APPID}/appStoreVersions?
 const vstate = (v) => v.attributes.appStoreState || v.attributes.appVersionState;
 async function redigerbarVersion() {
   const vs = await appversioner(), onskad = opt('version', '');
-  const kand = vs.filter((v) => (!onskad || v.attributes.versionString === onskad) && /PREPARE_FOR_SUBMISSION|DEVELOPER_REJECTED|^REJECTED|METADATA_REJECTED|INVALID_BINARY/.test(vstate(v)));
+  const kand = vs.filter((v) => (!onskad || v.attributes.versionString === onskad) && /PREPARE_FOR_SUBMISSION|READY_FOR_REVIEW|DEVELOPER_REJECTED|^REJECTED|METADATA_REJECTED|INVALID_BINARY/.test(vstate(v)));   // READY_FOR_REVIEW = versionen ligger i ett osänt utkast (1.2, 18 dec)
   return { v: kand[0] || null, vs };
 }
 
@@ -296,12 +296,12 @@ async function inskick() {
   const rss = await alla(`/v1/reviewSubmissions?filter[app]=${APPID}&filter[platform]=IOS&limit=50`);
   let rs = null;
   for (const r of rss.filter((x) => ['UNRESOLVED_ISSUES', 'READY_FOR_REVIEW'].includes(x.attributes.state))) {
-    const it = await alla(`/v1/reviewSubmissions/${r.id}/items?limit=50`);
+    const it = await alla(`/v1/reviewSubmissions/${r.id}/items?include=appStoreVersion&limit=50`);
     if (it.some((i) => i.relationships?.appStoreVersion?.data?.id === v.id)) { rs = r; break; }
   }
   rs ||= rss.find((r) => r.attributes.state === 'READY_FOR_REVIEW');
   if (!rs) rs = (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', APPID) } } })).data;
-  const items = await alla(`/v1/reviewSubmissions/${rs.id}/items?limit=50`);
+  const items = await alla(`/v1/reviewSubmissions/${rs.id}/items?include=appStoreVersion,gameCenterAchievementVersion,gameCenterLeaderboardVersion&limit=50`);
   if (!items.some((i) => i.relationships?.appStoreVersion?.data?.id === v.id)) {
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appStoreVersion: rel('appStoreVersions', v.id) } } });
     console.log(`✓ version ${v.attributes.versionString} i inskicket ${rs.id.slice(0, 8)}`);
