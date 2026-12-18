@@ -17,6 +17,7 @@ export const GC = {
     storsta: 'frostline.storsta', // största fisken, gram
     arter: 'frostline.arter',     // arter i journalen, antal
     vecka: 'frostline.vecka',     // mynt tjänade den här veckan (återkommande topplista, nollas måndag 00:00)
+    helg: 'frostline.helg',       // helgtävlingens tyngsta fisk, gram (1.2, återkommande varje vecka)
   },
   // prestationer: lägg till  nyckel: 'frostline.<nyckel>'  här OCH i app/gamecenter.json (achievements)
   ach: {

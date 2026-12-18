@@ -22,6 +22,7 @@ import { buy, restore, priceText, canBuy } from './shop.js';
 import { CARDS, gv, giftReady, streakNow, claim, freezes, nextMilestone } from './gavor.js';
 import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify.js';
 import { V, nameText, addFriend, removeFriend, loadFriends, hello } from './vanner.js';
+import { helgNr, helgPagar, helgKvar, helgKanStarta, helgStarta, helgBast, HELG_S, HELG_PRIS } from './helg.js';
 import { fler, laddaFler, flerLista } from './more.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { fishName, fmtNum } from './lake.js';
@@ -73,7 +74,7 @@ export function makeMenus(G) {
       if (cur === 'reward' && arg) queue.unshift(arg);
       cur = name; arg = a; t0 = time; msg = null;
       if (name !== 'catch') play(name === 'journal' ? 'page' : 'open');
-      if (name === 'friends') refreshFriends();
+      if (name === 'friends' || name === 'helg') refreshFriends();
       if (name === 'shop') G.st8Once?.('butik_oppnad');
       if (name === 'journal') { guide.done('journal'); jz = arg || save.zone; jsel = null; }
       if (name === 'kiosk') { G.st8Once?.('kiosk_oppnad'); G.checkStarter?.(); }
@@ -102,7 +103,7 @@ export function makeMenus(G) {
 
   // ---------- vänner ----------
   const fr = { loading: false, err: false, code: '', adding: false };
-  async function refreshFriends() { fr.loading = true; fr.err = false; await hello(); const r = await loadFriends(dayNo()); fr.loading = false; fr.err = !r.ok; }
+  async function refreshFriends() { fr.loading = true; fr.err = false; await hello(); const r = await loadFriends(dayNo(), helgNr()); fr.loading = false; fr.err = !r.ok; }
 
   const DRAW = {
     pause(c) {
@@ -688,6 +689,50 @@ export function makeMenus(G) {
         ui.hit(p.x, yy, p.w, rowH, () => { G.st8Once?.('flerspel_tryck'); openUrl(m.url); });
       });
       ui.unclip(c);
+    },
+
+    // ---------- helgtävlingen (s4) ----------
+    helg(c) {
+      dim(c);
+      const w = PW(), h = Math.min(maxH(), 300), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Helgtävlingen'), close, 'panel_ice');
+      nine(c, 'panel_paper', p.x, p.y, p.w, p.h);
+      icon(c, 'trophy', p.x + 4, p.y + 4);
+      para(c, t('Tre minuter på isen. Den tyngsta fisken du landar räknas. En chans på lördagen och en på söndagen.'), p.x + 24, p.y + 4, p.w - 28, { font: 'small', color: C.ink, lh: 8 });
+      let yy = p.y + 40;
+      const nr = helgNr(), pg = helgPagar(), best = helgBast();
+      if (pg) {
+        const k = helgKvar();
+        text(c, t('Tävlingen pågår: {0} kvar', `${Math.floor(k / 60)}:${String(k % 60).padStart(2, '0')}`), x + w / 2, yy + 2, { align: 'center', color: C.blue2 });
+        button(c, p.x + 14, yy + 14, p.w - 28, 24, t('Fiska!'), () => M.hide(), { color: 'yellow', icon: 'fish' });
+      } else if (helgKanStarta()) {
+        button(c, p.x + 14, yy, p.w - 28, 26, t('Starta ({0} min)', HELG_S / 60), () => { if (helgStarta()) { G.st8('helg_start'); play('gift'); M.hide(); G.lake?.say?.(t('Kör! Tre minuter, den tyngsta fisken räknas.'), 3); } }, { color: 'yellow', icon: 'play' });
+        text(c, t('+{0} mynt för att vara med', HELG_PRIS), x + w / 2, yy + 31, { font: 'small', align: 'center', color: C.blue2 });
+      } else {
+        const sv = nr === null ? t('Tävlingen öppnar på lördag.') : new Date().getDay() === 6 ? t('Du har tävlat i dag. Kom tillbaka i morgon!') : t('Du har tävlat i dag. Nästa tävling på lördag.');
+        para(c, sv, p.x + 6, yy + 4, p.w - 12, { align: 'center', color: C.blue2 });
+      }
+      yy += 46;
+      // listan: jag och vännerna, tyngst först
+      nine(c, 'panel_dark', p.x, yy, p.w, 18);
+      text(c, t('Din bästa i helgen'), p.x + 6, yy + 5, { color: C.cream });
+      text(c, best ? fmtKg(best.g) : '–', p.x + p.w - 6, yy + 5, { align: 'right', color: C.sun2 });
+      yy += 22;
+      const lista = (V.lista || []).filter((f) => f.helg).sort((a, b) => b.helg.t - a.helg.t), lh = 20, listH = p.y + p.h - 30 - yy;
+      if (!lista.length) para(c, fr.loading ? t('Hämtar …') : (V.lista || []).length ? t('Ingen av dina vänner har tävlat än i helgen.') : t('Lägg till vänner med vänkoden, så tävlar ni mot varandra.'), p.x + 6, yy + 6, p.w - 12, { font: 'small', align: 'center', color: C.blue2, lh: 8 });
+      const sc = ui.scroll('helg', p.x, yy, p.w, listH, lista.length * lh);
+      ui.clip(c, p.x, yy, p.w, listH);
+      lista.forEach((f, i) => {
+        const ry = yy + i * lh - Math.round(sc.y), ff = FISKAR[f.helg.h];
+        text(c, `${i + 1}.`, p.x + 4, ry + 3, { color: C.grey });
+        text(c, fit(nameText(f.namn), p.w - 96), p.x + 18, ry + 3, { color: C.ink });
+        if (ff) text(c, fit(fishName(ff), p.w - 96, 'small'), p.x + 18, ry + 12, { font: 'small', color: C.blue2 });
+        text(c, fmtKg(f.helg.t), p.x + p.w - 6, ry + 6, { align: 'right', color: C.ink });
+        c.fillStyle = C.cream2; c.fillRect(p.x + 2, ry + lh - 1, p.w - 4, 1);
+      });
+      ui.unclip(c);
+      const by = p.y + p.h - 24, gc = gcState().available;
+      button(c, p.x, by, gc ? (p.w - 4) >> 1 : p.w, 22, t('Vänner'), () => M.show('friends'), { color: 'cream', icon: 'friends', font: 'med' });
+      if (gc) button(c, p.x + ((p.w + 4) >> 1), by, (p.w - 4) >> 1, 22, t('Topplistan'), () => gcShow('helg'), { color: 'blue', icon: 'trophy', font: 'med' });
     },
 
     friends(c) {

@@ -68,6 +68,32 @@
         "duration": "PT168H",
         "rule": "FREQ=DAILY;INTERVAL=7"
       }
+    },
+    {
+      "id": "helg",
+      "referens": "Helgtävlingen (tyngsta fisken, varje helg)",
+      "namn": {
+        "sv": "Helgtävlingen",
+        "en": "Weekend Contest"
+      },
+      "format": "INTEGER",
+      "sort": "DESC",
+      "typ": "BEST_SCORE",
+      "min": 1,
+      "max": 500000,
+      "enhet": {
+        "sv": " g",
+        "en": " g"
+      },
+      "enhetEtt": {
+        "sv": " g",
+        "en": " g"
+      },
+      "recurring": {
+        "start": "2026-12-25T23:00:00Z",
+        "duration": "PT48H",
+        "rule": "FREQ=DAILY;INTERVAL=7"
+      }
     }
   ],
   "achievements": [

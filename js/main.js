@@ -24,7 +24,8 @@ import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
-import { sendDaily, V } from './vanner.js';
+import { sendDaily, sendHelg, V } from './vanner.js';
+import { helgFangst, helgTick, helgKanStarta, helgBast } from './helg.js';
 import { MORE } from './more.js';
 import { owns } from './kop.js';
 import { iBestallning } from './bestallning.js';
@@ -89,6 +90,7 @@ const G = {
     if (auroraNow()) stat('norrsken');
     const r = addCatch(f, g);
     eventCatch(f);
+    if (helgFangst(f, g)) r.helgBast = true;   // helgtävlingen (s4): tävlingens tyngsta hittills
     const bonus = r.ny ? newSpeciesBonus(f) : 0;
     if (bonus) save.coins += bonus;
     persist();
@@ -258,6 +260,7 @@ const G = {
 window.__fa = Object.assign(window.__fa || {}, { G, scene: null, save, ui, guide });
 G.menus = makeMenus(G);
 const lake = makeLake(G);
+G.lake = lake;   // menyerna visar lappar på sjön (helgtävlingen)
 resize();
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 200));
@@ -337,6 +340,15 @@ function frame(now) {
       const hj = !nya.length && save.tut?.kiosk ? foljeslagareTick(1, lake.fishing) : null;
       if (hj?.typ === 'katt') { lake.hopPet?.(); play('flop'); lake.say?.(hj.ny ? t('Morris kom med en ny art: {0}!', fishName(hj.f)) : t('Morris kom med {0} från isen!', fishName(hj.f)), 3.5, () => G.menus.show('kiosk')); }
       else if (hj?.typ === 'sal') { lake.hopPet?.(); play('coins'); G.coinFx?.(); lake.say?.(t('Pricken hittade {0} mynt på isen!', hj.n), 3.5); }
+      // helgtävlingen (s4): resultatet när tiden är slut, och en ruta första gången på sjön varje helgdag
+      const hr = !nya.length ? helgTick() : null;
+      if (hr) {
+        play('coins'); G.st8('helg_klar');
+        if (hr.g > 0) { sendHelg(hr.nr, hr.g, hr.h); gcRapport(); }
+        G.menus.reward({ icon: 'trophy', title: hr.rekord ? t('Helgens tyngsta fisk!') : t('Tiden är slut!'),
+          text: (hr.g > 0 ? t('Din tyngsta fisk: {0}, {1}.', fishName(FISKAR[hr.h]), fmtKg(hr.g)) + ' ' : t('Ingen fisk den här gången.') + ' ') + t('+{0} mynt', hr.pris), go: () => G.menus.show('helg') });
+      }
+      else if (!nya.length && save.tut?.kiosk && helgKanStarta() && save.helgSagt !== dayNo()) { save.helgSagt = dayNo(); persist(); G.st8('helg_visad'); G.menus.reward({ icon: 'trophy', title: t('Helgtävlingen'), text: t('Tre minuter på isen. Den tyngsta fisken räknas mot dina vänner.'), go: () => G.menus.show('helg') }); }
       // månadens sägenfisk (s5): en ruta första gången man står på sjön varje månad
       const mf = !nya.length && save.tut?.kiosk ? manadensFisk() : null, mk = mf && new Date().getFullYear() + '-' + mf.man;
       if (mf && save.manSagt !== mk) { save.manSagt = mk; persist(); G.st8('manadens_fisk_visad'); G.menus.reward({ fish: mf, title: t('Månadens sägenfisk'), text: t('{0} har synts i {1}. Den nappar bara i {2}.', fishName(mf), t(ZONE[mf.zon].name), manadNamn(mf.man)), go: () => G.goto('map', mf.zon) }); }
@@ -410,7 +422,7 @@ gcLogin();
 const gcSent = {};
 function gcRapport() {
   const big = Object.values(save.journal).reduce((a, j) => Math.max(a, j.g | 0), 0);
-  for (const [b, v] of [[GC.lb.storsta, big], [GC.lb.arter, speciesCount()], [GC.lb.vecka, veckaMynt()]]) if (v > 0 && gcSent[b] !== v) { gcSent[b] = v; gcScore(b, v); }
+  for (const [b, v] of [[GC.lb.storsta, big], [GC.lb.arter, speciesCount()], [GC.lb.vecka, veckaMynt()], [GC.lb.helg, helgBast()?.g | 0]]) if (v > 0 && gcSent[b] !== v) { gcSent[b] = v; gcScore(b, v); }
 }
 G.gcRapport = gcRapport;
 // prestationerna (js/prestationer.js, E5) anropar window.gameCenter med id utan prefix

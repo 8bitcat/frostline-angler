@@ -44,8 +44,9 @@ export async function addFriend(kod) {
 }
 export const removeFriend = (kod) => post('/bort', { kod });
 export async function sendDaily(dag, t, h, s) { return post('/dagens', { dag, t: Math.max(5, Math.round(t)), h, s }); }
-export async function loadFriends(dag) {
-  const r = await post('/vanner', { dag });
-  if (r.ok) { V.kod = r.kod; V.namn = r.namn; V.lista = r.vanner || []; V.hamtad = Date.now(); persistV(); }
+export const sendHelg = (nr, t, h) => post('/helg', { nr, t: Math.max(5, Math.round(t)), h });   // helgtävlingen (1.2)
+export async function loadFriends(dag, helg = null) {
+  const r = await post('/vanner', { dag, ...(helg != null ? { helg } : {}) });
+  if (r.ok) { V.kod = r.kod; V.namn = r.namn; V.lista = r.vanner || []; V.hamtad = Date.now(); if (helg != null) V.helg = { nr: helg, jag: r.helg || null }; persistV(); }
   return r;
 }

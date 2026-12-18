@@ -13,6 +13,7 @@ import {
   questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor, baitTop, nextBod, BOD, vader,
 } from './game.js';
 import { eventActive, eventSomething, isNytt } from './handelse.js';
+import { helgNr, helgPagar, helgKvar, helgKanStarta } from './helg.js';
 import { giftReady, streakNow } from './gavor.js';
 import { owns } from './kop.js';
 import { guide, arrow } from './guide.js';
@@ -404,6 +405,7 @@ export function makeLake(G) {
       if (F) drawFight(ctx, L);
       // ---------- HUD ----------
       drawHud(ctx, L, w, aur);
+      drawHelg(ctx, L);
       if (!F) drawBar(ctx, L, w);
       if (msg && time - msg.t < msg.d) { const mw = Math.min(ui.W - 20, tw(msg.s) + 16), lines = wrap(msg.s, mw - 12); const mh = lines.length * 10 + 8; nine(ctx, 'panel_dark', (ui.W - mw) >> 1, L.EDGE + 16, mw, mh); lines.forEach((l, i) => text(ctx, l, ui.W >> 1, L.EDGE + 21 + i * 10, { align: 'center', color: C.cream })); if (msg.onTap && !F) { const f = msg.onTap; ui.hit((ui.W - mw) >> 1, L.EDGE + 12, mw, mh + 8, () => { msg = null; f(); }, { sound: 'open' }); } }
       guide.draw(ctx, L, S, G);
@@ -471,7 +473,8 @@ export function makeLake(G) {
     ui.hit(4, y - 3, 70, 25, () => G.menus.show('kiosk'), { sound: 'open' });   // träffytan ~44 punkter hög
     // journalen
     const nj = speciesCount(), lake = ZONE[save.zone].lake, tot = lakeFish(lake).length, nl = speciesCount(lakeFish(lake));
-    const jw = Math.min(62, ui.W - (eventActive() ? 84 : 56) - 82);   // smal skärm: krocka inte med knapparna till höger
+    const hx = helgNr() !== null || helgPagar() ? ui.W - (eventActive() ? 112 : 84) : 0;   // helgtävlingens knapp (s4)
+    const jw = Math.min(62, ui.W - (hx ? ui.W - hx : eventActive() ? 84 : 56) - 82);   // smal skärm: krocka inte med knapparna till höger
     nine(ctx, 'panel_dark', 78, y, jw, 20);
     icon(ctx, 'book', 80, y + 2);
     text(ctx, `${nl}/${tot}`, 98, y + 7, { color: C.cream });
@@ -481,6 +484,7 @@ export function makeLake(G) {
     roundButton(ctx, ui.W - 28, y - 2, 'gear', () => G.menus.show('settings'));
     btnLabel(ctx, t('Gåva'), ui.W - 44, y + 23); btnLabel(ctx, t('Meny'), ui.W - 16, y + 23);
     if (eventActive()) { roundButton(ctx, ui.W - 84, y - 2, 'event_fjord', () => G.menus.show('handelse'), { dot: eventSomething() }); if (isNytt('handelse')) draw(ctx, 'badge_new', ui.W - 66, y - 4); btnLabel(ctx, fit(t('Fjorden'), 28, 'small'), ui.W - 72, y + 23); }
+    if (hx) { roundButton(ctx, hx, y - 2, 'trophy', () => G.menus.show('helg'), { dot: helgKanStarta() }); btnLabel(ctx, fit(t('Tävling'), 28, 'small'), hx + 12, y + 23); }
     // zonen och kvällen
     const zn = t(ZONE[save.zone].name), sub = aur ? t('Norrskenet brinner!') : nightNow() ? t('Kväll på isen') : '';
     const zw = Math.max(70, tw(zn) + 36);
@@ -490,6 +494,18 @@ export function makeLake(G) {
     { const ax0 = 4 + zw - 9, ay0 = y + 29; ctx.fillStyle = C.sun2; for (let i = 0; i < 3; i++) ctx.fillRect(ax0 + i, ay0 + i, 1, 7 - 2 * i); }   // pilen visar att skylten öppnar sjökortet
     ui.hit(4, y + 22, zw, 24, () => G.goto('map'), { sound: 'page' });
     if (sub) { text(ctx, sub, ui.W - 6, y + 34, { align: 'right', color: aur ? C.mint : C.cream, outline: C.ink }); }
+  }
+
+  // helgtävlingens klocka och tyngsta fisk (s4): syns hela tiden medan tävlingen pågår, också under fighten
+  function drawHelg(ctx, L) {
+    const p = helgPagar(); if (!p) return;
+    const k = helgKvar(), s = `${Math.floor(k / 60)}:${String(k % 60).padStart(2, '0')}`, kg = p.g ? fmtKg(p.g) : '–';
+    const bw = 104, bx = (ui.W - bw) >> 1, by = L.top + 50;
+    nine(ctx, 'panel_dark', bx, by, bw, 18);
+    draw(ctx, 's_clock', bx + 5, by + 5);
+    text(ctx, s, bx + 16, by + 5, { color: k <= 30 ? C.terra2 : C.cream });
+    draw(ctx, 's_fish', bx + 52, by + 5);
+    text(ctx, kg, bx + 63, by + 5, { color: C.sun2 });
   }
 
   // text under en rund knapp: liten, gräddvit med mörk kontur
