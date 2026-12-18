@@ -134,7 +134,7 @@ export function makeLake(G) {
         F.dir = F.side < 0 ? 1 : -1;
         F.fx = F.side < 0 ? F.fx - w + 1 : F.fx; F.fy -= h >> 1; F.depth = F.fy;
         F.ph = 'fight'; F.t0 = time;
-      } else if (!F.tut && el > BITE_SECS) { F.ph = 'lost'; F.t0 = time; F.why = t('Fisken smet!'); play('fel'); }
+      } else if (!F.tut && el > BITE_SECS) { F.from = 'bite'; F.ph = 'lost'; F.t0 = time; F.why = t('Fisken smet!'); play('fel'); }
     } else if (F.ph === 'fight') {
       const wn = wnorm(F.f, F.g), sf = 1 + wn * 0.6 + (F.f.rar - 1) * 0.25, rk = 1 - 0.18 * save.reel;
       if (Math.random() < beh.freq * dt * (F.tut ? 0.3 : 1)) F.spike = Math.max(F.spike, beh.spike * (0.6 + Math.random() * 0.6));
@@ -153,8 +153,8 @@ export function makeLake(G) {
       F.fx += F.dir * (10 + pull * 40) * dt; if (F.fx < 16 || F.fx > ui.W - 40) F.dir *= -1; if (Math.random() < dt * 0.8) F.dir *= -1;
       F.fy = F.depth + (L.holeY + 14 - F.depth) * F.P;
       F.ly = F.fy;
-      if (F.T >= 1) { F.ph = 'lost'; F.t0 = time; F.why = t('Linan brast!'); play('snap'); addFx('fx_snap', F.fx, F.fy - 8); G.st8Once('forsta_brast'); }
-      else if (F.slack > 3) { F.ph = 'lost'; F.t0 = time; F.why = t('Fisken slet sig.'); play('fel'); }
+      if (F.T >= 1) { F.from = 'fight'; F.ph = 'lost'; F.t0 = time; F.why = t('Linan brast!'); play('snap'); addFx('fx_snap', F.fx, F.fy - 8); G.st8Once('forsta_brast'); }
+      else if (F.slack > 3) { F.from = 'fight'; F.ph = 'lost'; F.t0 = time; F.why = t('Fisken slet sig.'); play('fel'); }
       else if (F.P >= 1) { F.ph = 'landed'; F.t0 = time; play('splash'); addFx('fx_splash', L.ax - 12, L.holeY - 14); setTimeout(() => play('flop'), 450); }
     } else if (F.ph === 'landed') {
       if (el > 1.1) { const c = F; endFishing(); G.landed(c.f, c.g); }
@@ -292,6 +292,14 @@ export function makeLake(G) {
         if (F.ph !== 'fight') draw(ctx, 'lure', L.ax - 2 + jerk, F.ly + nib, Math.floor(time * 4));
         if (F.ph === 'wait' || F.ph === 'bite') drawHookedFish(ctx);
         else if (F.ph === 'fight') draw(ctx, 'fish_' + F.f.id, F.fx, F.fy, Math.floor(time * 10), F.dir < 0);
+        else if (F.ph === 'lost' && F.from) {
+          // fisken som kom loss simmar snabbt iväg ur bild, med några bubblor där den var
+          const el = time - F.t0, n = 'fish_' + F.f.id, s = spr(n), w = s?.w || 24, h = s?.h || 10;
+          const dir = F.from === 'fight' ? (F.dir || 1) : (F.side || 1), go = 70 * el + 160 * el * el;
+          const x0 = F.from === 'fight' ? F.fx : F.fx - (w >> 1), y0 = F.from === 'fight' ? F.fy : F.fy - (h >> 1);
+          draw(ctx, n, Math.round(x0 + dir * go), Math.round(y0 + Math.sin(el * 14) * 1.5), Math.floor(time * 16), dir < 0);
+          if (!F.bubbled) { F.bubbled = 1; for (let i = 0; i < 3; i++) addFx('fx_bubble', x0 + (w >> 1) + i * 4 - 4, y0 - i * 3); }
+        }
       } else line(ctx, L.ax, L.holeY, L.ax, L.holeY + 8);
       if (F?.ph === 'landed') { const el = time - F.t0, s = spr('fish_' + F.f.id); draw(ctx, 'fish_' + F.f.id, axp + 6, ayp - 10 - Math.round(Math.sin(Math.min(1, el * 2) * Math.PI) * 20), Math.floor(time * 10)); }
       ui.hit(0, L.holeY - 30, 70, 40, () => { if (!F) startFishing(); }, { sound: false });
