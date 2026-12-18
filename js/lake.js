@@ -22,7 +22,7 @@ export const fishName = name;
 
 // ---------- layout (räknas om varje bildruta) ----------
 export function layout() {
-  const top = ui.safeT, HZ = top + 112, BOT = ui.H - ui.safeB - 66;
+  const top = ui.safeT, HZ = top + 112, BOT = ui.H - ui.safeB - 74;   // knappraden har text under de runda knapparna
   const ax = 50, holeY = HZ + 27;
   const x0 = 80, x1 = ui.W - 16, step = (x1 - x0) / (SLOTS - 1);
   const slots = Array.from({ length: SLOTS }, (_, k) => Math.round(x0 + k * step));
@@ -372,25 +372,32 @@ export function makeLake(G) {
     nine(ctx, 'panel_dark', 4, y, 70, 20);
     icon(ctx, 'coin', 6, y + 2);
     text(ctx, fmtNum(save.coins), 24, y + 7, { color: C.sun2 });
-    ui.hit(4, y, 70, 20, () => G.menus.show('kiosk'), { sound: 'open' });
+    ui.hit(4, y - 3, 70, 25, () => G.menus.show('kiosk'), { sound: 'open' });   // träffytan ~44 punkter hög
     // journalen
     const nj = speciesCount(), lake = ZONE[save.zone].lake, tot = lakeFish(lake).length, nl = speciesCount(lakeFish(lake));
-    nine(ctx, 'panel_dark', 78, y, 62, 20);
+    const jw = Math.min(62, ui.W - (eventActive() ? 84 : 56) - 82);   // smal skärm: krocka inte med knapparna till höger
+    nine(ctx, 'panel_dark', 78, y, jw, 20);
     icon(ctx, 'book', 80, y + 2);
     text(ctx, `${nl}/${tot}`, 98, y + 7, { color: C.cream });
-    ui.hit(78, y, 62, 20, () => G.menus.show('journal'), { sound: 'page' });
+    ui.hit(78, y - 3, jw, 25, () => G.menus.show('journal'), { sound: 'page' });
     // gåvan och inställningarna
     roundButton(ctx, ui.W - 56, y - 2, 'gift', () => G.menus.show('gift'), { dot: giftReady(), badge: streakNow() > 1 ? streakNow() : null, badgeColor: C.terra2 });
     roundButton(ctx, ui.W - 28, y - 2, 'gear', () => G.menus.show('settings'));
-    if (eventActive()) { roundButton(ctx, ui.W - 84, y - 2, 'event_fjord', () => G.menus.show('handelse'), { dot: eventSomething() }); if (isNytt('handelse')) draw(ctx, 'badge_new', ui.W - 66, y - 4); }
+    btnLabel(ctx, t('Gåva'), ui.W - 44, y + 23); btnLabel(ctx, t('Meny'), ui.W - 16, y + 23);
+    if (eventActive()) { roundButton(ctx, ui.W - 84, y - 2, 'event_fjord', () => G.menus.show('handelse'), { dot: eventSomething() }); if (isNytt('handelse')) draw(ctx, 'badge_new', ui.W - 66, y - 4); btnLabel(ctx, fit(t('Fjorden'), 28, 'small'), ui.W - 72, y + 23); }
     // zonen och kvällen
     const zn = t(ZONE[save.zone].name), sub = aur ? t('Norrskenet brinner!') : nightNow() ? t('Kväll på isen') : '';
-    nine(ctx, 'panel_dark', 4, y + 24, Math.max(70, tw(zn) + 28), 18);
+    const zw = Math.max(70, tw(zn) + 36);
+    nine(ctx, 'panel_dark', 4, y + 24, zw, 18);
     icon(ctx, 'map', 5, y + 25);
     text(ctx, zn, 22, y + 30, { color: C.cream });
-    ui.hit(4, y + 24, Math.max(70, tw(zn) + 28), 18, () => G.goto('map'), { sound: 'page' });
-    if (sub) { text(ctx, sub, ui.W - 6, y + 30, { align: 'right', color: aur ? C.mint : C.cream, outline: C.ink }); }
+    { const ax0 = 4 + zw - 9, ay0 = y + 29; ctx.fillStyle = C.sun2; for (let i = 0; i < 3; i++) ctx.fillRect(ax0 + i, ay0 + i, 1, 7 - 2 * i); }   // pilen visar att skylten öppnar sjökortet
+    ui.hit(4, y + 22, zw, 24, () => G.goto('map'), { sound: 'page' });
+    if (sub) { text(ctx, sub, ui.W - 6, y + 34, { align: 'right', color: aur ? C.mint : C.cream, outline: C.ink }); }
   }
+
+  // text under en rund knapp: liten, gräddvit med mörk kontur
+  function btnLabel(ctx, s, x, y, align = 'center') { text(ctx, s, x, y, { font: 'small', align, color: C.cream, outline: C.ink }); }
 
   // markskugga (Drömgården-stilen): en platt, varm ellips under fötterna, ritad före figuren. cx,y = fotpunkten
   function skugga(ctx, cx, y, rx, ry = 2) {
@@ -421,23 +428,26 @@ export function makeLake(G) {
     // betet, FISKA och fångsten
     const by = y0 + 6, bh = 26;
     const bait = BAITS[save.bait];
+    btnLabel(ctx, fit(t(bait.name), 60, 'small'), 6, by - 8, 'left');   // betesknappen säger vilket bete som sitter på
     button(ctx, 6, by, 30, bh, '', () => { if (baitTop() > 1) { save.bait = save.bait % baitTop() + 1; persist(); say(t('Bete: {0}', t(BAITS[save.bait].name)), 1.6); } else say(t('Fler beten finns i kiosken.'), 1.8); }, { color: 'cream', icon: bait.icon });
     const cw = w.n ? 52 : 0, fw = ui.W - 6 - 30 - 4 - 6 - (cw ? cw + 4 : 0);
     button(ctx, 40, by, fw, bh, t('FISKA'), () => startFishing(), { color: 'yellow', icon: 'fish', font: 'big' });
     if (cw) button(ctx, ui.W - 6 - cw, by, cw, bh, String(w.n), () => G.collect(), { color: w.full ? 'terra' : 'green', icon: 'bucket', font: 'med', dot: w.full });
     // runda knappar
+    const fj = ZONE[save.zone].lake === 'f', qr = questsReady();
     const B = [
-      ['map', () => G.goto('map'), false],
-      ['book', () => G.menus.show('journal'), false],
-      ['kiosk', () => G.menus.show('kiosk'), save.bucket.length > 0 || smokeReady()],
-      ZONE[save.zone].lake === 'f' ? ['boathouse', () => G.menus.show('bod'), !!(nextBod() && save.coins >= nextBod().price)] : ['home', () => G.menus.show('cabin'), !!(nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art)],
-      ['quest', () => G.menus.show('quests'), questsReady() > 0],
-      ['shop', () => G.menus.show('shop'), false],
-      ['friends', () => G.menus.show('friends'), false],
+      ['map', () => G.goto('map'), false, t('Karta')],
+      ['book', () => G.menus.show('journal'), false, t('Journal')],
+      ['kiosk', () => G.menus.show('kiosk'), save.bucket.length > 0 || smokeReady(), t('Kiosk')],
+      fj ? ['boathouse', () => G.menus.show('bod'), !!(nextBod() && save.coins >= nextBod().price), t('Sjöbod')] : ['home', () => G.menus.show('cabin'), !!(nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art), t('Stuga')],
+      ['quest', () => G.menus.show('quests'), false, t('Uppdrag'), qr > 0 ? qr : null],
+      ['shop', () => G.menus.show('shop'), false, t('Butik')],
+      ['friends', () => G.menus.show('friends'), false, t('Vänner')],
     ];
     const gap = (ui.W - B.length * 24) / (B.length + 1);
-    B.forEach(([ic, f, d], i) => {
-      roundButton(ctx, gap + i * (24 + gap), by + bh + 5, ic, f, { dot: d, sound: ic === 'book' || ic === 'map' ? 'page' : 'open' });
+    B.forEach(([ic, f, d, lab, badge], i) => {
+      roundButton(ctx, gap + i * (24 + gap), by + bh + 5, ic, f, { dot: d, badge, badgeColor: C.terra2, sound: ic === 'book' || ic === 'map' ? 'page' : 'open' });
+      btnLabel(ctx, fit(lab, 2 * gap + 22, 'small'), gap + i * (24 + gap) + 12, by + bh + 31);
       if ((ic === 'map' && isNytt('karta')) || (ic === 'shop' && isNytt('butik'))) draw(ctx, 'badge_new', gap + i * (24 + gap) + 15, by + bh + 2);
     });
   }
