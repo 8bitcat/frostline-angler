@@ -757,6 +757,13 @@
    "frames": 2,
    "fps": 4
   },
+  "fish_sippmort": {
+   "file": "fish/fish_sippmort.png",
+   "w": 16,
+   "h": 8,
+   "frames": 2,
+   "fps": 4
+  },
   "fish_skarpsill": {
    "file": "fish/fish_skarpsill.png",
    "w": 16,
@@ -775,6 +782,13 @@
    "file": "fish/fish_skuggoring.png",
    "w": 32,
    "h": 12,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_smaltoring": {
+   "file": "fish/fish_smaltoring.png",
+   "w": 24,
+   "h": 10,
    "frames": 2,
    "fps": 4
   },
@@ -845,6 +859,20 @@
    "file": "fish/fish_urgadda.png",
    "w": 40,
    "h": 16,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_varabborre": {
+   "file": "fish/fish_varabborre.png",
+   "w": 24,
+   "h": 10,
+   "frames": 2,
+   "fps": 4
+  },
+  "fish_varsik": {
+   "file": "fish/fish_varsik.png",
+   "w": 24,
+   "h": 10,
    "frames": 2,
    "fps": 4
   },

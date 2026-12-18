@@ -123,7 +123,9 @@ export function nextAurora(now = Date.now()) {
 export const manadNu = (ms = Date.now()) => window.__fa?.manad || new Date(ms).getMonth() + 1;
 export const manadensFisk = (ms = Date.now()) => FISKAR.find((f) => f.man && f.man === manadNu(ms)) || null;
 export const manadNamn = (m) => { try { return new Intl.DateTimeFormat(LANG, { month: 'long' }).format(new Date(2027, m - 1, 15)); } catch { return String(m); } };
-export const fishAvailable = (f, ms = Date.now()) => (f.man && f.man !== manadNu(ms) ? false : f.natt === 'a' ? auroraNow(ms) : f.natt === 'n' ? nightNow(ms) || auroraNow(ms) : true);
+// 1.2 (s8): våren = mars och april. Isen smälter vid stranden och vårarterna (natt = 'v') nappar (window.__fa.var styr proven)
+export const varNu = (ms = Date.now()) => window.__fa?.var ?? [3, 4].includes(new Date(ms).getMonth() + 1);
+export const fishAvailable = (f, ms = Date.now()) => (f.man && f.man !== manadNu(ms) ? false : f.natt === 'v' ? varNu(ms) : f.natt === 'a' ? auroraNow(ms) : f.natt === 'n' ? nightNow(ms) || auroraNow(ms) : true);
 
 // ---------- vikten, stjärnorna och priset ----------
 const BASE = [0, 6, 18, 60, 180, 900];

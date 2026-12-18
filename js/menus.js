@@ -12,7 +12,7 @@ import {
   ZONES, ZONE, LAKES, zoneFish, speciesCount, lakeFish, zoneLock, BAITS, DRILLS, REELS, CABIN, nextCabin, buildCabin,
   upgradeInfo, buyUpgrade, sellAll, bucketValue, priceFor, fmtKg, starsFor, smokeStart, smokeReady, smokeValue,
   smokeCollect, SMOKE_MAX, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
-  BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish, vader, VADER, manadNu, manadNamn,
+  BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish, vader, VADER, manadNu, manadNamn, varNu,
 } from './game.js';
 import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
@@ -205,6 +205,7 @@ export function makeMenus(G) {
         if (j) bits.push(t('Fångad {0} gånger, rekord {1}.', j.n, fmtKg(j.g)));
         if (f.bete > 1) bits.push(t('Bete: {0} eller bättre.', t(BAITS[f.bete].name)));
         if (f.man) bits.push(f.man === manadNu() ? t('Månadens sägenfisk! Nappar bara i {0}.', manadNamn(f.man)) : t('Nappar bara i {0}.', manadNamn(f.man)));
+        if (f.natt === 'v') bits.push(t('Nappar bara på våren ({0}–{1}).', manadNamn(3), manadNamn(4)));
         if (f.natt === 'a') bits.push(t('Nappar bara när norrskenet brinner.')); else if (f.natt === 'n') bits.push(t('Nappar på kvällen och natten.'));
         if (!j && !bits.length) bits.push(t('Nappar hela dagen här.'));
         para(c, bits.join(' '), p.x + 6, dy + 17, p.w - 12, { font: 'small', color: C.ink, lh: 8 });

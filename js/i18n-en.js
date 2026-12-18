@@ -464,4 +464,7 @@ export const EN = {
   "Tävling": "Contest",
   "Tävlingen pågår: {0} kvar": "Contest running: {0} left",
   "Tävlingen öppnar på lördag.": "The contest opens on Saturday.",
+  "Våren är här!": "Spring is here!",
+  "Isen smälter vid stranden. Fyra vårarter nappar till och med april.": "The ice is melting by the shore. Four spring species bite until the end of April.",
+  "Nappar bara på våren ({0}–{1}).": "Only bites in spring ({0}–{1}).",
 };

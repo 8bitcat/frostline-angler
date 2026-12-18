@@ -462,6 +462,9 @@ export default {
     "Tävling": "Kilpailu",
     "Tävlingen pågår: {0} kvar": "Kilpailu käynnissä: {0} jäljellä",
     "Tävlingen öppnar på lördag.": "Kilpailu alkaa lauantaina.",
+    "Våren är här!": "Kevät on täällä!",
+    "Isen smälter vid stranden. Fyra vårarter nappar till och med april.": "Jää sulaa rannassa. Neljä kevätlajia nappaa huhtikuun loppuun asti.",
+    "Nappar bara på våren ({0}–{1}).": "Nappaa vain keväällä ({0}–{1}).",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',
@@ -500,6 +503,10 @@ export default {
     midvinterlax: "Keskitalven lohi",
     rosenroding: "Ruusunieriä",
     islossgadda: "Jäidenlähdön hauki",
+    varabborre: "Kevätahven",
+    sippmort: "Vuokkosärki",
+    varsik: "Kevätsiika",
+    smaltoring: "Sulamisvesitaimen",
   },
   dagar: ['Su', 'Ma', 'Ti', 'Ke', 'To', 'Pe', 'La'],
   namn: {

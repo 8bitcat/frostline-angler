@@ -307,6 +307,15 @@ SPECIES = {
     'islossgadda': S('w5', 'w3', 'n1', 'g3', sheen='n1', iris='y3', shade='w4',
                      pat=[('spots', dict(c='g2', n=12, rows=(.25, .75))), ('cracks', dict(c='w2', c2='n1')),
                           ('crown', dict(c='y3', c2='y1', c3='y4', big=True)), ('finedge', dict(c='n1'))]),
+    # ---- vårarterna (1.2, s8): nappar bara i mars och april
+    'varabborre': S('g3', 'y2', 'y1', 'or1', tail='or2', low='or2', sheen='n1', iris='r3', shade='y3', ink='inkwarm',
+                    pat=[('bands', dict(n=4, c='g3')), ('sparkle', dict(c='n1', n=2)), ('finspot', dict(c='or3'))]),
+    'sippmort': S('p3', 'p1', 'n1', 'p4', tail='pk3', low='y3', sheen='n1', iris='y3', shade='p2',
+                  pat=[('sparkle', dict(c='y1', n=2)), ('lowedge', dict(c='y2'))]),
+    'varsik': S('a5', 'sv2', 'sv1', 'a4', sheen='a1', iris='sv2', shade='sv3',
+                pat=[('stripe', dict(c='a2'))]),
+    'smaltoring': S('w4', 'w2', 'n1', 'w3', sheen='n1', iris='y3', shade='w3',
+                    pat=[('spots', dict(c='w5', n=8, rows=(.05, .45))), ('redspots', dict(c='or2', n=3)), ('adiptip', dict(c='or2'))]),
 }
 
 
@@ -1435,7 +1444,7 @@ POST = {'bumps': q_bumps, 'moss': q_moss, 'crown': q_crown, 'crownsmall': q_crow
 # ------------------------------------------------------------------ bygg
 def build(put):
     lst = load_fish_list()
-    assert len(lst) >= 84, len(lst)
+    assert len(lst) >= 88, len(lst)
     zones = {}
     for f in lst:
         assert f['id'] in SPECIES, f['id']

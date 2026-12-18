@@ -462,6 +462,9 @@ export default {
     "Tävling": "Concurso",
     "Tävlingen pågår: {0} kvar": "Concurso en marcha: quedan {0}",
     "Tävlingen öppnar på lördag.": "El concurso abre el sábado.",
+    "Våren är här!": "¡Llegó la primavera!",
+    "Isen smälter vid stranden. Fyra vårarter nappar till och med april.": "El hielo se derrite junto a la orilla. Cuatro especies de primavera pican hasta finales de abril.",
+    "Nappar bara på våren ({0}–{1}).": "Solo pica en primavera ({0}–{1}).",
   },
   fisk: {
     abborre: 'Perca',
@@ -548,6 +551,10 @@ export default {
     midvinterlax: "Salmón del solsticio",
     rosenroding: "Salvelino rosa",
     islossgadda: "Lucio del deshielo",
+    varabborre: "Perca de primavera",
+    sippmort: "Rutilo anémona",
+    varsik: "Corégono de primavera",
+    smaltoring: "Trucha del deshielo",
   },
   dagar: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
   namn: {

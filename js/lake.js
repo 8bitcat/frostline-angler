@@ -10,7 +10,7 @@ import { FISKAR } from './fiskar.js';
 import {
   ZONE, LAKES, zoneFish, speciesCount, lakeFish, BAITS, DRILLS, drillLevel, holes, SLOTS, waiting, linesFree, setLine,
   drillHole, removeLine, linePeriod, pickFish, rollWeight, wnorm, BEHAVIOR, auroraNow, skyNow, nightNow, fishAvailable,
-  questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor, baitTop, nextBod, BOD, vader,
+  questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor, baitTop, nextBod, BOD, vader, varNu,
 } from './game.js';
 import { eventActive, eventSomething, isNytt } from './handelse.js';
 import { helgNr, helgPagar, helgKvar, helgKanStarta } from './helg.js';
@@ -292,8 +292,10 @@ export function makeLake(G) {
       ui.hit(ui.W - 62, L.HZ - 50, 56, 52, () => G.menus.show('kiosk'), { sound: 'open' });
       if (save.bucket.length) dotAt(ctx, ui.W - 16, L.HZ - 44);
       if (fjord ? !!(nextBod() && save.coins >= nextBod().price) : !!(nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art)) dotAt(ctx, 70, L.HZ - 54);
-      // snö
-      for (const s of flakes) { s.y += s.v * dt; s.x += Math.sin(time + s.s) * 4 * dt; if (s.y > L.EDGE) { s.y = -4; s.x = Math.random() * ui.W; } draw(ctx, 'env_snow', Math.round(s.x % ui.W), Math.round(s.y), s.f); }
+      // snö (inte på våren, då flyger fåglarna i stället)
+      const vaar = varNu();
+      if (vaar) varStrand(ctx, L, night);
+      if (!vaar) for (const s of flakes) { s.y += s.v * dt; s.x += Math.sin(time + s.s) * 4 * dt; if (s.y > L.EDGE) { s.y = -4; s.x = Math.random() * ui.W; } draw(ctx, 'env_snow', Math.round(s.x % ui.W), Math.round(s.y), s.f); }
       // dagens väder (1.2): snöyran blåser snö snett över stranden, dimman ligger i bankar över horisonten
       const vd = vader();
       if (vd === 'snoyra') { ctx.globalAlpha = 0.16; ctx.fillStyle = '#fff8ec'; ctx.fillRect(0, 0, ui.W, L.EDGE); ctx.globalAlpha = 1; }
@@ -324,6 +326,7 @@ export function makeLake(G) {
       // ---------- isen ----------
       tileX(ctx, 'ice_top', L.ICE, 0) || (ctx.fillStyle = C.cream, ctx.fillRect(0, L.ICE, ui.W, 46));
       tileX(ctx, 'ice_edge', L.EDGE, 0) || (ctx.fillStyle = '#a8e4f0', ctx.fillRect(0, L.EDGE, ui.W, 12));
+      if (vaar) varIs(ctx, L, night);
       // ditt pimpelhål och fiskaren
       draw(ctx, 'hole', L.ax - 13, L.holeY - 5, Math.floor(time * 3) % 3);
       const ang = spr('angler'), A = assets.anchors?.angler || { tip: [30, 10], feet: [16, 35] };
@@ -494,6 +497,47 @@ export function makeLake(G) {
     { const ax0 = 4 + zw - 9, ay0 = y + 29; ctx.fillStyle = C.sun2; for (let i = 0; i < 3; i++) ctx.fillRect(ax0 + i, ay0 + i, 1, 7 - 2 * i); }   // pilen visar att skylten öppnar sjökortet
     ui.hit(4, y + 22, zw, 24, () => G.goto('map'), { sound: 'page' });
     if (sub) { text(ctx, sub, ui.W - 6, y + 34, { align: 'right', color: aur ? C.mint : C.cream, outline: C.ink }); }
+  }
+
+  // ---------- vårisen (1.2, s8): mars och april ----------
+  // platta ytor i spelets varma palett, inga gradienter (Drömgården-stilen); ljuset uppifrån vänster
+  const VAR = { vatten: '#5ba4c8', vattenM: '#3f7fa8', glimt: '#d8f2f8', blot: '#9cc8dc', jord: '#8a6448', jordM: '#6a4a36', gras: '#a8d65a', grasM: '#67a63e', fagel: '#3e3935' };
+  function pol(ctx, x, y, w, h, c, c2) {   // en pöl med rundade hörn och en ljus glimt uppe till vänster
+    ctx.fillStyle = c; ctx.fillRect(x + 2, y, w - 4, 1); ctx.fillRect(x, y + 1, w, h - 2); ctx.fillRect(x + 2, y + h - 1, w - 4, 1);
+    ctx.fillStyle = c2; ctx.fillRect(x + 3, y + 1, Math.max(3, w >> 2), 1); ctx.fillRect(x + w - 6, y + h - 2, 2, 1);
+  }
+  function varStrand(ctx, L, night) {
+    // barfläckar med grästuvor på stranden mellan stugan och kiosken
+    const y = L.HZ - 4;
+    for (const [f, w] of [[0.33, 22], [0.5, 14], [0.63, 18]]) {
+      const x = Math.round(ui.W * f);
+      ctx.fillStyle = VAR.jord; ctx.fillRect(x + 2, y, w - 4, 1); ctx.fillRect(x, y + 1, w, 2);
+      ctx.fillStyle = VAR.jordM; ctx.fillRect(x + 2, y + 3, w - 4, 1);
+      for (let k = 3; k < w - 2; k += 5) {
+        ctx.fillStyle = night ? VAR.grasM : VAR.gras; ctx.fillRect(x + k, y - 2, 1, 3); ctx.fillRect(x + k + 1, y - 3, 1, 4);
+        ctx.fillStyle = VAR.grasM; ctx.fillRect(x + k + 2, y - 1, 1, 2);
+      }
+    }
+    // fåglarna är tillbaka: tre V som drar över himlen och slår med vingarna
+    if (night) return;
+    ctx.fillStyle = VAR.fagel;
+    for (let i = 0; i < 3; i++) {
+      const bx = Math.round(((time * (9 + i * 2) + i * 70) % (ui.W + 40)) - 20), by = L.top + 50 + i * 10 + Math.round(Math.sin(time * 1.5 + i) * 2), up = Math.floor(time * 4 + i) % 2;
+      if (up) { ctx.fillRect(bx, by, 1, 1); ctx.fillRect(bx + 1, by + 1, 2, 1); ctx.fillRect(bx + 3, by + 2, 1, 1); ctx.fillRect(bx + 4, by + 1, 2, 1); ctx.fillRect(bx + 6, by, 1, 1); }
+      else { ctx.fillRect(bx, by + 2, 3, 1); ctx.fillRect(bx + 3, by + 2, 1, 1); ctx.fillRect(bx + 4, by + 2, 3, 1); ctx.fillRect(bx + 3, by + 1, 1, 1); }
+    }
+  }
+  function varIs(ctx, L, night) {
+    // blöt, grå vårris: en platt ton över isen
+    ctx.globalAlpha = 0.22; ctx.fillStyle = VAR.blot; ctx.fillRect(0, L.ICE + 4, ui.W, L.EDGE - L.ICE - 4); ctx.globalAlpha = 1;
+    // öppet vatten längs stranden (isen har släppt)
+    const c = night ? VAR.vattenM : VAR.vatten, x0 = 84, x1 = ui.W - 66;
+    for (const [a, b] of [[x0, x0 + Math.round((x1 - x0) * 0.44)], [x0 + Math.round((x1 - x0) * 0.56), x1]]) {
+      ctx.fillStyle = c; ctx.fillRect(a + 3, L.ICE, b - a - 6, 1); ctx.fillRect(a, L.ICE + 1, b - a, 3); ctx.fillRect(a + 3, L.ICE + 4, b - a - 6, 1);
+      ctx.fillStyle = VAR.glimt; const g = Math.floor(time * 2) % 3; ctx.fillRect(a + 6 + g * 9, L.ICE + 1, 3, 1); ctx.fillRect(b - 16 - g * 5, L.ICE + 3, 2, 1);
+    }
+    // smältvattenpölar
+    for (const [f, dy, w] of [[0.42, 10, 22], [0.7, 36, 26], [0.88, 12, 16], [0.56, 39, 14]]) pol(ctx, Math.round(ui.W * f), L.ICE + dy, w, 5, c, VAR.glimt);
   }
 
   // helgtävlingens klocka och tyngsta fisk (s4): syns hela tiden medan tävlingen pågår, också under fighten

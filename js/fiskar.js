@@ -6,7 +6,7 @@
 //        whitefish char salmon, 1.1: cod flat shark lump wolf), storlek = S (16×8) M (24×10) L (32×12) XL (40×16) i spelpixlar.
 // sällsynthet 1–5 (5 = sägenfisk), beteende = hur fisken drar i spänningsspelet (lugn ryck tung snabb vild),
 // bete = lägsta bete som fungerar (1 mask, 2 räka, 3 blänke, 4 glimmerjigg, 5 norrskensfluga, 6 sillbit),
-// natt: '' = alltid, n = bara på kvällen (18–06), a = bara när norrskenet brinner.
+// natt: '' = alltid, n = bara på kvällen (18–06), a = bara när norrskenet brinner, v = bara på våren (mars–april, 1.2).
 // manad (1.2, s5): månadens sägenfisk nappar bara den månaden (1–12), varje år.
 const RADER = `
 abborre|Abborre|Perch|z1|perch|M|1|0.1|0.9|ryck|1|
@@ -93,6 +93,10 @@ julabborre|Julabborren|The Yule Perch|z1|perch|L|5|1.5|4|vild|2||12
 midvinterlax|Midvinterlaxen|The Midwinter Salmon|z3|salmon|L|5|4|14|vild|3||1
 rosenroding|Rosenrödingen|The Rose Char|z2|char|L|5|2|7|snabb|2||2
 islossgadda|Islossningsgäddan|The Thaw Pike|z1|pike|XL|5|6|20|tung|3||3
+varabborre|Vårabborre|Spring Perch|z1|perch|M|2|0.2|1.2|ryck|1|v
+sippmort|Sippmört|Anemone Roach|z1|roach|S|3|0.1|0.5|snabb|2|v
+varsik|Vårsik|Spring Whitefish|z2|whitefish|M|2|0.3|1.5|lugn|2|v
+smaltoring|Smältvattenöring|Meltwater Trout|z3|trout|M|3|0.5|3|snabb|3|v
 `;
 export const FISKAR = RADER.trim().split('\n').map((r, i) => {
   const [id, sv, en, zon, form, stl, rar, kmin, kmax, typ, bete, natt, man] = r.split('|');

@@ -10,7 +10,7 @@ import { save, persist, isNew } from './state.js';
 import { FISKAR } from './fiskar.js';
 import {
   addCatch, newSpeciesBonus, collectLines, waiting, ZONES, zoneOpen, ZONE, speciesCount, lakeFish, dayNo, fmtKg,
-  auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS, vader, VADER, manadensFisk, manadNamn,
+  auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS, vader, VADER, manadensFisk, manadNamn, varNu,
 } from './game.js';
 import { eventInit, eventCatch } from './handelse.js';
 import { GC, gcLogin, gcScore, gcAchieve } from './gamecenter.js';
@@ -349,6 +349,8 @@ function frame(now) {
           text: (hr.g > 0 ? t('Din tyngsta fisk: {0}, {1}.', fishName(FISKAR[hr.h]), fmtKg(hr.g)) + ' ' : t('Ingen fisk den här gången.') + ' ') + t('+{0} mynt', hr.pris), go: () => G.menus.show('helg') });
       }
       else if (!nya.length && save.tut?.kiosk && helgKanStarta() && save.helgSagt !== dayNo()) { save.helgSagt = dayNo(); persist(); G.st8('helg_visad'); G.menus.reward({ icon: 'trophy', title: t('Helgtävlingen'), text: t('Tre minuter på isen. Den tyngsta fisken räknas mot dina vänner.'), go: () => G.menus.show('helg') }); }
+      // vårisen (s8): en ruta första gången på sjön varje vår
+      else if (!nya.length && save.tut?.kiosk && varNu() && save.varSagt !== new Date().getFullYear()) { save.varSagt = new Date().getFullYear(); persist(); G.st8('var_visad'); G.menus.reward({ fish: FISKAR.find((f) => f.natt === 'v'), title: t('Våren är här!'), text: t('Isen smälter vid stranden. Fyra vårarter nappar till och med april.'), go: () => G.menus.show('journal', 'z1') }); }
       // månadens sägenfisk (s5): en ruta första gången man står på sjön varje månad
       const mf = !nya.length && save.tut?.kiosk ? manadensFisk() : null, mk = mf && new Date().getFullYear() + '-' + mf.man;
       if (mf && save.manSagt !== mk) { save.manSagt = mk; persist(); G.st8('manadens_fisk_visad'); G.menus.reward({ fish: mf, title: t('Månadens sägenfisk'), text: t('{0} har synts i {1}. Den nappar bara i {2}.', fishName(mf), t(ZONE[mf.zon].name), manadNamn(mf.man)), go: () => G.goto('map', mf.zon) }); }

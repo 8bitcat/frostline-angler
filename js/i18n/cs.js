@@ -462,6 +462,9 @@ export default {
     "Tävling": "Soutěž",
     "Tävlingen pågår: {0} kvar": "Soutěž běží: zbývá {0}",
     "Tävlingen öppnar på lördag.": "Soutěž začíná v sobotu.",
+    "Våren är här!": "Je tu jaro!",
+    "Isen smälter vid stranden. Fyra vårarter nappar till och med april.": "U břehu taje led. Čtyři jarní druhy berou až do konce dubna.",
+    "Nappar bara på våren ({0}–{1}).": "Bere jen na jaře ({0}–{1}).",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',
@@ -500,6 +503,10 @@ export default {
     midvinterlax: "Slunovratový losos",
     rosenroding: "Růžový siven",
     islossgadda: "Štika tání",
+    varabborre: "Jarní okoun",
+    sippmort: "Sasanková plotice",
+    varsik: "Jarní síh",
+    smaltoring: "Pstruh z tající vody",
   },
   dagar: ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'],
   namn: {

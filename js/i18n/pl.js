@@ -462,6 +462,9 @@ export default {
     "Tävling": "Zawody",
     "Tävlingen pågår: {0} kvar": "Zawody trwają: zostało {0}",
     "Tävlingen öppnar på lördag.": "Zawody ruszają w sobotę.",
+    "Våren är här!": "Wiosna przyszła!",
+    "Isen smälter vid stranden. Fyra vårarter nappar till och med april.": "Lód topnieje przy brzegu. Cztery wiosenne gatunki biorą do końca kwietnia.",
+    "Nappar bara på våren ({0}–{1}).": "Bierze tylko wiosną ({0}–{1}).",
   },
   fisk: {
     abborre: 'Okoń', mort: 'Płoć', benloja: 'Ukleja', sarv: 'Wzdręga', gers: 'Jazgarz', elritsa: 'Strzebla',
@@ -500,6 +503,10 @@ export default {
     midvinterlax: "Łosoś Przesilenia",
     rosenroding: "Różany Golec",
     islossgadda: "Szczupak Roztopów",
+    varabborre: "Okoń wiosenny",
+    sippmort: "Płoć zawilcowa",
+    varsik: "Sieja wiosenna",
+    smaltoring: "Pstrąg roztopowy",
   },
   dagar: ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So'],
   namn: {
