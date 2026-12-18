@@ -1,14 +1,14 @@
 {
 	"appId": "io.eightbitcat.frostlineangler",
-	"appName": "Ice Fishing",
+	"appName": "Frostline Angler",
 	"webDir": "www",
-	"backgroundColor": "#14213d",
+	"backgroundColor": "#22303f",
 	"ios": {
 		"contentInset": "never",
 		"scrollEnabled": false,
 		"allowsLinkPreview": false,
 		"preferredContentMode": "mobile",
-		"backgroundColor": "#14213d"
+		"backgroundColor": "#22303f"
 	},
 	"plugins": {
 		"CapacitorUpdater": {
@@ -29,18 +29,15 @@
 			]
 		},
 		"LocalNotifications": {
-			"iconColor": "#4fb3d9"
+			"iconColor": "#6a9a5b"
 		}
 	},
 	"packageClassList": [
 		"InAppReviewPlugin",
 		"AppPlugin",
-		"HapticsPlugin",
 		"LocalNotificationsPlugin",
 		"PushNotificationsPlugin",
-		"SharePlugin",
 		"CapacitorUpdaterPlugin",
-		"NativePurchasesPlugin",
-		"GameCenterPlugin"
+		"NativePurchasesPlugin"
 	]
 }

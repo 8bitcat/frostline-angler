@@ -17,3 +17,6 @@ app/store/*.mp4
 tools/pix/**/__pycache__/
 gc-uppladdning.log
 ppo-uppladdning.log
+
+# bygget kopierar spelet hit (cap sync), committas aldrig (HANDOVER)
+app/ios/App/App/public/
