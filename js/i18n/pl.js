@@ -430,6 +430,8 @@ export default {
     "Tryck på en trofé för rekordet.": "Dotknij trofeum, aby zobaczyć rekord.",
     "Dela": "Udostępnij",
     "Min trofévägg i Ice Fishing: {0} arter": "Moja ściana trofeów w Ice Fishing: {0} gatunków",
+    "Slå mig!": "Pokonaj mnie!",
+    "{0} på {1} i Ice Fishing! Slå mig?": "{0}, {1}, w Ice Fishing! Pobijesz to?",
   },
   fisk: {
     abborre: 'Okoń', mort: 'Płoć', benloja: 'Ukleja', sarv: 'Wzdręga', gers: 'Jazgarz', elritsa: 'Strzebla',

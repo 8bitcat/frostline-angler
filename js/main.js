@@ -17,7 +17,7 @@ import { GC, gcLogin, gcScore, gcAchieve } from './gamecenter.js';
 import { veckaMynt } from './game.js';
 import { makeLake, fishName, fmtNum } from './lake.js';
 import { makeMap } from './map.js';
-import { makeMenus } from './menus.js';
+import { makeMenus, fangstBild } from './menus.js';
 import { guide } from './guide.js';
 import { VERSION, STATS_APP, APP_STORE_ID } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
@@ -218,6 +218,18 @@ const G = {
     const f = FISKAR[td.f];
     G.share(t('Dagens storfisk i Frostline Angler: {0} på {1}! Slå mig?', fishName(f), fmtKg(td.g)) + `\n${'🐟'.repeat(starsFor(f, td.g))}` + (V.kod ? '\n' + t('Min vänkod: {0}', V.kod) : ''));
     G.st8Once('dagens_delad');
+  },
+  // 1.2: fångstbilden (s6): bilden via navigator.share där telefonen tar emot filer, annars texten som förut
+  async shareCatch(r) {
+    const f = r.f, textS = t('{0} på {1} i Ice Fishing! Slå mig?', fishName(f), fmtKg(r.g)) + (V.kod ? '\n' + t('Min vänkod: {0}', V.kod) : '');
+    G.st8Once('fangstbild_delad');
+    try {
+      const cv = fangstBild(r), blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+      const file = blob && new File([blob], 'ice-fishing.png', { type: 'image/png' });
+      window.__fa.bild = cv.toDataURL('image/png');
+      if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: `${textS} https://apps.apple.com/app/id${APP_STORE_ID}` }); return; }
+    } catch (e) { if (e?.name === 'AbortError') return; }
+    G.share(textS);
   },
   shareTrofe() {
     const list = FISKAR.filter((f) => save.journal[f.id]).sort((a, b) => save.journal[b.id].g - save.journal[a.id].g);

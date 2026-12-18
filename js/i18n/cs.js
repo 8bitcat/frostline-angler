@@ -430,6 +430,8 @@ export default {
     "Tryck på en trofé för rekordet.": "Klepni na trofej a uvidíš rekord.",
     "Dela": "Sdílet",
     "Min trofévägg i Ice Fishing: {0} arter": "Moje stěna trofejí v Ice Fishing: {0} druhů",
+    "Slå mig!": "Překonej mě!",
+    "{0} på {1} i Ice Fishing! Slå mig?": "{0}, {1}, v Ice Fishing! Překonáš mě?",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',

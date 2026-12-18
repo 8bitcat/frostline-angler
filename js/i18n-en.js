@@ -432,4 +432,6 @@ export const EN = {
   "Tryck på en trofé för rekordet.": "Tap a trophy to see the record.",
   "Dela": "Share",
   "Min trofévägg i Ice Fishing: {0} arter": "My trophy wall in Ice Fishing: {0} species",
+  "Slå mig!": "Beat me!",
+  "{0} på {1} i Ice Fishing! Slå mig?": "{0}, {1}, in Ice Fishing! Can you beat it?",
 };

@@ -430,6 +430,8 @@ export default {
     "Tryck på en trofé för rekordet.": "Touche un trophée pour voir le record.",
     "Dela": "Partager",
     "Min trofévägg i Ice Fishing: {0} arter": "Mon mur des trophées dans Ice Fishing : {0} espèces",
+    "Slå mig!": "Bats-moi !",
+    "{0} på {1} i Ice Fishing! Slå mig?": "{0} de {1} dans Ice Fishing ! Tu fais mieux ?",
   },
   fisk: {
     abborre: 'Perche',

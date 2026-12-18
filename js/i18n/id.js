@@ -430,6 +430,8 @@ export default {
     "Tryck på en trofé för rekordet.": "Ketuk trofi untuk melihat rekor.",
     "Dela": "Bagikan",
     "Min trofévägg i Ice Fishing: {0} arter": "Dinding trofiku di Ice Fishing: {0} spesies",
+    "Slå mig!": "Kalahkan aku!",
+    "{0} på {1} i Ice Fishing! Slå mig?": "{0} {1} di Ice Fishing! Bisa kalahkan aku?",
   },
   fisk: {
     abborre: "Ikan Perch",

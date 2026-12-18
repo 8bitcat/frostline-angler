@@ -430,6 +430,8 @@ export default {
     "Tryck på en trofé för rekordet.": "Tocca un trofeo per vedere il record.",
     "Dela": "Condividi",
     "Min trofévägg i Ice Fishing: {0} arter": "La mia parete dei trofei in Ice Fishing: {0} specie",
+    "Slå mig!": "Battimi!",
+    "{0} på {1} i Ice Fishing! Slå mig?": "{0} da {1} in Ice Fishing! Riesci a battermi?",
   },
   fisk: {
     abborre: 'Persico',

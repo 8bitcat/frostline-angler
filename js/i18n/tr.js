@@ -430,6 +430,8 @@ export default {
     "Tryck på en trofé för rekordet.": "Rekoru görmek için bir kupaya dokun.",
     "Dela": "Paylaş",
     "Min trofévägg i Ice Fishing: {0} arter": "Ice Fishing'deki kupa duvarım: {0} tür",
+    "Slå mig!": "Beni geç!",
+    "{0} på {1} i Ice Fishing! Slå mig?": "Ice Fishing'de {1} {0}! Beni geçebilir misin?",
   },
   fisk: {
     abborre: "Tatlısu Levreği",

@@ -430,6 +430,8 @@ export default {
     "Tryck på en trofé för rekordet.": "Tik op een trofee voor het record.",
     "Dela": "Delen",
     "Min trofévägg i Ice Fishing: {0} arter": "Mijn trofeeënmuur in Ice Fishing: {0} soorten",
+    "Slå mig!": "Versla me!",
+    "{0} på {1} i Ice Fishing! Slå mig?": "{0} van {1} in Ice Fishing! Kun jij dat verslaan?",
   },
   fisk: {
     abborre: "Baars",

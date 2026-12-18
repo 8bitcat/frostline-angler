@@ -44,6 +44,24 @@ function bigFish(ctx, f, cx, cy, k, frame = 0) {
 }
 export const fishScale = (f) => ({ S: 4, M: 3, L: 2, XL: 2 }[f.stl] || 2);
 
+// 1.2: fångstbilden att dela (apprapporten s6): ett kort i spelets egen pixelstil, 4× förstorat utan utjämning
+export function fangstBild(r) {
+  const f = r.f, W = 148, H = 176, K = 4, cv = document.createElement('canvas');
+  cv.width = W * K; cv.height = H * K;
+  const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.setTransform(K, 0, 0, K, 0, 0);
+  c.fillStyle = '#a8e4f0'; c.fillRect(0, 0, W, 70); c.fillStyle = '#fff8ec'; c.fillRect(0, 70, W, 14); c.fillStyle = '#56719a'; c.fillRect(0, 84, W, H - 84);
+  nine(c, 'panel_paper', 8, 10, W - 16, H - 20);
+  text(c, r.ny ? t('Ny art!') : t('Nytt rekord!'), W / 2, 16, { font: 'big', align: 'center', color: C.terra2 });
+  bigFish(c, f, W / 2, 50, Math.min(fishScale(f), 3));
+  text(c, fit(fishName(f), W - 24, 'big'), W / 2, 74, { font: 'big', align: 'center', color: C.ink });
+  text(c, fmtKg(r.g), W / 2, 90, { align: 'center', color: C.blue2 });
+  const st = starsFor(f, r.g); for (let i = 0; i < 3; i++) icon(c, i < st ? 'star' : 'star_empty', W / 2 - 26 + i * 18, 98);
+  text(c, t('Slå mig!'), W / 2, 122, { font: 'big', align: 'center', color: C.terra });
+  if (V.kod) text(c, t('Min vänkod: {0}', V.kod), W / 2, 140, { font: 'small', align: 'center', color: C.ink });
+  text(c, 'Ice Fishing: Cozy Winter Lake', W / 2, H - 20, { font: 'small', align: 'center', color: C.blue2 });
+  return cv;
+}
+
 export function makeMenus(G) {
   let cur = null, arg = null, t0 = 0, time = 0, msg = null, busy = false;
   const queue = [];
@@ -113,9 +131,13 @@ export function makeMenus(G) {
       icon(c, 'coin', p.x + 2, yy - 4);
       text(c, t('Värd {0} mynt i kiosken', priceFor(f, r.g)), p.x + 20, yy + 1, { color: C.ink });
       if (r.bonus) { yy += 13; text(c, t('Journalens belöning: +{0} mynt', r.bonus), p.x + 20, yy + 1, { color: C.green3 }); }
+      // 1.2: en ny sällsynt art eller ett rekord kan delas som bild (s6)
+      const dela = (r.ny && f.rar >= 3) || r.rekord;
+      if (dela) roundButton(c, p.x + p.w - 22, y + 6, 'share', () => G.shareCatch?.(r), { keep: true });
       button(c, p.x + 2, y + h - 34, 38, 24, '', () => { M.hide(); M.show('journal', f.zon); jsel = f.i; }, { color: 'cream', icon: 'book' });
       button(c, p.x + 44, y + h - 34, p.w - 46, 24, t('Fiska igen'), () => { M.hide(); G.afterCatch(r, true); }, { color: 'yellow', icon: 'fish', font: 'big' });
-      ui.hit(x, y, w, h - 40, () => {});
+      if (!dela) ui.hit(x, y, w, h - 40, () => {});
+      else { ui.hit(x, y, w - 30, h - 40, () => {}); ui.hit(x + w - 30, y + 34, 30, h - 74, () => {}); }
     },
 
     // ---------- saxarnas fångst ----------

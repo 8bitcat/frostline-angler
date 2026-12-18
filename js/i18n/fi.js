@@ -430,6 +430,8 @@ export default {
     "Tryck på en trofé för rekordet.": "Napauta pokaalia nähdäksesi ennätyksen.",
     "Dela": "Jaa",
     "Min trofévägg i Ice Fishing: {0} arter": "Pokaaliseinäni Ice Fishingissä: {0} lajia",
+    "Slå mig!": "Voita minut!",
+    "{0} på {1} i Ice Fishing! Slå mig?": "{0}, {1}, Ice Fishingissä! Pystytkö parempaan?",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',

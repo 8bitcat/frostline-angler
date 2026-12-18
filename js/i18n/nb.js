@@ -430,6 +430,8 @@ export default {
     "Tryck på en trofé för rekordet.": "Trykk på et trofé for rekorden.",
     "Dela": "Del",
     "Min trofévägg i Ice Fishing: {0} arter": "Troféveggen min i Ice Fishing: {0} arter",
+    "Slå mig!": "Slå meg!",
+    "{0} på {1} i Ice Fishing! Slå mig?": "{0} på {1} i Ice Fishing! Klarer du å slå meg?",
   },
   fisk: {
     abborre: "Abbor",
