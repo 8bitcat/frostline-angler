@@ -79,7 +79,7 @@ export function makeMenus(G) {
   const say = (s) => { msg = { s, t: time }; };
   const msgLine = (c, x, y, w) => { if (msg && time - msg.t < 4) para(c, msg.s, x, y, w, { align: 'center', color: C.terra2, font: 'small' }); };
   const sayBelow = (c, x, y, w) => { if (msg && time - msg.t < 4) { const lw = Math.min(w, tw(msg.s) + 14); nine(c, 'panel_dark', x + ((w - lw) >> 1), y, lw, 16); text(c, fit(msg.s, lw - 8), x + w / 2, y + 5, { align: 'center', color: C.cream }); } };
-  let armed = null, jz = 'z1', jsel = null;
+  let armed = null, jz = 'z1', jsel = null, tsel = null;
 
   // ---------- vänner ----------
   const fr = { loading: false, err: false, code: '', adding: false };
@@ -330,7 +330,40 @@ export function makeMenus(G) {
       text(c, t(VADER[vi].text), p.x + 6, yy + 9, { font: 'small', color: C.blue2 });
       if (save.cabin >= 2) para(c, t('I morgon: {0}. {1}', t(VADER[vm].namn), t(VADER[vm].text)), p.x + 6, yy + 19, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });
       draw(c, 'torvald', p.x + p.w - 44, p.y + 4);
+      // 1.2: troféväggen hänger i stugan
+      if (speciesCount()) button(c, p.x + 4, p.y + 4, 64, 20, t('Troféer'), () => { tsel = null; M.show('trofe'); }, { color: 'yellow', icon: 'trophy', font: 'med' });
       sayBelow(c, x, y + h + 4, w);
+    },
+
+    // ---------- 1.2: troféväggen i stugan (apprapporten s3): varje arts största fisk på en planka ----------
+    trofe(c) {
+      dim(c);
+      const w = PW(), h = Math.min(maxH(), 380), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Troféväggen'), () => M.show('cabin'), 'panel_wood');
+      const list = FISKAR.filter((f) => save.journal[f.id]).sort((a, b) => b.rar - a.rar || save.journal[b.id].g - save.journal[a.id].g);
+      text(c, t('{0} av {1} arter', list.length, FISKAR.length), x + w / 2, p.y + 1, { font: 'small', align: 'center', color: C.paper });
+      const cols = 2, cw = Math.floor(p.w / cols), chh = 46, top = p.y + 12, lh = p.h - 12 - 30;
+      const sc = ui.scroll('trofe', p.x, top, p.w, lh, Math.ceil(list.length / cols) * chh);
+      ui.clip(c, p.x, top, p.w, lh);
+      list.forEach((f, i) => {
+        const j = save.journal[f.id], cx = p.x + (i % cols) * cw, cy = top + Math.floor(i / cols) * chh - Math.round(sc.y), on = tsel === f.i;
+        c.fillStyle = on ? '#9a6238' : '#7a4a2c'; c.fillRect(cx + 3, cy + 3, cw - 6, chh - 6);   // plankan
+        c.fillStyle = '#b07a48'; c.fillRect(cx + 3, cy + 3, cw - 6, 1);
+        c.fillStyle = '#4a2a1c'; c.fillRect(cx + 3, cy + chh - 4, cw - 6, 1); c.fillRect(cx + cw - 4, cy + 3, 1, chh - 6);
+        c.fillStyle = '#d8cfc0'; c.fillRect(cx + (cw >> 1) - 1, cy + 5, 2, 2);                 // spiken
+        const s = spr('fish_' + f.id), fx = cx + (cw >> 1) - ((s?.w || 16) >> 1), fy = cy + 18 - ((s?.h || 8) >> 1);
+        draw(c, 'fish_' + f.id, fx, fy);
+        text(c, fit(fishName(f), cw - 12, 'small'), cx + (cw >> 1), cy + 28, { font: 'small', align: 'center', color: C.paper });
+        text(c, fmtKg(j.g), cx + (cw >> 1), cy + 36, { font: 'small', align: 'center', color: f.rar >= 4 ? C.sun : C.cream2 });
+        ui.hit(cx, cy, cw, chh, () => { tsel = on ? null : f.i; play('page'); }, { sound: false });
+      });
+      ui.unclip(c);
+      const dy = p.y + p.h - 26, f = tsel !== null ? FISKAR[tsel] : null;
+      if (f) {
+        const j = save.journal[f.id], d = j.d ? new Date(j.d) : null;
+        text(c, fit(fishName(f), p.w - 76), p.x + 4, dy + 2, { color: C.paper });
+        text(c, d ? t('Rekord {0}, {1}/{2}', fmtKg(j.g), d.getDate(), d.getMonth() + 1) : t('Rekord {0}', fmtKg(j.g)), p.x + 4, dy + 13, { font: 'small', color: C.cream2 });
+      } else para(c, t('Tryck på en trofé för rekordet.'), p.x + 4, dy + 4, p.w - 76, { font: 'small', color: C.cream2, lh: 8 });
+      button(c, p.x + p.w - 66, dy, 66, 22, t('Dela'), () => G.shareTrofe?.(), { color: 'yellow', icon: 'share', font: 'med' });
     },
 
     // ---------- dagens uppdrag ----------

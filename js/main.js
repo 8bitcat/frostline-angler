@@ -219,6 +219,12 @@ const G = {
     G.share(t('Dagens storfisk i Frostline Angler: {0} på {1}! Slå mig?', fishName(f), fmtKg(td.g)) + `\n${'🐟'.repeat(starsFor(f, td.g))}` + (V.kod ? '\n' + t('Min vänkod: {0}', V.kod) : ''));
     G.st8Once('dagens_delad');
   },
+  shareTrofe() {
+    const list = FISKAR.filter((f) => save.journal[f.id]).sort((a, b) => save.journal[b.id].g - save.journal[a.id].g);
+    const topp = list.slice(0, 3).map((f) => `🏆 ${fishName(f)} ${fmtKg(save.journal[f.id].g)}`).join('\n');
+    G.share(t('Min trofévägg i Ice Fishing: {0} arter', list.length) + '\n' + topp + (V.kod ? '\n' + t('Min vänkod: {0}', V.kod) : ''));
+    G.st8Once('trofe_delad');
+  },
   shareInvite() { G.share(t('Isfiska med mig i Frostline Angler! Min vänkod: {0}', V.kod)); G.st8Once('van_inbjudan'); },
   async share(textS) {
     // alltid den riktiga App Store-länken (flerspel8.dela: Capacitor Share → navigator.share → kopiera), tornet 2026-12-15

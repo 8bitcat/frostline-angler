@@ -424,4 +424,12 @@ export const EN = {
   "De sällsynta arterna vågar sig fram.": "The rare species dare to come out.",
   "Väder i dag: {0}": "Today's weather: {0}",
   "I morgon: {0}. {1}": "Tomorrow: {0}. {1}",
+  "Troféer": "Trophies",
+  "Troféväggen": "Trophy Wall",
+  "{0} av {1} arter": "{0} of {1} species",
+  "Rekord {0}, {1}/{2}": "Record {0}, {2}/{1}",
+  "Rekord {0}": "Record {0}",
+  "Tryck på en trofé för rekordet.": "Tap a trophy to see the record.",
+  "Dela": "Share",
+  "Min trofévägg i Ice Fishing: {0} arter": "My trophy wall in Ice Fishing: {0} species",
 };

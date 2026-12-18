@@ -159,7 +159,7 @@ export function rollWeight(f, rnd = Math.random) { const w = Math.min(1, Math.po
 export function addCatch(f, g) {
   const j = save.journal[f.id], st = starsFor(f, g);
   const out = { ny: !j, rekord: !!j && g > j.g, stars: st, nyStjarna: !!j && st > (j.s | 0) };
-  save.journal[f.id] = { n: (j?.n | 0) + 1, g: Math.max(j?.g | 0, g), s: Math.max(j?.s | 0, st) };
+  save.journal[f.id] = { n: (j?.n | 0) + 1, g: Math.max(j?.g | 0, g), s: Math.max(j?.s | 0, st), d: g > (j?.g | 0) ? Date.now() : j?.d };   // d = rekordets dag (1.2, troféväggen)
   save.bucket.push([f.i, g]);
   const dn = dayNo();
   if (!save.today || save.today.dag !== dn) save.today = { dag: dn, g: 0, f: -1 };
