@@ -395,4 +395,7 @@ export const EN = {
   "Meny": "Menu",
   "Händelse": "Event",
   "Fjorden": "Fjord",
+  "Fisken mot hålet": "Fish to the hole",
+  "Släpp i rött": "Let go at red",
+  "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Tap the kiosk on the shore. Sell your catch there with Sell all.",
 };

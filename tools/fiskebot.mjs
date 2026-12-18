@@ -19,7 +19,7 @@ await p.waitForFunction(() => window.__fa?.lake, null, { timeout: 15000 });
 await p.waitForTimeout(800);
 const res = [];
 for (let i = 0; i < N; i++) {
-  await p.evaluate(() => { window.__fa.G.menus.hide(); window.__fa.lake.startFishing(); });
+  await p.evaluate(() => { const M = window.__fa.G.menus; for (let j = 0; j < 9 && M.open; j++) M.hide(); window.__fa.lake.startFishing(); });   // en öppen ruta fryser kampen
   let shot = false, maxT = 0, ph = '';
   for (let k = 0; k < 600; k++) {
     const s = await p.evaluate(({ slarv }) => {

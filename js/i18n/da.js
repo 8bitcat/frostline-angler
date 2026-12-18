@@ -393,6 +393,9 @@ export default {
     "Meny": "Menu",
     "Händelse": "Event",
     "Fjorden": "Fjorden",
+    "Fisken mot hålet": "Fisken mod hullet",
+    "Släpp i rött": "Slip ved rødt",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Tryk på kiosken på stranden. Der sælger du fangsten med Sælg alt.",
   },
   fisk: {
     abborre: "Aborre",

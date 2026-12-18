@@ -393,6 +393,9 @@ export default {
     "Meny": "Menu",
     "Händelse": "Acara",
     "Fjorden": "Fjord",
+    "Fisken mot hålet": "Ikan ke lubang",
+    "Släpp i rött": "Lepas di merah",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Ketuk kios di tepi danau. Jual tangkapanmu di sana dengan Jual semua.",
   },
   fisk: {
     abborre: "Ikan Perch",

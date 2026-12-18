@@ -393,6 +393,9 @@ export default {
     "Meny": "Menu",
     "Händelse": "Wydarzenie",
     "Fjorden": "Fiord",
+    "Fisken mot hålet": "Ryba do przerębli",
+    "Släpp i rött": "Puść na czerwonym",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Stuknij kiosk na brzegu. Tam sprzedasz połów przyciskiem Sprzedaj.",
   },
   fisk: {
     abborre: 'Okoń', mort: 'Płoć', benloja: 'Ukleja', sarv: 'Wzdręga', gers: 'Jazgarz', elritsa: 'Strzebla',

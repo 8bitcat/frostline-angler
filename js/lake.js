@@ -339,10 +339,10 @@ export function makeLake(G) {
       arrow(ctx, ui.W >> 1, by - 4 - Math.round(Math.abs(Math.sin(time * 6)) * 4));
     }
     if (F.ph === 'fight') {
-      // mätaren till höger: nålen (spänningen), det gröna fältet och det röda
-      const mx = ui.W - 26, my = L.WATER + 6, mh = Math.min(120, L.BOT - L.WATER - 12);
-      const tb = spr('tension_bg');
-      if (tb && mh >= 120) draw(ctx, 'tension_bg', mx, my); else nine(ctx, 'panel_dark', mx, my, 20, mh);
+      // mätaren bredvid RULLA IN, där tummen är: nålen (spänningen), det gröna fältet och det röda
+      const bw = 64, bx = (ui.W - bw) >> 1, by = L.BOT + 6;
+      const mx = bx + bw + 8, my = L.BOT + 2, mh = Math.max(48, ui.H - ui.safeB - L.BOT - 6);
+      nine(ctx, 'panel_dark', mx, my, 20, mh);
       const ix = mx + 6, iw = 8, iy = my + 6, ih = mh - 12;
       const yOf = (v) => iy + ih - Math.round(ih * Math.min(1, v));
       ctx.fillStyle = '#1a3462'; ctx.fillRect(ix, iy, iw, ih);
@@ -351,18 +351,19 @@ export function makeLake(G) {
       const ny = yOf(F.T); ctx.fillStyle = F.T > 0.85 && Math.floor(time * 10) % 2 ? '#e8604c' : '#fff6cc'; ctx.fillRect(ix - 3, ny - 1, iw + 6, 3);
       ctx.fillStyle = C.ink; ctx.fillRect(ix - 3, ny - 2, iw + 6, 1); ctx.fillRect(ix - 3, ny + 2, iw + 6, 1);
       // avståndet kvar (fisken upp till hålet)
-      bar(ctx, 12, L.WATER + 6, ui.W - 50, F.P, 8);
-      icon(ctx, 'fish', ui.W - 48, L.WATER + 2);
+      text(ctx, t('Fisken mot hålet'), 12, L.WATER - 3, { font: 'small', color: C.cream, outline: C.ink });
+      bar(ctx, 12, L.WATER + 6, ui.W - 34, F.P, 8);
+      icon(ctx, 'fish', ui.W - 32, L.WATER + 2);
       // RULLA IN-knappen (håll)
-      const bw = 64, bx = (ui.W - bw) >> 1, by = L.BOT + 6;
       draw(ctx, holding.on ? 'reel_btn_down' : 'reel_btn', bx, by) || (nine(ctx, holding.on ? 'btn_yellow_down' : 'btn_yellow', bx, by, bw, 40));
       text(ctx, t('HÅLL: RULLA IN'), ui.W >> 1, by + 46, { align: 'center', font: 'small', color: C.cream, outline: C.ink });
-      if (F.T > 0.85) text(ctx, t('Släpp!'), ui.W - 30, my + mh + 4, { align: 'center', color: C.red, outline: C.ink });
+      if (F.T > 0.85) text(ctx, t('Släpp!'), mx + 10, my - 9, { align: 'center', color: C.red, outline: C.ink });
+      else text(ctx, t('Släpp i rött'), mx + 24, my + (mh >> 1) - 3, { font: 'small', color: C.cream, outline: C.ink });
       if (F.tut && el < 6) guide.fightHint(ctx, L, bx, by, bw);
     }
     if (F.ph === 'lost') { const wd = tw(F.why, 'big'); text(ctx, F.why, ui.W >> 1, L.EDGE + 40, { font: 'big', align: 'center', color: C.cream, outline: C.ink }); }
     // pausknappen under fisket
-    if (F.ph === 'fight' || F.ph === 'wait' || F.ph === 'bite') roundButton(ctx, 6, L.top + 4, 'pause', () => { holding.on = false; G.menus.show('pause'); }, { keep: true });
+    if (F.ph === 'fight' || F.ph === 'wait' || F.ph === 'bite') { roundButton(ctx, 6, L.top + 4, 'pause', () => { holding.on = false; G.menus.show('pause'); }, { keep: true }); btnLabel(ctx, t('Paus'), 18, L.top + 29); }
   }
 
   function drawHud(ctx, L, w, aur) {

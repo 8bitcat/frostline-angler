@@ -393,6 +393,9 @@ export default {
     "Meny": "Menu",
     "Händelse": "Événement",
     "Fjorden": "Fjord",
+    "Fisken mot hålet": "Poisson vers le trou",
+    "Släpp i rött": "Lâche au rouge",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Touche le kiosque sur la rive. Vends-y ta pêche avec Tout vendre.",
   },
   fisk: {
     abborre: 'Perche',

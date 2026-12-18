@@ -393,6 +393,9 @@ export default {
     "Meny": "Menu",
     "Händelse": "Evento",
     "Fjorden": "Fiordo",
+    "Fisken mot hålet": "Pesce al buco",
+    "Släpp i rött": "Lascia sul rosso",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Tocca il chiosco sulla riva. Lì vendi il pescato con Vendi tutto.",
   },
   fisk: {
     abborre: 'Persico',

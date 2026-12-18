@@ -393,6 +393,9 @@ export default {
     "Meny": "Menu",
     "Händelse": "Event",
     "Fjorden": "Fjord",
+    "Fisken mot hålet": "Vis naar het wak",
+    "Släpp i rött": "Los bij rood",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Tik op de kiosk aan de oever. Daar verkoop je je vangst met Verkoop alles.",
   },
   fisk: {
     abborre: "Baars",

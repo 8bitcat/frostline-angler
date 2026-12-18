@@ -393,6 +393,9 @@ export default {
     "Meny": "Menu",
     "Händelse": "Evento",
     "Fjorden": "Fiorde",
+    "Fisken mot hålet": "Peixe ao buraco",
+    "Släpp i rött": "Solte no vermelho",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Toca no quiosque da margem. Lá vendes a pesca com Vender tudo.",
   },
   fisk: {
     abborre: 'Perca',

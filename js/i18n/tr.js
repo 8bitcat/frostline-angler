@@ -393,6 +393,9 @@ export default {
     "Meny": "Menü",
     "Händelse": "Etkinlik",
     "Fjorden": "Fiyort",
+    "Fisken mot hålet": "Balık deliğe",
+    "Släpp i rött": "Kırmızıda bırak",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Kıyıdaki büfeye dokun. Avını orada Hepsini sat ile satarsın.",
   },
   fisk: {
     abborre: "Tatlısu Levreği",

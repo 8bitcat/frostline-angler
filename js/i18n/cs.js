@@ -393,6 +393,9 @@ export default {
     "Meny": "Menu",
     "Händelse": "Akce",
     "Fjorden": "Fjord",
+    "Fisken mot hålet": "Ryba k díře",
+    "Släpp i rött": "V červené pusť",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Klepni na stánek na břehu. Tam úlovek prodáš tlačítkem Prodat vše.",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',

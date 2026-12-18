@@ -185,6 +185,7 @@ export function makeMenus(G) {
       const v = bucketValue();
       text(c, save.bucket.length === 1 ? t('1 fisk i hinken') : t('{0} fiskar i hinken', save.bucket.length), p.x + 50, p.y + 7, { color: C.ink });
       icon(c, 'coin', p.x + 48, p.y + 15); text(c, fmtNum(save.coins), p.x + 66, p.y + 20, { color: C.gold });
+      if (v) guide.kioskHint(c, p.x + 48, p.y + 30, p.w - 52, 22);
       button(c, p.x + 48, p.y + 30, p.w - 52, 22, v ? t('Sälj allt: +{0}', fmtNum(v)) : t('Hinken är tom'), () => { const k = sellAll(); if (k) { play('coins'); say(t('+{0} mynt!', fmtNum(k))); guide.done('kiosk'); G.st8Once?.('forsta_salj'); G.coinFx?.(); } }, { color: 'yellow', icon: 'sell', disabled: !v, sound: v ? 'click' : false });
       let yy = p.y + 60;
       const listTop = yy, listH = p.y + p.h - listTop - 18;

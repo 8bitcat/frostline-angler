@@ -393,6 +393,9 @@ export default {
     "Meny": "Valikko",
     "Händelse": "Tapahtuma",
     "Fjorden": "Vuono",
+    "Fisken mot hålet": "Kala reikää kohti",
+    "Släpp i rött": "Päästä punaisella",
+    "Tryck på kiosken på stranden. Där säljer du fångsten med Sälj allt.": "Napauta rannan kioskia. Siellä myyt saaliin napilla Myy kaikki.",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',
