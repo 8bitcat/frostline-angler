@@ -432,6 +432,12 @@ export default {
     "Min trofévägg i Ice Fishing: {0} arter": "Mon mur des trophées dans Ice Fishing : {0} espèces",
     "Slå mig!": "Bats-moi !",
     "{0} på {1} i Ice Fishing! Slå mig?": "{0} de {1} dans Ice Fishing ! Tu fais mieux ?",
+    "Morris kom med en ny art: {0}!": "Morris rapporte une nouvelle espèce : {0} !",
+    "Morris kom med {0} från isen!": "Morris te rapporte : {0} !",
+    "Pricken hittade {0} mynt på isen!": "Pricken a trouvé {0} pièces sur la glace !",
+    "En fisk var 8:e minut": "Un poisson toutes les 8 min",
+    "+10 % i kiosken": "+10 % au kiosque",
+    "Hittar mynt varje dag": "Trouve des pièces chaque jour",
   },
   fisk: {
     abborre: 'Perche',

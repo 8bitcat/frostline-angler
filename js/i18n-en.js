@@ -434,4 +434,10 @@ export const EN = {
   "Min trofévägg i Ice Fishing: {0} arter": "My trophy wall in Ice Fishing: {0} species",
   "Slå mig!": "Beat me!",
   "{0} på {1} i Ice Fishing! Slå mig?": "{0}, {1}, in Ice Fishing! Can you beat it?",
+  "Morris kom med en ny art: {0}!": "Morris brought a new species: {0}!",
+  "Morris kom med {0} från isen!": "Morris brought you a {0} from the ice!",
+  "Pricken hittade {0} mynt på isen!": "Pip found {0} coins on the ice!",
+  "En fisk var 8:e minut": "A fish every 8 minutes",
+  "+10 % i kiosken": "+10% at the kiosk",
+  "Hittar mynt varje dag": "Finds coins every day",
 };

@@ -432,6 +432,12 @@ export default {
     "Min trofévägg i Ice Fishing: {0} arter": "La mia parete dei trofei in Ice Fishing: {0} specie",
     "Slå mig!": "Battimi!",
     "{0} på {1} i Ice Fishing! Slå mig?": "{0} da {1} in Ice Fishing! Riesci a battermi?",
+    "Morris kom med en ny art: {0}!": "Morris ha portato una nuova specie: {0}!",
+    "Morris kom med {0} från isen!": "Morris ti ha portato {0} dal ghiaccio!",
+    "Pricken hittade {0} mynt på isen!": "Pricken ha trovato {0} monete sul ghiaccio!",
+    "En fisk var 8:e minut": "Un pesce ogni 8 minuti",
+    "+10 % i kiosken": "+10% al chiosco",
+    "Hittar mynt varje dag": "Trova monete ogni giorno",
   },
   fisk: {
     abborre: 'Persico',

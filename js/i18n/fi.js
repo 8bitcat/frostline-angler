@@ -432,6 +432,12 @@ export default {
     "Min trofévägg i Ice Fishing: {0} arter": "Pokaaliseinäni Ice Fishingissä: {0} lajia",
     "Slå mig!": "Voita minut!",
     "{0} på {1} i Ice Fishing! Slå mig?": "{0}, {1}, Ice Fishingissä! Pystytkö parempaan?",
+    "Morris kom med en ny art: {0}!": "Morris toi uuden lajin: {0}!",
+    "Morris kom med {0} från isen!": "Morris toi jäältä: {0}!",
+    "Pricken hittade {0} mynt på isen!": "Pricken löysi jäältä {0} kolikkoa!",
+    "En fisk var 8:e minut": "Kala 8 minuutin välein",
+    "+10 % i kiosken": "+10 % kioskilla",
+    "Hittar mynt varje dag": "Löytää kolikoita päivittäin",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',

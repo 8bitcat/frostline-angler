@@ -510,7 +510,7 @@ export function makeLake(G) {
     const P = assets.anchors?.angler?.pet || [-7, 36];   // fotpunkten, räknat från fiskarbildens övre vänstra hörn
     skugga(ctx, axp + P[0], ayp + P[1], (s.w >> 1) - 1);
     // följeslagaren hoppar till två gånger när fisken landas
-    const hop = F?.ph === 'landed' ? -Math.round(Math.abs(Math.sin((time - F.t0) * Math.PI * 2.2)) * 5) : 0;
+    const hop = F?.ph === 'landed' ? -Math.round(Math.abs(Math.sin((time - F.t0) * Math.PI * 2.2)) * 5) : time - petHopT < 0.9 ? -Math.round(Math.abs(Math.sin((time - petHopT) * Math.PI * 2.2)) * 5) : 0;
     drawFoot(ctx, n, axp + P[0], ayp + P[1] + hop, animFrame(n, 'idle', time));
   }
   // mössan: ett lager lika stort som fiskaren med samma bildrutor (angler_hat_<id>), ritat ovanpå den röda mössan
@@ -550,6 +550,8 @@ export function makeLake(G) {
     });
   }
   S.say = say;
+  let petHopT = -9;
+  S.hopPet = () => { petHopT = time; };   // 1.2: följeslagaren hoppar när den hjälper till (s7)
   S._end = endFishing; S.cancelFishing = endFishing;
   S.addFx = addFx;
   S.buildFx = (from) => { build = { t0: time, from }; return 1.5; };   // → hur länge bygget visas (s)

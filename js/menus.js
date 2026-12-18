@@ -17,6 +17,7 @@ import {
 import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
 import { bestallning, matcha, betalning, leverera, extra } from './bestallning.js';
+import { HJALP } from './foljeslagare.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { CARDS, gv, giftReady, streakNow, claim, freezes, nextMilestone } from './gavor.js';
 import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify.js';
@@ -570,6 +571,7 @@ export function makeMenus(G) {
         text(c, fit(o ? t(o.name) : t('Ingen följeslagare'), p.w - 110), p.x + 30, yy + 5, { color: own ? C.ink : C.grey });
         const how = own ? '' : o.price ? '' : o.saml ? t('Samling: {0}', t(SAMLINGAR.find((sm) => sm.id === o.saml).name)) : o.art ? t('Hitta {0} arter', o.art) : o.kop ? t('Ingår i Garderoben') : '';
         if (how) text(c, fit(how, p.w - 110), p.x + 30, yy + 15, { font: 'small', color: C.blue2 });
+        else if (!isHat && o && HJALP[o.id]) text(c, fit(t(HJALP[o.id]), p.w - 98), p.x + 30, yy + 15, { font: 'small', color: C.green3 });   // 1.2: vad följeslagaren gör (s7)
         if (own) button(c, p.x + p.w - 62, yy + 4, 56, 19, on ? t('Vald') : t('Välj'), () => { if (isHat) save.hat = o.id; else save.pet = o?.id || null; persist(); play('click'); }, { color: on ? 'green' : 'cream', font: 'med', disabled: on });
         else if (isHat && o.price) button(c, p.x + p.w - 62, yy + 4, 56, 19, fmtNum(o.price), () => { const r = buyHat(o.id); if (r === 'ok') { play('buy'); say(t('{0} köpt!', t(o.name))); } else if (r === 'pengar') say(t('Du behöver {0} mynt till.', fmtNum(o.price - save.coins))); }, { color: save.coins >= o.price ? 'green' : 'cream', icon: 'coin', font: 'med' });
         else if (o.kop && !owns(o.kop)) button(c, p.x + p.w - 62, yy + 4, 56, 19, priceText(o.kop) || t('Visa'), () => M.show('shop', o.kop), { color: 'yellow', font: 'med' });

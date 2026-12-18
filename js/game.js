@@ -128,7 +128,7 @@ export const wnorm = (f, g) => Math.max(0, Math.min(1, (g / 1000 - f.kmin) / Mat
 export const starsFor = (f, g) => { const w = wnorm(f, g); return w < 0.4 ? 1 : w < 0.8 ? 2 : 3; };
 // 1.2: Guldrullen (köp) säljer all fisk för dubbelt. Veckans topplista räknar utan den, så att den inte går att köpa.
 export const guldFaktor = () => (owns('guldrulle') ? 2 : 1);
-export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1) * (save.bod >= 1 && ZONE[f.zon].lake === 'f' ? 1.1 : 1) * guldFaktor()));
+export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1) * (save.bod >= 1 && ZONE[f.zon].lake === 'f' ? 1.1 : 1) * (save.pet === 'dog' ? 1.1 : 1) * guldFaktor()));   // hunden Lajka drar hinken (1.2, s7)
 export const fmtKg = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 1 : 2).replace('.', DEC) + ' kg' : g + ' g');
 
 // ---------- vilken fisk nappar ----------

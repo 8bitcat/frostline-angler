@@ -432,6 +432,12 @@ export default {
     "Min trofévägg i Ice Fishing: {0} arter": "Dinding trofiku di Ice Fishing: {0} spesies",
     "Slå mig!": "Kalahkan aku!",
     "{0} på {1} i Ice Fishing! Slå mig?": "{0} {1} di Ice Fishing! Bisa kalahkan aku?",
+    "Morris kom med en ny art: {0}!": "Morris membawa spesies baru: {0}!",
+    "Morris kom med {0} från isen!": "Morris membawa {0} dari es!",
+    "Pricken hittade {0} mynt på isen!": "Pricken menemukan {0} koin di es!",
+    "En fisk var 8:e minut": "Ikan setiap 8 menit",
+    "+10 % i kiosken": "+10% di kios",
+    "Hittar mynt varje dag": "Temukan koin tiap hari",
   },
   fisk: {
     abborre: "Ikan Perch",

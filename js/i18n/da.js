@@ -432,6 +432,12 @@ export default {
     "Min trofévägg i Ice Fishing: {0} arter": "Min trofævæg i Ice Fishing: {0} arter",
     "Slå mig!": "Slå mig!",
     "{0} på {1} i Ice Fishing! Slå mig?": "{0} på {1} i Ice Fishing! Kan du slå mig?",
+    "Morris kom med en ny art: {0}!": "Morris kom med en ny art: {0}!",
+    "Morris kom med {0} från isen!": "Morris kom med {0} fra isen!",
+    "Pricken hittade {0} mynt på isen!": "Pricken fandt {0} mønter på isen!",
+    "En fisk var 8:e minut": "En fisk hvert 8. minut",
+    "+10 % i kiosken": "+10 % i kiosken",
+    "Hittar mynt varje dag": "Finder mønter hver dag",
   },
   fisk: {
     abborre: "Aborre",

@@ -432,6 +432,12 @@ export default {
     "Min trofévägg i Ice Fishing: {0} arter": "Mijn trofeeënmuur in Ice Fishing: {0} soorten",
     "Slå mig!": "Versla me!",
     "{0} på {1} i Ice Fishing! Slå mig?": "{0} van {1} in Ice Fishing! Kun jij dat verslaan?",
+    "Morris kom med en ny art: {0}!": "Morris bracht een nieuwe soort: {0}!",
+    "Morris kom med {0} från isen!": "Morris bracht {0} van het ijs!",
+    "Pricken hittade {0} mynt på isen!": "Pricken vond {0} munten op het ijs!",
+    "En fisk var 8:e minut": "Elke 8 minuten een vis",
+    "+10 % i kiosken": "+10% bij de kiosk",
+    "Hittar mynt varje dag": "Vindt elke dag munten",
   },
   fisk: {
     abborre: "Baars",

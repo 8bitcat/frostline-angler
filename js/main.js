@@ -28,6 +28,7 @@ import { sendDaily, V } from './vanner.js';
 import { MORE } from './more.js';
 import { owns } from './kop.js';
 import { iBestallning } from './bestallning.js';
+import { foljeslagareTick } from './foljeslagare.js';
 import { stat, newlyReached, presInit } from './prestationer.js';
 import { questEvent } from './game.js';
 
@@ -332,6 +333,10 @@ function frame(now) {
     if (G.sceneName === 'lake' && !G.menus.open && !lake.fishing) {
       const nya = newlyReached();
       // dagens väder: en lapp första gången man står på sjön varje dag (efter guiden)
+      // följeslagaren hjälper till (s7): katten kommer med en fisk, sälungen hittar mynt
+      const hj = !nya.length && save.tut?.kiosk ? foljeslagareTick(1, lake.fishing) : null;
+      if (hj?.typ === 'katt') { lake.hopPet?.(); play('flop'); lake.say?.(hj.ny ? t('Morris kom med en ny art: {0}!', fishName(hj.f)) : t('Morris kom med {0} från isen!', fishName(hj.f)), 3.5, () => G.menus.show('kiosk')); }
+      else if (hj?.typ === 'sal') { lake.hopPet?.(); play('coins'); G.coinFx?.(); lake.say?.(t('Pricken hittade {0} mynt på isen!', hj.n), 3.5); }
       if (!nya.length && save.tut?.kiosk && save.vaderSagt !== dayNo()) { save.vaderSagt = dayNo(); persist(); const v = vader(); lake.say?.(t('Väder i dag: {0}', t(VADER[v].namn)) + '. ' + t(VADER[v].text), 4.5); }
       if (nya.length) { play('coins'); lake.say?.(nya.length > 1 ? t('{0} nya prestationer! Tryck här för att hämta mynten.', nya.length) : t('Ny prestation! Tryck här för att hämta mynten.'), 5, () => G.menus.show('pres')); }
     }

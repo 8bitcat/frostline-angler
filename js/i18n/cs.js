@@ -432,6 +432,12 @@ export default {
     "Min trofévägg i Ice Fishing: {0} arter": "Moje stěna trofejí v Ice Fishing: {0} druhů",
     "Slå mig!": "Překonej mě!",
     "{0} på {1} i Ice Fishing! Slå mig?": "{0}, {1}, v Ice Fishing! Překonáš mě?",
+    "Morris kom med en ny art: {0}!": "Morris přinesl nový druh: {0}!",
+    "Morris kom med {0} från isen!": "Morris přinesl z ledu: {0}!",
+    "Pricken hittade {0} mynt på isen!": "Pricken našel na ledu {0} mincí!",
+    "En fisk var 8:e minut": "Ryba každých 8 minut",
+    "+10 % i kiosken": "+10 % v kiosku",
+    "Hittar mynt varje dag": "Denně najde mince",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',

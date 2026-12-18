@@ -432,6 +432,12 @@ export default {
     "Min trofévägg i Ice Fishing: {0} arter": "Ice Fishing'deki kupa duvarım: {0} tür",
     "Slå mig!": "Beni geç!",
     "{0} på {1} i Ice Fishing! Slå mig?": "Ice Fishing'de {1} {0}! Beni geçebilir misin?",
+    "Morris kom med en ny art: {0}!": "Morris yeni bir tür getirdi: {0}!",
+    "Morris kom med {0} från isen!": "Morris buzdan {0} getirdi!",
+    "Pricken hittade {0} mynt på isen!": "Pricken buzda {0} para buldu!",
+    "En fisk var 8:e minut": "8 dakikada bir balık",
+    "+10 % i kiosken": "Büfede %10 fazla",
+    "Hittar mynt varje dag": "Her gün para bulur",
   },
   fisk: {
     abborre: "Tatlısu Levreği",
