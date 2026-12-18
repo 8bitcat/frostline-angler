@@ -9,6 +9,7 @@ export const HJALP = {
   cat: 'En fisk var 8:e minut',
   dog: '+10 % i kiosken',
   seal: 'Hittar mynt varje dag',
+  fox: '+1 passpoäng per fisk',   // Polarräven Frost (1.2, Isfiskepasset): js/pass.js
 };
 export const KATT_S = 8 * 60;
 let katt = 0;

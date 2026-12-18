@@ -26,6 +26,7 @@ import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { sendDaily, sendHelg, V } from './vanner.js';
 import { helgFangst, helgTick, helgKanStarta, helgBast } from './helg.js';
+import { passFangst } from './pass.js';
 import { MORE } from './more.js';
 import { owns } from './kop.js';
 import { iBestallning } from './bestallning.js';
@@ -91,6 +92,7 @@ const G = {
     const r = addCatch(f, g);
     eventCatch(f);
     if (helgFangst(f, g)) r.helgBast = true;   // helgtävlingen (s4): tävlingens tyngsta hittills
+    if (passFangst(f) > 0) r.passSteg = true;   // Isfiskepasset (p6): ett nytt steg
     const bonus = r.ny ? newSpeciesBonus(f) : 0;
     if (bonus) save.coins += bonus;
     persist();
@@ -109,6 +111,7 @@ const G = {
     const stor = (r.ny && (r.f.rar >= 3 || r.stars === 3)) || (r.rekord && r.f.rar >= 3);
     if (stor) happyMoment('fisk', save.days.length);
     if (r.f && iBestallning(r.f)) lake.say?.(t('Inga vill ha {0} i dag! Lämna den i kiosken.', fishName(r.f)), 3.5);
+    else if (r.passSteg) lake.say?.(t('Isfiskepasset: nytt steg! Tryck här för att hämta.'), 3.5, () => G.menus.show('pass'));
     // en gång: efter en stor fångst, när spelaren är som gladast, visas Startpaketet (om det gäller) eller Mynthinken
     if (stor && save.sessions >= 2 && !save.offered.storfangst) {
       save.offered.storfangst = 1; persist();
@@ -163,6 +166,7 @@ const G = {
     if (nN >= Math.ceil(tot * 0.75) && !owns('djupsjon') && !zoneOpen('z5') && !save.offered.djupsjon) { save.offered.djupsjon = 1; persist(); G.menus.reward({ icon: 'chart', title: t('Djupsjön lockar'), text: t('Norrsjöns journal är nästan full. Sjökortet öppnar Djupsjön direkt.'), go: () => G.menus.show('shop', 'djupsjon'), sell: 'djupsjon' }); }
   },
   onBought(k) {
+    if (k === 'isfiskepass') G.menus.reward({ icon: 'iap_isfiskepass', title: t('Tack!'), text: t('Passets rad är öppen den här månaden. Hämta det du redan har nått.'), go: () => G.menus.show('pass') });
     if (k === 'polarnatt') G.menus.reward({ icon: 'polar', title: t('Tack!'), text: t('Järnborren, en extra sax och 500 mynt är dina.') });
     else if (k === 'vedkamin') G.menus.reward({ icon: 'wood', title: t('Tack!'), text: t('Kaminen värmer isboxen: saxarna fångar dubbelt så mycket medan du är borta.') });
     else if (k === 'djupsjon') G.menus.reward({ icon: 'chart', title: t('Tack!'), text: t('Djupsjön är öppen: 15 nya arter.'), go: () => G.goto('map', 'z5') });

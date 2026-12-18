@@ -2,6 +2,7 @@
 // Det köpta sparas för sig (frostline.kop), inte i sparfilen, så att «Börja om» aldrig tar bort ett köp.
 // Inget köp låser något för gott: varje fisk och varje sjö går att nå genom att spela, och köpen förkortar bara väntan.
 import { save, persist } from './state.js';
+import { passKopt } from './pass.js';
 export const KOP_KEY = 'frostline.kop';
 
 // usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)
@@ -16,6 +17,8 @@ export const PRODUCTS = {
   garderob: { once: true, usd: '2.99 USD', name: 'Garderoben', desc: 'Fyra mössor och Sälungen Pricken som följeslagare', icon: 'iap_garderob', nytt: true },
   // 1.2: Guldrullen, all fisk säljs för dubbelt i kiosken (apprapporten p7)
   guldrulle: { once: true, usd: '3.99 USD', name: 'Guldrullen', desc: 'All fisk säljs för dubbelt i kiosken, för alltid', icon: 'iap_guldrulle', nytt: true },
+  // 1.2: Isfiskepasset, den betalda raden i månadens pass (apprapporten p6). Förbrukningsköp: gäller månaden det köps.
+  isfiskepass: { usd: '3.99 USD', name: 'Isfiskepasset', desc: 'Månadens betalda rad: Passmössan, Sägenbetet, Polarräven Frost och 3 700 mynt', icon: 'iap_isfiskepass', nytt: true, pass: true },
 };
 export const ORDER = ['polarnatt', 'guldrulle', 'fjordpaket', 'vedkamin', 'djupsjon', 'fjordkort', 'garderob', 'mynthink'];
 
@@ -32,6 +35,7 @@ export function grantProduct(k) {
   if (p.once) kop.own[k] = true;
   if (p.coins) save.coins += p.coins;
   if (k === 'polarnatt' && save.drill < 1) save.drill = 1;
+  if (k === 'isfiskepass') passKopt();
   if (k === 'fjordpaket') { save.drill = Math.max(save.drill, 4); save.baitMax = Math.max(save.baitMax, 6); save.bait = 6; }
   persist(); persistKop();
   return true;

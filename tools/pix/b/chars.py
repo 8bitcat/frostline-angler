@@ -206,7 +206,21 @@ def hat_deep(ox, oy, pom_dx, t):
     return hl, new(W, H)
 
 
-HATS = {'blue': hat_blue, 'fur': hat_fur, 'light': hat_light, 'deep': hat_deep, 'gold': hat_gold}
+def hat_pass(ox, oy, pom_dx, t):
+    """Passmössan (1.2, Isfiskepasset): grönblå stickad mössa med ett guldrandigt band och guldtofs."""
+    leg = dict(LEG, R='a4', r='a5', L='a3', D='a6', W='y2', w='y4', v='y5')
+    rows = ['.....RRRRRR......',
+            '...LRRRRRRRRr....',
+            '..LRRWRRRRWRRr...',
+            '.LRRRRRRRRRRRRr..',
+            '.RWRRRRWRRRRRWr..',
+            '.RRRRRRRRRRRRRRr.',
+            'WWWWWWWWWWWWWWWWw',
+            'RrRrRrRrRrRrRrRrr']
+    return knit_hat(ox, oy, pom_dx, leg, rows)
+
+
+HATS = {'blue': hat_blue, 'fur': hat_fur, 'light': hat_light, 'deep': hat_deep, 'gold': hat_gold, 'pass': hat_pass}
 
 
 def fx_gold(im, ox, oy, k):
@@ -671,7 +685,38 @@ def pet_seal(frame):
     return im
 
 
-PETS = {'pet_cat': pet_cat, 'pet_dog': pet_dog, 'pet_seal': pet_seal}
+def pet_fox(frame):
+    """Polarräven Frost (1.2, Isfiskepasset): vit vinterpäls med blågrå skuggor, sitter med den yviga svansen runt
+    tassarna som katten. Ruta 1 = blinkar och viftar med svansen."""
+    im = new(16, 15)
+    b = new(16, 15)
+    shade_ell(b, 6.5, 10.0, 4.6, 3.6, 'n1', 'sv2', 'sv3')            # bakdel
+    shade_ell(b, 9.5, 8.5, 3.0, 4.2, 'n1', 'sv2', 'sv3')             # bröst
+    shade_ell(b, 11.2, 4.6, 3.6, 3.0, 'n1', 'sv2', 'sv3')            # huvud
+    grid(b, 8, 0, ['L....l', 'LL..lL', 'LLLLLL'], {'L': 'sv2', 'l': 'sv3'})   # spetsiga öron
+    px(b, 9, 1, 'pk2'); px(b, 13, 1, 'pk2')
+    rect(b, 10, 10, 3, 3, 'sv2'); rect(b, 12, 10, 1, 3, 'sv3')        # framben
+    for x, y in ((14, 5), (14, 6), (13, 6), (12, 7)):                  # nosen spetsigare och ljus
+        px(b, x, y, 'n1')
+    px(b, 15, 6, 'sv2')
+    rect(b, 10, 12, 3, 1, 'n1')
+    # yvig svans runt tassarna, två rader tjock
+    for x in range(1, 10):
+        px(b, x, 13, 'sv2'); px(b, x, 12, 'n1' if x < 8 else 'sv2')
+    px(b, 1, 11, 'n1'); px(b, 2, 11, 'n1')
+    if frame == 1:
+        px(b, 0, 11, 'n1'); px(b, 1, 10, 'n1'); px(b, 1, 13, CLEAR)
+    outline(b, 'sv5')
+    im.alpha_composite(b)
+    if frame == 0:
+        px(im, 13, 4, 'ink'); px(im, 12, 4, 'w4')
+    else:
+        px(im, 13, 4, 'sv4'); px(im, 12, 4, 'sv4')
+    px(im, 15, 5, 'ink')
+    return im
+
+
+PETS = {'pet_cat': pet_cat, 'pet_dog': pet_dog, 'pet_seal': pet_seal, 'pet_fox': pet_fox}
 
 # ------------------------------------------------------------------ porträtt 40×40
 INGA_LEG = {

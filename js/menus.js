@@ -23,6 +23,7 @@ import { CARDS, gv, giftReady, streakNow, claim, freezes, nextMilestone } from '
 import { askOnce, declineAsk, notisOn, setNotis, notisAvailable } from './notify.js';
 import { V, nameText, addFriend, removeFriend, loadFriends, hello } from './vanner.js';
 import { helgNr, helgPagar, helgKvar, helgKanStarta, helgStarta, helgBast, HELG_S, HELG_PRIS } from './helg.js';
+import { pass, passNatt, passRedo, passHamta, passNagotRedo, STEG, FRI, BETALD } from './pass.js';
 import { fler, laddaFler, flerLista } from './more.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { fishName, fmtNum } from './lake.js';
@@ -396,7 +397,7 @@ export function makeMenus(G) {
     // ---------- dagens uppdrag ----------
     quests(c) {
       dim(c);
-      const L = quests(), w = PW(), h = 72 + L.length * 40 + 48 + 50, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Dagens uppdrag'), close, 'panel_paper');
+      const L = quests(), w = PW(), h = 72 + L.length * 40 + 48 + 50 + 24, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Dagens uppdrag'), close, 'panel_paper');
       text(c, t('Nya uppdrag varje dag, samma för alla.'), x + w / 2, p.y + 1, { font: 'small', align: 'center', color: C.blue2 });
       let yy = p.y + 12;
       L.forEach((q, k) => {
@@ -420,6 +421,8 @@ export function makeMenus(G) {
       // prestationerna
       const pr = presReady();
       button(c, p.x, yy, p.w, 20, pr ? t('Prestationer: {0} att hämta', pr) : t('Prestationer {0}/{1}', presDone(), presTotal()), () => M.show('pres'), { color: pr ? 'yellow' : 'blue', icon: 'trophy', font: 'med', dot: pr > 0 });
+      yy += 24;
+      button(c, p.x, yy, p.w, 20, t('Isfiskepasset'), () => M.show('pass'), { color: passNagotRedo() ? 'yellow' : 'green', icon: 'iap_isfiskepass', font: 'med', dot: passNagotRedo() });
       yy += 24;
       // dagens storfisk
       const td = save.today?.dag === dayNo() && save.today.f >= 0 ? save.today : null;
@@ -573,12 +576,13 @@ export function makeMenus(G) {
         const ic = isHat ? 'hat_' + o.id : o ? 'face_' + o.id : null;
         if (ic) { if (!own) c.globalAlpha = 0.35; icon(c, ic, p.x + 6, yy + 5); c.globalAlpha = 1; }
         text(c, fit(o ? t(o.name) : t('Ingen följeslagare'), p.w - 110), p.x + 30, yy + 5, { color: own ? C.ink : C.grey });
-        const how = own ? '' : o.price ? '' : o.saml ? t('Samling: {0}', t(SAMLINGAR.find((sm) => sm.id === o.saml).name)) : o.art ? t('Hitta {0} arter', o.art) : o.kop ? t('Ingår i Garderoben') : '';
+        const how = own ? '' : o.pass ? t('Finns i Isfiskepasset') : o.price ? '' : o.saml ? t('Samling: {0}', t(SAMLINGAR.find((sm) => sm.id === o.saml).name)) : o.art ? t('Hitta {0} arter', o.art) : o.kop ? t('Ingår i Garderoben') : '';
         if (how) text(c, fit(how, p.w - 110), p.x + 30, yy + 15, { font: 'small', color: C.blue2 });
         else if (!isHat && o && HJALP[o.id]) text(c, fit(t(HJALP[o.id]), p.w - 98), p.x + 30, yy + 15, { font: 'small', color: C.green3 });   // 1.2: vad följeslagaren gör (s7)
         if (own) button(c, p.x + p.w - 62, yy + 4, 56, 19, on ? t('Vald') : t('Välj'), () => { if (isHat) save.hat = o.id; else save.pet = o?.id || null; persist(); play('click'); }, { color: on ? 'green' : 'cream', font: 'med', disabled: on });
         else if (isHat && o.price) button(c, p.x + p.w - 62, yy + 4, 56, 19, fmtNum(o.price), () => { const r = buyHat(o.id); if (r === 'ok') { play('buy'); say(t('{0} köpt!', t(o.name))); } else if (r === 'pengar') say(t('Du behöver {0} mynt till.', fmtNum(o.price - save.coins))); }, { color: save.coins >= o.price ? 'green' : 'cream', icon: 'coin', font: 'med' });
         else if (o.kop && !owns(o.kop)) button(c, p.x + p.w - 62, yy + 4, 56, 19, priceText(o.kop) || t('Visa'), () => M.show('shop', o.kop), { color: 'yellow', font: 'med' });
+        else if (o.pass) button(c, p.x + p.w - 62, yy + 4, 56, 19, t('Visa'), () => M.show('pass'), { color: 'yellow', font: 'med' });
         yy += RH;
       }
       ui.unclip(c);
@@ -690,6 +694,60 @@ export function makeMenus(G) {
         ui.hit(p.x, yy, p.w, rowH, () => { G.st8Once?.('flerspel_tryck'); openUrl(m.url); });
       });
       ui.unclip(c);
+    },
+
+    // ---------- Isfiskepasset (p6) ----------
+    pass(c) {
+      dim(c);
+      const P = pass(), n = passNatt(P.p), nasta = STEG[n], pris = priceText('isfiskepass');
+      const w = PW(), h = Math.min(maxH(), 372), [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Isfiskepasset'), close, 'panel_ice');
+      nine(c, 'panel_paper', p.x, p.y, p.w, p.h);
+      text(c, fit(manadNamn(new Date().getMonth() + 1), p.w - 90), p.x + 6, p.y + 4, { color: C.ink });
+      text(c, t('{0} passpoäng', P.p), p.x + p.w - 6, p.y + 4, { align: 'right', color: C.terra2 });
+      bar(c, p.x + 6, p.y + 16, p.w - 12, nasta ? (P.p - (STEG[n - 1] || 0)) / (nasta - (STEG[n - 1] || 0)) : 1, 6);
+      para(c, t('Varje fisk ger passpoäng, de sällsynta fler. Passet börjar om varje månad.'), p.x + 6, p.y + 26, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });
+      // rubriker: fria raden och passets rad
+      const top = p.y + 46, cw = (p.w - 40) >> 1, fx = p.x + 36, bx = fx + cw + 4, RH = 25;
+      text(c, t('Gratis'), fx + cw / 2, top, { font: 'small', align: 'center', color: C.blue2 });
+      text(c, t('Passet'), bx + cw / 2, top, { font: 'small', align: 'center', color: P.kopt ? C.green3 : C.terra2 });
+      const lh = p.h - 46 - 12 - 60, sc = ui.scroll('pass', p.x, top + 10, p.w, lh, STEG.length * RH);
+      ui.clip(c, p.x, top + 10, p.w, lh);
+      STEG.forEach((s, i) => {
+        const yy = top + 10 + i * RH - Math.round(sc.y), natt = i < n;
+        text(c, String(s), p.x + 18, yy + 8, { align: 'center', font: 'small', color: natt ? C.ink : C.grey });
+        for (const [rad, cx, v] of [['fri', fx, FRI[i]], ['bet', bx, BETALD[i]]]) {
+          const tagen = i < P[rad], last = rad === 'bet' && !P.kopt;
+          const redoNu = !tagen && natt && !last;
+          nine(c, tagen ? 'panel_ice' : 'panel_paper', cx, yy, cw, RH - 3);
+          // går att hämta: gul ram som lyser
+          if (redoNu) { c.fillStyle = C.sun; c.fillRect(cx + 1, yy + 1, cw - 2, 2); c.fillRect(cx + 1, yy + RH - 6, cw - 2, 2); c.fillRect(cx + 1, yy + 1, 2, RH - 5); c.fillRect(cx + cw - 3, yy + 1, 2, RH - 5); }
+          if (last) c.globalAlpha = 0.45;
+          if (typeof v === 'number') { icon(c, 's_coin', cx + 4, yy + 7); text(c, String(v), cx + 15, yy + 7, { font: 'small', color: C.ink }); }
+          else { const ic = v.sak === 'hat_pass' ? 'hat_pass' : v.sak === 'pet_fox' ? 'face_fox' : 'sagenbete'; icon(c, ic, cx + 2, yy + 3); text(c, fit(t(v.sak === 'hat_pass' ? 'Passmössan' : v.sak === 'pet_fox' ? 'Polarräven Frost' : 'Sägenbetet'), cw - 34, 'small'), cx + 20, yy + 8, { font: 'small', color: C.ink }); }
+          c.globalAlpha = 1;
+          if (redoNu) icon(c, 's_star', cx + cw - 11, yy + 7);
+          else if (tagen) icon(c, 's_check', cx + cw - 11, yy + 7);
+          else if (last) icon(c, 's_lock', cx + cw - 11, yy + 7);
+        }
+      });
+      ui.unclip(c);
+      // hämta det som är klart, och köpet
+      let by = p.y + p.h - 56;
+      const redo = passRedo('fri') + passRedo('bet');
+      if (redo) button(c, p.x, by, p.w, 22, t('Hämta ({0})', redo), () => {
+        let m = 0; const saker = [];
+        for (const rad of ['fri', 'bet']) { let r; while ((r = passHamta(rad))) { if (r.mynt) m += r.mynt; else saker.push(r.sak); } }
+        play('coins'); G.coinFx?.(); G.st8Once?.('pass_hamtat');
+        say(saker.length ? t('Ny sak i garderoben!') : t('+{0} mynt!', m));
+      }, { color: 'yellow', icon: 'gift', font: 'med' });
+      else text(c, nasta ? t('Nästa steg vid {0} passpoäng', nasta) : t('Hela passet är klart!'), x + w / 2, by + 7, { align: 'center', color: C.blue2 });
+      by += 26;
+      if (!P.kopt && (pris || canBuy() && !window.Capacitor?.isNativePlatform?.())) button(c, p.x, by, p.w, 22, t('Lås upp passet') + (pris ? ' · ' + pris : ''), async () => {
+        if (busy) return; busy = true; const r = await buy('isfiskepass'); busy = false;
+        if (r === 'ok') { play('buy'); G.onBought('isfiskepass'); } else if (r === 'pending') say(t('Köpet väntar på godkännande.')); else if (r === 'error') say(t('Köpet gick inte igenom. Försök igen.'));
+      }, { color: 'green', icon: 'iap_isfiskepass', font: 'med' });
+      else if (P.kopt) text(c, t('Passet är ditt den här månaden.'), x + w / 2, by + 7, { align: 'center', color: C.green3 });
+      sayBelow(c, x, y + h + 4, w);
     },
 
     // ---------- helgtävlingen (s4) ----------

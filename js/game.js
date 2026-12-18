@@ -145,7 +145,7 @@ export function pool(zone, bait = save.bait, ms = Date.now(), passive = false) {
   return zoneFish(zone).filter((f) => f.bete <= bait && fishAvailable(f, ms) && (!passive || f.rar <= 2)).map((f) => {
     let w = RAR_W[f.rar] * (aur && f.rar >= 3 ? 2 : 1) * vaderVikt(f, v);
     if (!save.journal[f.id]) w *= 1.6;
-    if (f.man) w *= 1.5;   // månadens sägenfisk ska gå att få under månaden (ungefär 1 på 80 napp)
+    if (f.man) w *= 1.5 * (save.passAgt?.sagenbete ? 2 : 1);   // Sägenbetet (Isfiskepasset) dubblar chansen   // månadens sägenfisk ska gå att få under månaden (ungefär 1 på 80 napp)
     if (f.bete === bait && bait > 1) w *= 1.8;   // betet passar arten särskilt
     if (save.bod >= 3 && f.rar >= 3 && ZONE[f.zon].lake === 'f') w *= 1.5;   // fyren lockar
     return [f, w];
@@ -311,11 +311,13 @@ export const HATS = [
   { id: 'light', name: 'Fyrmössa', saml: 'n', kop: 'garderob' },
   { id: 'deep', name: 'Djuphavsmössa', saml: 'd', kop: 'garderob' },
   { id: 'gold', name: 'Guldmössa', saml: 'alla' },
+  { id: 'pass', name: 'Passmössan', pass: 'hat_pass' },   // 1.2: Isfiskepasset
 ];
 export const PETS = [
   { id: 'cat', name: 'Katten Morris', art: 40 },
   { id: 'dog', name: 'Hunden Lajka', saml: 'f' },
   { id: 'seal', name: 'Sälungen Pricken', kop: 'garderob' },
+  { id: 'fox', name: 'Polarräven Frost', pass: 'pet_fox' },   // 1.2: Isfiskepasset
 ];
 // samlingarna: en hel sjö (eller alla arter) ger en sak och mynt, en gång
 export const SAMLINGAR = [
@@ -336,8 +338,8 @@ export function claimSamling(id) {
   save.samlat[id] = 1; save.coins += s.coins; persist();
   return s;
 }
-export const hatOwned = (h) => !h.price && !h.saml ? true : !!(save.hatsKopt[h.id] || (h.saml && save.samlat[h.saml]) || (h.kop && owns(h.kop)));
-export const petOwned = (p) => !!((p.art && speciesCount() >= p.art) || (p.saml && save.samlat[p.saml]) || (p.kop && owns(p.kop)));
+export const hatOwned = (h) => h.pass ? !!save.passAgt?.[h.pass] : !h.price && !h.saml ? true : !!(save.hatsKopt[h.id] || (h.saml && save.samlat[h.saml]) || (h.kop && owns(h.kop)));
+export const petOwned = (p) => !!((p.pass && save.passAgt?.[p.pass]) || (p.art && speciesCount() >= p.art) || (p.saml && save.samlat[p.saml]) || (p.kop && owns(p.kop)));
 export function buyHat(id) {
   const h = HATS.find((x) => x.id === id); if (!h || !h.price || hatOwned(h)) return 'max';
   const r = pay(h.price); if (r !== 'ok') return r;

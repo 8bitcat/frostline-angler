@@ -14,6 +14,7 @@ import {
 } from './game.js';
 import { eventActive, eventSomething, isNytt } from './handelse.js';
 import { helgNr, helgPagar, helgKvar, helgKanStarta } from './helg.js';
+import { passNagotRedo } from './pass.js';
 import { giftReady, streakNow } from './gavor.js';
 import { owns } from './kop.js';
 import { guide, arrow } from './guide.js';
@@ -592,7 +593,7 @@ export function makeLake(G) {
     button(ctx, 40, by, fw, bh, t('FISKA'), () => startFishing(), { color: 'yellow', icon: 'fish', font: 'big' });
     if (cw) button(ctx, ui.W - 6 - cw, by, cw, bh, String(w.n), () => G.collect(), { color: w.full ? 'terra' : 'green', icon: 'bucket', font: 'med', dot: w.full });
     // runda knappar
-    const fj = ZONE[save.zone].lake === 'f', qr = questsReady();
+    const fj = ZONE[save.zone].lake === 'f', qr = questsReady() + (passNagotRedo() ? 1 : 0);   // Isfiskepasset räknas med (p6)
     const B = [
       ['map', () => G.goto('map'), false, t('Karta')],
       ['book', () => G.menus.show('journal'), false, t('Journal')],

@@ -695,6 +695,34 @@
    "frames": 1,
    "fps": 1
   },
+  "hat_pass": {
+   "file": "icons/hat_pass.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "face_fox": {
+   "file": "icons/face_fox.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "sagenbete": {
+   "file": "icons/sagenbete.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "iap_isfiskepass": {
+   "file": "icons/iap_isfiskepass.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
   "iap_garderob": {
    "file": "icons/iap_garderob.png",
    "w": 16,

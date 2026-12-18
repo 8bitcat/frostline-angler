@@ -204,6 +204,40 @@
     ]
    }
   },
+  "angler_hat_pass": {
+   "file": "chars/angler_hat_pass.png",
+   "w": 32,
+   "h": 36,
+   "frames": 20,
+   "fps": 3,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     3
+    ],
+    "jig": [
+     4,
+     4,
+     6
+    ],
+    "reel": [
+     8,
+     4,
+     10
+    ],
+    "cheer": [
+     12,
+     4,
+     6
+    ],
+    "drill": [
+     16,
+     4,
+     10
+    ]
+   }
+  },
   "bait_blank": {
    "file": "items/bait_blank.png",
    "w": 16,
@@ -992,6 +1026,13 @@
    "file": "chars/pet_dog.png",
    "w": 20,
    "h": 20,
+   "frames": 2,
+   "fps": 2
+  },
+  "pet_fox": {
+   "file": "chars/pet_fox.png",
+   "w": 16,
+   "h": 15,
    "frames": 2,
    "fps": 2
   },

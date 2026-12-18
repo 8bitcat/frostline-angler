@@ -918,22 +918,22 @@ def i_hat(kind):
     """Mössorna i garderoben: samma stickade form (utom päls- och djuphavsmössan) i mössans färger."""
     im = new(S, S)
     dome, band, pom = knit_mask()
-    if kind in ('red', 'blue', 'gold', 'light'):
+    if kind in ('red', 'blue', 'gold', 'light', 'pass'):
         hi, mid, lo = {'red': ('r2', 'r3', 'r4'), 'blue': ('w3', 'w4', 'w5'), 'gold': ('y2', 'y3', 'y4'),
-                       'light': ('r2', 'r3', 'r4')}[kind]
+                       'light': ('r2', 'r3', 'r4'), 'pass': ('a3', 'a4', 'a5')}[kind]
         shade(im, dome, hi, mid, lo)
         if kind == 'light':
             paint(im, {p for p in dome if p[1] in (5, 8)}, 'n1')
         else:
-            dot = 'y1' if kind == 'gold' else 'n1'
+            dot = 'y1' if kind in ('gold', 'pass') else 'n1'
             paint(im, {p for p in erode(dome) if (p[0] * 2 + p[1] * 3) % 7 == 0}, dot)
-        paint(im, {p for p in band if p[1] <= 10}, 'y1' if kind == 'gold' else 'n1')
-        paint(im, {p for p in band if p[1] == 10}, 'y2' if kind == 'gold' else 'n2')
+        paint(im, {p for p in band if p[1] <= 10}, 'y1' if kind == 'gold' else 'y2' if kind == 'pass' else 'n1')
+        paint(im, {p for p in band if p[1] == 10}, 'y2' if kind == 'gold' else 'y3' if kind == 'pass' else 'n2')
         paint(im, {p for p in band if p[1] >= 11}, mid)
         paint(im, {p for p in band if p[1] >= 11 and p[0] % 2}, lo)
         sep(im, band, dome)
         pc = {'red': ('n1', 'n1', 'n3'), 'blue': ('n1', 'n1', 'n3'), 'gold': ('n1', 'y1', 'y2'),
-              'light': ('y1', 'y2', 'y3')}[kind]
+              'light': ('y1', 'y2', 'y3'), 'pass': ('y1', 'y2', 'y3')}[kind]
         shade(im, pom, *pc)
         sep(im, pom, dome)
         if kind == 'gold':
@@ -1064,7 +1064,37 @@ def i_iap_guldrulle():
     return out
 
 
-NEW12 = ['iap_guldrulle']
+def i_sagenbete():
+    """Sägenbetet (1.2, Isfiskepasset): en guldjigg med en liten krona, månadens sägenfisk nappar oftare."""
+    im = new(S, S)
+    lina = {(8, 0), (8, 1), (8, 2), (8, 3)}
+    paint(im, lina, 'sv3')
+    kropp = disc(8.0, 9.0, 3.4, 4.6)
+    shade(im, kropp, 'y1', 'y2', 'y3', 'y4')
+    paint(im, {(7, 7), (7, 8)}, 'n1')
+    krok = {(8, 14), (9, 15), (10, 15), (11, 14), (11, 13)}
+    paint(im, krok, 'sv4')
+    out = fin(im)
+    paint(out, {(5, 3), (7, 2), (9, 2), (11, 3)}, 'y2'); paint(out, {(6, 4), (7, 4), (8, 4), (9, 4), (10, 4)}, 'y3')
+    paint(out, {(13, 6), (12, 7), (13, 7), (14, 7), (13, 8)}, 'y1'); px(out, 13, 7, 'n1')
+    return out
+
+
+def i_iap_isfiskepass():
+    """Isfiskepasset (1.2): en biljett med en fisk och en guldstjärna."""
+    im = new(S, S)
+    bil = box(1, 3, 14, 12)
+    shade(im, bil, 'a2', 'a3', 'a4')
+    paint(im, {(x, y) for (x, y) in bil if x == 5 and y % 2 == 0}, 'a5')   # perforeringen
+    fisk = disc(10.0, 7.5, 2.6, 1.6) | {(6, 6), (6, 7), (6, 8), (7, 7)}
+    paint(im, fisk, 'n1')
+    px(im, 11, 7, 'ink')
+    out = fin(im)
+    paint(out, {(3, 6), (2, 7), (3, 7), (4, 7), (3, 8)}, 'y2'); px(out, 3, 7, 'y1')
+    return out
+
+
+NEW12 = ['iap_guldrulle', 'hat_pass', 'face_fox', 'sagenbete', 'iap_isfiskepass']
 
 
 def i_face(kind):
@@ -1096,6 +1126,15 @@ def i_face(kind):
             paint(im, {(x, 8)}, 'w3'); px(im, x, 9, 'ink')
         paint(im, {(7, 11), (8, 11), (7, 12), (8, 12)}, 'ink'); px(im, 7, 11, 'sv3')
         paint(im, {(7, 13), (8, 13)}, 'r3')
+        return fin(im)
+    if kind == 'fox':   # Polarräven Frost (1.2): vit med blågrå skuggor, stora spetsiga öron och spetsig nos
+        head = disc(7.5, 9.0, 6.0, 4.8) | poly([(4.0, 10.0), (7.5, 14.5), (11.0, 10.0)])
+        ears = poly([(1.0, 7.0), (2.5, 0.0), (6.5, 4.5)]) | poly([(14.0, 7.0), (12.5, 0.0), (8.5, 4.5)])
+        shade(im, head | ears, 'n1', 'sv2', 'sv3')
+        paint(im, {(3, 3), (3, 4), (12, 3), (12, 4), (3, 5), (12, 5)}, 'r1')
+        for x in (5, 10):
+            paint(im, {(x, 8)}, 'w4'); px(im, x, 9, 'ink')
+        paint(im, {(7, 13), (8, 13)}, 'ink')
         return fin(im)
     # sälungen
     head = disc(7.5, 8.5, 6.6, 6.0)
@@ -1169,7 +1208,7 @@ def build():
             out[n] = globals()['i_' + n]()
     out['badge_new'] = i_badge_new()
     for n in NEW12:   # 1.2
-        out[n] = globals()['i_' + n]()
+        out[n] = i_hat(n[4:]) if n.startswith('hat_') else i_face(n[5:]) if n.startswith('face_') else globals()['i_' + n]()
     man = {}
     for n, im in out.items():
         check_alpha(im, n)
