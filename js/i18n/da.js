@@ -399,6 +399,8 @@ export default {
     "Prestationer: {0} att hämta": "Præstationer: {0} at hente",
     "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} nye præstationer! Tryk her for at hente mønterne.",
     "Ny prestation! Tryck här för att hämta mynten.": "Ny præstation! Tryk her for at hente mønterne.",
+    "{0} min": "{0} min",
+    "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Tip-uppen fanger en fisk hvert {0}. minut, også når appen er lukket.",
   },
   fisk: {
     abborre: "Aborre",

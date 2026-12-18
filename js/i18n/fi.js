@@ -399,6 +399,8 @@ export default {
     "Prestationer: {0} att hämta": "Saavutukset: {0} noudettavana",
     "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} uutta saavutusta! Napauta tästä ja nouda kolikot.",
     "Ny prestation! Tryck här för att hämta mynten.": "Uusi saavutus! Napauta tästä ja nouda kolikot.",
+    "{0} min": "{0} min",
+    "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Lippuonki saa kalan {0} minuutin välein, myös kun sovellus on kiinni.",
   },
   fisk: {
     abborre: 'Ahven', mort: 'Särki', benloja: 'Salakka', sarv: 'Sorva', gers: 'Kiiski', elritsa: 'Mutu',

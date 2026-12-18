@@ -399,6 +399,8 @@ export default {
     "Prestationer: {0} att hämta": "Osiągnięcia: {0} do odebrania",
     "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} nowe osiągnięcia! Stuknij tutaj, by odebrać monety.",
     "Ny prestation! Tryck här för att hämta mynten.": "Nowe osiągnięcie! Stuknij tutaj, by odebrać monety.",
+    "{0} min": "{0} min",
+    "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Zastawka łowi rybę co {0} minut, nawet gdy aplikacja jest zamknięta.",
   },
   fisk: {
     abborre: 'Okoń', mort: 'Płoć', benloja: 'Ukleja', sarv: 'Wzdręga', gers: 'Jazgarz', elritsa: 'Strzebla',

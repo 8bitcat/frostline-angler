@@ -399,6 +399,8 @@ export default {
     "Prestationer: {0} att hämta": "Başarılar: {0} alınacak",
     "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} yeni başarı! Paraları almak için buraya dokun.",
     "Ny prestation! Tryck här för att hämta mynten.": "Yeni başarı! Paraları almak için buraya dokun.",
+    "{0} min": "{0} dk",
+    "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Tuzak, uygulama kapalıyken bile her {0} dakikada bir balık yakalar.",
   },
   fisk: {
     abborre: "Tatlısu Levreği",

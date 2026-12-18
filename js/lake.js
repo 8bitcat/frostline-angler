@@ -9,7 +9,7 @@ import { save, persist } from './state.js';
 import { FISKAR } from './fiskar.js';
 import {
   ZONE, LAKES, zoneFish, speciesCount, lakeFish, BAITS, DRILLS, drillLevel, holes, SLOTS, waiting, linesFree, setLine,
-  drillHole, removeLine, pickFish, rollWeight, wnorm, BEHAVIOR, auroraNow, skyNow, nightNow, fishAvailable,
+  drillHole, removeLine, linePeriod, pickFish, rollWeight, wnorm, BEHAVIOR, auroraNow, skyNow, nightNow, fishAvailable,
   questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor, baitTop, nextBod, BOD,
 } from './game.js';
 import { eventActive, eventSomething, isNytt } from './handelse.js';
@@ -163,6 +163,9 @@ export function makeLake(G) {
   }
 
   // ---------- hålen ----------
+  const saxMin = () => Math.round(linePeriod() / 60000);
+  // första saxen: säg hur ofta den fångar (en gång)
+  function saxTip() { if (save.saxTip) return; save.saxTip = 1; persist(); say(t('Saxen fångar en fisk var {0}:e minut, också när appen är stängd.', saxMin()), 4.5); }
   function tapSlot(k) {
     if (F) return;
     const z = save.zone, h = holes(z), s = h[k];
@@ -173,7 +176,7 @@ export function makeLake(G) {
       return;
     }
     if (s === 1) {
-      if (setLine(z, k)) { play('sink'); guide.done('sax'); G.st8Once('forsta_sax'); }
+      if (setLine(z, k)) { play('sink'); guide.done('sax'); G.st8Once('forsta_sax'); saxTip(); }
       else { say(t('Alla saxar är ute. Köp fler i kiosken.')); play('fel'); }
       return;
     }
@@ -182,7 +185,7 @@ export function makeLake(G) {
     if (w.n > 0) { G.collect(); return; }
     if (armed === k) { armed = null; removeLine(z, k); play('collect'); say(t('Du tog upp saxen.')); return; }
     armed = k; setTimeout(() => { if (armed === k) armed = null; }, 2500);
-    const next = Math.max(1, Math.ceil(((s.t + (save.cabin >= 1 ? 20 : 25) * 60000) - Date.now()) / 60000));
+    const next = Math.max(1, Math.ceil(((s.t + saxMin() * 60000) - Date.now()) / 60000));
     say(t('Saxen fiskar. Nästa fisk om ca {0} min. Tryck igen för att ta upp den.', next), 3);
   }
 
@@ -283,7 +286,7 @@ export function makeLake(G) {
       const perLine = new Map(w.perLine.filter((l) => l.z === z).map((l) => [l.k, l.n]));
       L.slots.forEach((x, k) => {
         const s = h[k];
-        if (drilling?.k === k) { const el = time - drilling.t0; draw(ctx, 'hole_new', x - 13, L.holeY - 9, Math.min(4, Math.floor(el / drilling.secs * 5))); if (el >= drilling.secs) { drillHole(z, k); drilling = null; play('hole'); setLine(z, k) && guide.done('sax'); G.st8Once('forsta_hal'); } }
+        if (drilling?.k === k) { const el = time - drilling.t0; draw(ctx, 'hole_new', x - 13, L.holeY - 9, Math.min(4, Math.floor(el / drilling.secs * 5))); if (el >= drilling.secs) { drillHole(z, k); drilling = null; play('hole'); if (setLine(z, k)) { guide.done('sax'); saxTip(); } G.st8Once('forsta_hal'); } }
         else if (!s) { draw(ctx, 'hole_mark', x - 13, L.holeY - 5); if (k === h.findIndex((q) => !q)) icon(ctx, 'plus', x - 8, L.holeY - 22); }
         else {
           draw(ctx, 'hole', x - 13, L.holeY - 5, Math.floor(time * 3 + k) % 3);
@@ -293,6 +296,7 @@ export function makeLake(G) {
             if (w.full && n) draw(ctx, 'tipup_frozen', x - 9, L.holeY + 5 - 26);
             else draw(ctx, 'tipup', x - 9, L.holeY + 5 - 26, n ? 1 + Math.floor(time * 5) % 3 : 0);
             if (armed === k) { ctx.strokeStyle = C.sun; ctx.strokeRect(x - 12.5, L.holeY - 24.5, 25, 31); }
+            if (!w.full) { const per = saxMin() * 60000, ms = ((s.t + per - Date.now()) % per + per) % per; text(ctx, t('{0} min', Math.max(1, Math.ceil(ms / 60000))), x, L.holeY + 8, { font: 'small', align: 'center', color: C.cream, outline: C.ink }); }   // nedräkning till nästa fisk
           }
         }
         ui.hit(x - 15, L.holeY - 26, 30, 36, () => tapSlot(k), { sound: false });

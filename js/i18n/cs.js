@@ -399,6 +399,8 @@ export default {
     "Prestationer: {0} att hämta": "Úspěchy: {0} k vyzvednutí",
     "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} nových úspěchů! Klepni sem a vyzvedni mince.",
     "Ny prestation! Tryck här för att hämta mynten.": "Nový úspěch! Klepni sem a vyzvedni mince.",
+    "{0} min": "{0} min",
+    "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Udice chytí rybu každých {0} minut, i když je aplikace zavřená.",
   },
   fisk: {
     abborre: 'Okoun', mort: 'Plotice', benloja: 'Ouklej', sarv: 'Perlín', gers: 'Ježdík', elritsa: 'Střevle',

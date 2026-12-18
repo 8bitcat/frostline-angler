@@ -401,4 +401,6 @@ export const EN = {
   "Prestationer: {0} att hämta": "Achievements: {0} to collect",
   "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} new achievements! Tap here to collect the coins.",
   "Ny prestation! Tryck här för att hämta mynten.": "New achievement! Tap here to collect the coins.",
+  "{0} min": "{0} min",
+  "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "The tip-up catches a fish every {0} minutes, even when the app is closed.",
 };

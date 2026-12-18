@@ -399,6 +399,8 @@ export default {
     "Prestationer: {0} att hämta": "Logros: {0} por cobrar",
     "{0} nya prestationer! Tryck här för att hämta mynten.": "¡{0} logros nuevos! Toca aquí para cobrar las monedas.",
     "Ny prestation! Tryck här för att hämta mynten.": "¡Nuevo logro! Toca aquí para cobrar las monedas.",
+    "{0} min": "{0} min",
+    "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "La trampa pesca un pez cada {0} minutos, incluso con la app cerrada.",
   },
   fisk: {
     abborre: 'Perca',

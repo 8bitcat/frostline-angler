@@ -399,6 +399,8 @@ export default {
     "Prestationer: {0} att hämta": "Prestasi: {0} untuk diambil",
     "{0} nya prestationer! Tryck här för att hämta mynten.": "{0} prestasi baru! Ketuk di sini untuk mengambil koin.",
     "Ny prestation! Tryck här för att hämta mynten.": "Prestasi baru! Ketuk di sini untuk mengambil koin.",
+    "{0} min": "{0} mnt",
+    "Saxen fångar en fisk var {0}:e minut, också när appen är stängd.": "Jebakan menangkap ikan setiap {0} menit, bahkan saat aplikasi ditutup.",
   },
   fisk: {
     abborre: "Ikan Perch",
