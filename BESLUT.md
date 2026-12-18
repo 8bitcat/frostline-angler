@@ -332,3 +332,19 @@ is som knakar», «flera ambient-slingor med ljud för livet ute på en isvak/ku
   `ljud-status0.mjs` 29 laddade, 0 misslyckade. `npm test` gav kod 0 på master och v1.1.
 - Släpps som självuppdatering **1.0.5 «Miljöljud»** från master, eftersom 1.1 fortfarande väntar på granskning. Samma
   ändring ligger i v1.1 (5ea867f), så 1.1.1 tar med den.
+
+## Ljudeffekterna omgång 2 (2026-12-18, Carls «Gör om ljudeffekterna» i tornet)
+
+- **Valt:** alla 24 effekter görs om med Stable Audio Open (3 tagningar var, gpu-kön job-000235). Prompterna är
+  skärpta för korta och rena ljud («single», «dry», «no background»). Skripten: `ai-ljud\gen_fa2_sfx.py`,
+  `fa2_kedja.sh`, `fa2_start.cmd` och `fa2_valj.py` (kopior i `tools/ljud/`).
+- **Valt:** bästa tagningen väljs av `fa2_valj.py auto`: CLAP-likhet med beskrivningen, minus tal (AST), minus för
+  kort eller tyst. Samma metod som Console Empire samma dag. Ingen kan lyssna när Carl är borta.
+- **Valt:** `sprattel` byts inte. Carl valde själv den riktiga CC0-inspelningen 16 dec. Tagningarna görs ändå.
+- **Valt:** `vind` görs inte om. Den hörs aldrig sedan miljöslingorna kom (`loop('amb')` står på 0).
+- **Valt:** musiken och miljöslingorna rörs inte. Syntljuden i `js/sound.js` står kvar som reserv om en fil inte laddas.
+- **Nivåerna:** högsta momentana ljudstyrkan (EBU R128, 400 ms) × volymen ska vara lika. Stora ljud på medianen av
+  de gamla (−27,4 LUFS i spelet), små gränssnitts- och foleyljud 3 dB lägre, knarr 3 dB under dem. Före: 14,7 dB
+  mellan tystast och starkast bland de stora ljuden (hämta, sänk och rulle låg nästan i nivå med miljön).
+- **Valt:** v1.1 mergades till master 18 dec (1.1 READY_FOR_SALE). Ljuden släpps som självuppdatering 1.1.1, som också
+  tar med ljudet i 1.1-appen (bygge 3 har inget) och rättningen på sjökortet.
