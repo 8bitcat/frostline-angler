@@ -49,6 +49,8 @@
 
 ## Öppna frågor
 - Inga beslut behövs från Carl.
+- Master ligger 3 commits före origin (bara dokument: BESLUT och HANDOVER). Pushen 20 dec fick 403, eftersom gh var
+  inloggat som carlpalsson och repot ägs av 8bitcat. Pusha med 8bitcat-kontot vid nästa släpp (`/byt-konto`).
 - Worktreen `frostline-angler-e5` ger likhetskollen falsklarm. Den kan tas bort om den inte används.
 
 ## Bevis
