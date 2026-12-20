@@ -27,6 +27,12 @@
 1. `node app/tools/asc-event.mjs skapa fjorden --start <dag>T08:00:00Z`.
 2. Skicka sedan eventen och köpet isfiskepass i **ett** inskick: `node app/tools/asc-event.mjs skicka fjorden,midvinterlax`.
    Lägg till isfiskepass i samma reviewSubmission som en inAppPurchaseVersion.
+   - Kollat 20 dec (App Store-läget frågade): isfiskepass är **inte** det första köpet av sin typ, eftersom mynthink
+     (CONSUMABLE) redan är APPROVED. Regeln `FIRST_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION` gäller alltså inte, och
+     köpet behöver ingen ny appversion.
+   - Vägrar Apple ändå att ta köpet i samma reviewSubmission som eventen: skicka eventen först. Skicka köpet när det
+     inskicket är klart, för sig med `inAppPurchaseSubmissions`.
+   - Bygg aldrig en ny version bara för köpet, eftersom det avbryter PPO-planen. Ändra inte priset på något befintligt köp.
 3. `node app/tools/asc-gamecenter.mjs allt` skapar topplistan `frostline.helg` (står i `app/gamecenter.json`). Skicka in den.
    Kollsteget tar ungefär 1 h.
 4. p5, PPO-testet: `node app/tools/asc-ppo.mjs skicka 1.2`, sedan `starta`. Skicka **ingen** ny App Store-version på 14 dagar.
