@@ -1,13 +1,19 @@
-# Frostline Angler – överlämning (2026-12-18, apprapporten genomförd 33/35)
+# Frostline Angler – överlämning (2026-12-20, apprapporten 33/35, p4 + p5 väntar på Apple)
+
+## 20 dec: väckt av tornet för p4/p5
+- Kollat 20 dec: 1.2 står fortfarande som WAITING_FOR_REVIEW. Därför är p4 och p5 markerade `--vantar` i framsteg
+  (33/35). Raden står i BESLUT.md (2f436f2).
+- Inget arbete pågår. Inga loopar, vakter eller köjobb körs från den här sessionen.
+- Gör stegen under «Väntar på Apple» nedan, i den ordningen, när tornet väcker sessionen för att 1.2 är godkänd.
 
 ## Läget nu
-- **App Store:** 1.2 (bygge 4) är inskickad och väntar på granskning.
+- **App Store:** 1.2 (bygge 4) är inskickad och väntar på granskning (WAITING_FOR_REVIEW, kollat 20 dec).
   - reviewSubmission 278ddc40, inskickad 18 dec kl. 13:08, AFTER_APPROVAL.
   - Ändringar: namnet «Ice Fishing: Cozy Winter Lake» på 15 språk, köpet Guldrullen och 27 Game Center-prestationer.
   - Carl stod som INSTALLED i TestFlight.
 - **Självuppdatering:** senaste är **1.1.9 «Isfiskepasset»**. Den ligger i `version-1.1.json`, sha 0e6751b8…, kontrollerad på Pages.
   1.2-appen läser också `version-1.1.json`.
-- **Master** är enda grenen och är pushad (fae108f). Inget arbete pågår och inga bakgrundsjobb körs.
+- **Master** är enda grenen. Inget arbete pågår och inga bakgrundsjobb körs.
 
 ## Klart i den här sessionen (rapporten https://kingensdator.taildec823.ts.net/rapport/frostline-angler/)
 - Alla UX-, spelmoments-, animations- och utbyggnadsförslag samt p1, p2, p3, p6 och p7. Framsteg: 33/35.
