@@ -361,3 +361,7 @@ is som knakar», «flera ambient-slingor med ljud för livet ute på en isvak/ku
   - OTA 1.1.5–1.1.9 släpptes efter inskicket av 1.2.
   - Isfiskepasset (p6) är ett förbrukningsköp för 3.99 USD, samma prisnivå som Guldrullen. Den betalda raden gäller kalendermånaden och sakerna behålls för alltid. Köpet ligger som READY_TO_SUBMIT och knappen syns först när Apple har godkänt köpet. Rekommenderat val, eftersom det är ett nytt köp och inte ändrar priset på något som redan är ute.
   - Kvar: p4 (eventen) och p5 (PPO). Båda kräver att 1.2 först är godkänd.
+
+- **2026-12-20 · tornet väckte p4 och p5.** 1.2 (bygge 4, reviewSubmission 278ddc40) står fortfarande som
+  WAITING_FOR_REVIEW. Bara ett inskick får vara öppet åt gången, så eventen (p4) kan inte skickas än, och PPO (p5)
+  kräver att 1.2 är ute. Båda är markerade `--vantar` i framsteg. Ordningen när 1.2 är godkänd står i HANDOVER.md.
