@@ -3,6 +3,11 @@
 Carl släppte konceptet till produktion 2026-12-14 och ska inte få fler frågor. Vid varje öppen fråga tas det
 rekommenderade valet, och här står en rad om varför.
 
+- **22 dec: köpet och PPO-testet gick i ett inskick, eventen i ett annat.** Det var tänkt som ett enda inskick, men
+  eventen saknade deepLink (409). Köpet och PPO-testet skickades därför först, och eventen fick `frostline://…` och
+  skickades efteråt. Fjorden startar 23 dec, så att Apple hinner granska den. Topplistan frostline.helg väntar på
+  att ett inskick blir klart, eftersom högst två får vänta samtidigt.
+
 - **Skalet kopieras från Raingutter Gardens.** Det är det senast inskickade syskonet, med Capacitor 8, köp
   (StoreKit 2), notiser, OTA-uppdatering, stats8, vänservern och xtool-bygget redan godkända av Apple.
 - **Sessionen äger spelet.** Två dubbla sessioner (frostline-angler-e3, -51) startades av samma klick. Båda har

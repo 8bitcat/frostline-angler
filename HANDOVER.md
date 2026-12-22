@@ -1,4 +1,24 @@
-# Frostline Angler – överlämning (2026-12-20, apprapporten 33/35, p4 + p5 väntar på Apple)
+# Frostline Angler – överlämning (2026-12-22, 1.2 ute, apprapporten 34/35, två inskick väntar på Apple)
+
+## 22 dec: 1.2 är ute (READY_FOR_SALE). Stegen efter godkännandet är gjorda så långt det går
+- **Inskick 1, `be27afaf-bd64-46f0-ac26-c3d3397246bc`** (WAITING_FOR_REVIEW): köpet isfiskepass (inAppPurchaseVersion
+  77652b89, 3.99 USD) och PPO-testet `db5c8e63-2dcf-4011-90b7-ba313790be70` på 1.2.
+- **Inskick 2, `8a9e73b2-051d-4a38-995a-2f95bfd95f65`** (WAITING_FOR_REVIEW): eventen Fjorden öppnar (6847643021,
+  23 dec 08:00Z – 6 jan) och Midvinterlaxen (6849160582, syns 25 dec, pågår 1–31 jan).
+  - Apple krävde `deepLink` på eventen. Nu: `frostline://fjorden` och `frostline://midvinterlax` (635a10b).
+  - Bygget av 1.2 har schemat `frostline` i Info.plist, och SceneDelegate tar emot länken. Kollat i ~/xt/Frostline.
+- p4 är klar (34/35). p5 står `--vantar` tills PPO-testet är godkänt.
+- **Topplistan frostline.helg** (a4613d49) finns och står i PREPARE_FOR_SUBMISSION, men är **inte inskickad**.
+  App Store-läget kräver högst 2 inskick som väntar samtidigt.
+
+### När tornet väcker sessionen (Apple har beslutat)
+1. Inskick 1 godkänt:
+   - `node app/tools/asc-ppo.mjs starta 1.2`
+   - `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport frostline-angler --inte-vantar p5`, sedan `--klar p5`
+   - klart-notis
+2. Något av inskicken klart: skicka topplistan frostline.helg i en egen reviewSubmission (reviewSubmissionItems med
+   `gameCenterLeaderboardVersion`). `asc-gamecenter.mjs inskick` lägger också till en appversion, så använd det inte nu.
+3. Avslag: rätta och skicka in igen. Bygg ingen ny appversion de 14 dagar PPO-testet går (till ungefär 6 jan efter start).
 
 ## 20 dec: väckt av tornet för p4/p5
 - Kollat 20 dec: 1.2 står fortfarande som WAITING_FOR_REVIEW. Därför är p4 och p5 markerade `--vantar` i framsteg
