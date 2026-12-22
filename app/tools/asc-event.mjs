@@ -41,7 +41,7 @@ const plus = (iso, d) => new Date(new Date(iso).getTime() + d * 864e5).toISOStri
 // text per språk: [namn ≤30, kort ≤50, lång ≤120] – Apple tillåter inga emojier. Namnet = spelets egen text (t('Fjorden öppnar')).
 export const EVENTS = {
   fjorden: {
-    ref: 'Fjorden öppnar (1.1)', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    ref: 'Fjorden öppnar (1.1)', lank: 'frostline://fjorden', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
     publish: START, start: START, slut: START ? plus(START, 14) : null,
     text: {
       sv: ['Fjorden öppnar', 'Ny värld: 20 havsarter under isen', 'Sju dagar med gåvor och fiskeutmaningar när Ishavsfjorden öppnar. Bygg Sigges sjöbod och fyr.'],
@@ -64,7 +64,7 @@ export const EVENTS = {
   // 1.2 (s5): månadens sägenfisk. Fasta tider: syns 14 dagar före, pågår hela månaden (i spelet: js/fiskar.js, kolumnen manad).
   // Bilderna: tools/pix/event_manad.py midvinterlax event-midvinter → app/store/event/midvinterlax/
   midvinterlax: {
-    ref: 'Månadens sägenfisk: Midvinterlaxen (jan 2027)', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'NORMAL',
+    ref: 'Månadens sägenfisk: Midvinterlaxen (jan 2027)', lank: 'frostline://midvinterlax', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'NORMAL',
     publish: '2026-12-25T08:00:00Z', start: '2027-01-01T06:00:00Z', slut: '2027-01-31T22:00:00Z',
     text: {
       sv: ['Midvinterlaxen', 'Månadens sägenfisk, bara i januari', 'En kronad lax simmar under isen. Den nappar bara i januari. Fånga den innan månaden är slut!'],
@@ -125,7 +125,8 @@ if (cmd === 'skapa') {
   if (Object.entries(EVENTS).some(([id, E]) => (!a1 || id === a1) && !E.start)) throw new Error('ange --start <ISO-tid>, t.ex. --start 2027-01-12T08:00:00Z (dagen 1.1 är ute)');
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
-    const attrs = { referenceName: E.ref, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
+    // deepLink krävs av App Review (22 dec: ENTITY_ERROR.ATTRIBUTE.REQUIRED 'deepLink'); schemat frostline finns i Info.plist
+    const attrs = { referenceName: E.ref, deepLink: E.lank, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
       territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };
     await steg(`händelse ${id}`, async () => {
       if (ev) { await call('PATCH', `/v1/appEvents/${ev.id}`, { data: { type: 'appEvents', id: ev.id, attributes: attrs } }); return `uppdaterad ${ev.id}`; }
