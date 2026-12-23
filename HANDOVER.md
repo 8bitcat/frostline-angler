@@ -8,49 +8,34 @@
 - **Apprapporten** (https://kingensdator.taildec823.ts.net/rapport/frostline-angler/): 34/35 klara.
   p5 står `--vantar` och väntar på Apple.
 
-## Omritningen 23 dec (OMRITNING.md) och nästa App Store-version 1.3
-- All grafik som syns i spelet är omritad i kod och släppt som självuppdatering. Före och efter:
+## Omritningen 23 dec och App Store-version 1.3
+- All grafik i spelet är omritad och släppt som självuppdatering 1.1.10/1.1.11. Före och efter:
   https://kingensdator.taildec823.ts.net/rapport/frostline-angler-omritning/
-- **1.3 är INTE skapad eller inskickad.** Appikonen, App Store-bilderna, PPO-bilderna, Game Center-bilderna och
-  eventbilderna hos Apple visar fortfarande den gamla grafiken. En ny version nu skulle avbryta PPO-testet på 1.2.
-- **När:** testet `db5c8e63` stod WAITING_FOR_REVIEW 23 dec 03:41 och har inget startdatum. Det slutar tidigast 14 dagar
-  efter `asc-ppo.mjs starta 1.2`. Skriv in start- och slutdatum här när det startar. Skicka in 1.3 dagen efter slutet.
-- **Det här ska med i 1.3** (allt är klart och committat, inget är uppladdat):
-  - ny appikon (`AppIcon-512@2x.png`)
-  - App Store-bilder `app/store/skarmbilder/{sv,en}`. Blir en PPO-variant vinnare: ta dess mapp i `app/store/ppo-*`.
-  - 43 Game Center-bilder `app/gc/`
-  - eventbilder `app/store/event/`. Rör inte eventen som granskas nu.
-- **Före bygget:** NAMNVAL.md (namnbytet gjordes i 1.2), APPLE-FEL.md, inskickskoll och likhetskoll. De två kollerna är
-  inte körda efter omritningen.
-- PPO-testet jämför bilder med gammal grafik, så resultatet säger vilket motiv som vinner, inte hur den nya grafiken går.
-- På `ppo-natt/en/iphone65-3.png` ligger väderrutan över mätaren. Ta om den bilden om varianten ska användas.
-- Loggan `assets/logo/logo.png` och `splash.png` är inte omritade. Loggan används inte i spelkoden. Titta på splash i 1.3.
-- Verktyg: `tools/omritning.mjs fore|efter`, `tools/pix/form.py`. `tools/tur.mjs` tar porten från `PORT`.
+- **1.3 bygge 5** är VALID och IN_BETA_TESTING (Carl INSTALLED). Inskickskoll 0 fel, likhet högst 21 %.
+- **Versionen 1.3 finns i ASC** (PREPARE_FOR_SUBMISSION, AFTER_APPROVAL): texter på 15 språk, bygge 5 kopplat, 36 nya
+  App Store-bilder (en, sv), Game Center påslaget. **Inte inskickad.**
+- **Game Center-bilderna** byts med `node app/tools/asc-gamecenter.mjs bytbilder` (kan köras om, minns var den var i
+  `tools/out/gc-bilder.json`). Logg: `tools/out/gc-byt.txt`.
+- **Väntar på beslut:** PPO-testet `db5c8e63` skulle tas ur inskicket `be27afaf`, men Apple svarar 409 «Cannot remove item
+  because of state of reviewSubmission». Bara hela inskicket går att dra tillbaka, och där ligger också köpet
+  isfiskepass. Dra inte tillbaka det utan ett ja.
+- **Eventen** Fjorden och Midvinterlaxen är APPROVED med de gamla bilderna. De nya ligger i `app/store/event/`. De är inte
+  uppladdade, eftersom ett byte på ett godkänt event kan kräva ny granskning.
 
-## Väntar på Apple (två inskick, båda WAITING_FOR_REVIEW sedan 22 dec ~02:50 svensk tid)
-- **Inskick 1, `be27afaf-bd64-46f0-ac26-c3d3397246bc`:**
-  - köpet isfiskepass (iap 6849189396, inAppPurchaseVersion 77652b89, CONSUMABLE, 3.99 USD)
-  - PPO-testet `db5c8e63-2dcf-4011-90b7-ba313790be70` «Skarmbilder: fjorden eller norrskenet» på 1.2
-- **Inskick 2, `8a9e73b2-051d-4a38-995a-2f95bfd95f65`:**
-  - eventet Fjorden öppnar (6847643021): syns och startar 23 dec 08:00Z, slutar 6 jan
-  - eventet Midvinterlaxen (6849160582): syns 25 dec, pågår 1–31 jan
-  - deepLinks `frostline://fjorden` och `frostline://midvinterlax` (commit 635a10b). Bygget av 1.2 har schemat
-    `frostline` i Info.plist, och SceneDelegate tar emot länken. Kollat i WSL `~/xt/Frostline`.
-- **Topplistan frostline.helg** (a4613d49) finns i ASC i läget PREPARE_FOR_SUBMISSION, men är **inte inskickad**.
-  Den väntar eftersom högst 2 inskick får vänta samtidigt (App Store-läget).
+### Ordningen från beslutet
+1. **Ja:** dra tillbaka `be27afaf` (PATCH `canceled: true`). **Nej:** vänta tills Apple är klar med det, och starta inte testet.
+2. `asc-gamecenter.mjs inskick --version 1.3` (prestationerna och topplistan frostline.helg i samma inskick), sedan
+   `asc-app.mjs skicka`. Den tar också med isfiskepass, om köpet inte redan granskas eller är godkänt.
+3. **När 1.3 är godkänd: skapa om PPO-testet** med samma idé och de nya bilderna, och starta det.
+   - Nytt namn i `TEST.namn` i `app/tools/asc-ppo.mjs`, annars hittar verktyget det gamla testet.
+   - Ta om `app/store/ppo-natt/en/iphone65-3.png` först (väderrutan ligger över mätaren).
+   - `asc-ppo.mjs skapa`, `bilder`, `skicka 1.3`. När Apple har godkänt testet: `starta 1.3`.
+   - Framsteg p5 (`--inte-vantar p5`, `--klar p5`) och klart-notis när testet är igång.
+   - Ingen ny App Store-version på 14 dagar efter starten. Skriv in start- och slutdatum här.
 
 ## Nästa steg när tornet väcker sessionen
-1. **Inskick 1 godkänt:**
-   - `node app/tools/asc-ppo.mjs starta 1.2`
-   - `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport frostline-angler --inte-vantar p5`, sedan `--klar p5`
-   - klart-notis med `klart.mjs`
-2. **Något av inskicken klart:**
-   - Skicka topplistan frostline.helg i en egen reviewSubmission: POST `reviewSubmissions` och `reviewSubmissionItems`
-     med `gameCenterLeaderboardVersion` (helgs version, hämtas från `/v2/gameCenterLeaderboards/a4613d49…/versions`),
-     sedan PATCH `submitted: true`.
-   - Använd **inte** `asc-gamecenter.mjs inskick`, eftersom det också lägger till en appversion.
-   - Skriptet som användes för de andra inskicken: `C:\Users\palss\AppData\Local\Temp\claude\s\014359892754\scratchpad\skicka.mjs`
-     (kan vara rensat; mönstret står i `app/tools/asc-event.mjs`, kommandot `skicka`).
+1. Följ «Ordningen från beslutet» ovan. Starta inte det gamla PPO-testet på 1.2.
+2. Topplistan frostline.helg följer med 1.3.
 3. **Avslag:** rätta och skicka in igen. Ändra inte priset på något köp som redan är ute.
 4. **Ingen ny App Store-version** på 14 dagar efter att PPO-testet startat. Ett nytt bygge avbryter testet.
    Självuppdateringar går bra.
