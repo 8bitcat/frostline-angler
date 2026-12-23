@@ -25,7 +25,7 @@ export const fishName = name;
 // ---------- layout (räknas om varje bildruta) ----------
 export function layout() {
   const top = ui.safeT, HZ = top + 112, BOT = ui.H - ui.safeB - 74;   // knappraden har text under de runda knapparna
-  const ax = 50, holeY = HZ + 27;
+  const ax = 54, holeY = HZ + 27;
   const x0 = 80, x1 = ui.W - 16, step = (x1 - x0) / (SLOTS - 1);
   const slots = Array.from({ length: SLOTS }, (_, k) => Math.round(x0 + k * step));
   return { top, HZ, ICE: HZ, EDGE: HZ + 46, WATER: HZ + 58, BOT, ax, holeY, slots };
@@ -84,13 +84,15 @@ export function makeLake(G) {
   let build = null;                                // { t0, from } stugan eller sjöboden byggs
   // isborren i hålet som borras: skaftet sjunker, veven går runt och isflisor sprutar (ritad i kod, ljus uppifrån vänster)
   function auger(ctx, x, y, el, k) {
-    const sink = Math.round(Math.min(1, k) * 6), top = y - 22 + sink, a = el * 9;
-    ctx.fillStyle = '#4a4e5c'; ctx.fillRect(x, top, 2, 22 - sink);          // skaftet (kontur)
-    ctx.fillStyle = '#b8c2d0'; ctx.fillRect(x, top, 1, 22 - sink);          // ljus sida
-    const hx = Math.round(Math.cos(a) * 6), dp = Math.sin(a) > 0;              // veven: armen svänger runt skaftet
-    ctx.fillStyle = '#3a2a24'; ctx.fillRect(Math.min(x + 1, x + 1 + hx), top - 1, Math.abs(hx) + 1, 2);
-    ctx.fillStyle = dp ? '#a83a30' : '#e0604c'; ctx.fillRect(x + 1 + hx - 1, top - 4, 3, 4);   // handtaget
-    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x - 2, top + 3, 6, 2);           // greppet mitt på
+    const sink = Math.round(Math.min(1, k) * 6), top = y - 22 + sink, a = el * 9, R = (c, X, Y, W, H) => { ctx.fillStyle = c; ctx.fillRect(X, Y, W, H); };
+    R('#383a48', x - 1, top, 4, 22 - sink); R('#d4d2ce', x, top, 1, 22 - sink); R('#868890', x + 1, top, 1, 22 - sink);        // skaftet
+    for (let q = y - 1, n = 0; q > top + 9; q--, n++) {                      // spiralen snurrar
+      const p = (n + Math.floor(el * 14)) % 3; R('#383a48', x - 3 + p, q, 6, 1); R(p ? '#aeaeb0' : '#f2f0ea', x - 2 + p, q, 3, 1);
+    }
+    const hx = Math.round(Math.cos(a) * 6), dp = Math.sin(a) > 0, vx = Math.min(x, x + hx);   // veven: armen svänger runt skaftet
+    R('#383a48', vx - 1, top + 3, Math.abs(hx) + 4, 3); R('#d4d2ce', vx, top + 4, Math.abs(hx) + 2, 1);
+    R('#4e1a22', x + hx - 1, top - 1, 4, 5); R(dp ? '#ae3038' : '#d84a40', x + hx, top, 2, 3); R(dp ? '#d84a40' : '#ff9a84', x + hx, top, 1, 1);
+    R('#46281c', x - 4, top - 3, 10, 4); R('#c88c50', x - 3, top - 2, 8, 2); R('#f6d8a4', x - 3, top - 2, 6, 1);                // T-handtaget
     for (let i = 0; i < 4; i++) {                                             // isflisor
       const t = (el * 2.4 + i * 0.25) % 1, dir = i % 2 ? 1 : -1;
       ctx.fillStyle = i % 3 ? '#fff8ec' : '#cfe6f2';
@@ -106,6 +108,7 @@ export function makeLake(G) {
       if (k > 0.75 && (i + Math.floor(el * 20)) % 2) continue;     // tunnas ut på slutet
       ctx.fillStyle = i % 3 ? '#fff8ec' : '#e6d8c0';
       for (let dy = -r; dy <= r; dy++) { const hw = Math.round(Math.sqrt(r * r - dy * dy)); ctx.fillRect(x - hw, y + dy, hw * 2, 1); }
+      ctx.fillStyle = '#cddce6'; for (let dy = r >> 1; dy <= r; dy++) { const hw = Math.round(Math.sqrt(r * r - dy * dy)); ctx.fillRect(x - hw + 2, y + dy, Math.max(0, hw * 2 - 2), 1); }   // skugga nedtill
     }
     if (el < 0.95 && Math.floor(el * 6) !== Math.floor((el - 1 / 60) * 6)) addFx('fx_sparkle', cx - 4 + (Math.floor(el * 6) % 3 - 1) * 12, by - 30);
   }   // övertoning av himlen och norrskenet
@@ -332,7 +335,7 @@ export function makeLake(G) {
       draw(ctx, 'hole', L.ax - 13, L.holeY - 5, Math.floor(time * 3) % 3);
       const ang = spr('angler'), A = assets.anchors?.angler || { tip: [30, 10], feet: [16, 35] };
       const anim = !F ? 'idle' : F.ph === 'fight' && holding.on ? 'reel' : F.ph === 'landed' ? 'cheer' : F.ph === 'lost' ? 'idle' : 'jig';
-      const axp = L.ax - 14 - A.feet[0] - 2, ayp = L.holeY + 4 - A.feet[1];
+      const axp = L.ax - 20 - A.feet[0], ayp = L.holeY + 4 - A.feet[1];
       const afr = drilling && !F ? animFrame('angler', 'reel', time) : animFrame('angler', anim, time);   // vevar med när ett hål borras
       if (save.pet) drawPet(ctx, axp, ayp, A);
       skugga(ctx, axp + A.feet[0] + 1, L.holeY + 4, 10);
@@ -446,9 +449,11 @@ export function makeLake(G) {
       nine(ctx, 'panel_dark', mx, my, 20, mh);
       const ix = mx + 6, iw = 8, iy = my + 6, ih = mh - 12;
       const yOf = (v) => iy + ih - Math.round(ih * Math.min(1, v));
-      ctx.fillStyle = '#1a3462'; ctx.fillRect(ix, iy, iw, ih);
-      ctx.fillStyle = '#86c04a'; ctx.fillRect(ix, yOf(0.78), iw, yOf(0.3) - yOf(0.78));
+      ctx.fillStyle = '#2a5a94'; ctx.fillRect(ix, iy, iw, ih);
+      ctx.fillStyle = '#82be48'; ctx.fillRect(ix, yOf(0.78), iw, yOf(0.3) - yOf(0.78));
+      ctx.fillStyle = '#c2ec7c'; ctx.fillRect(ix, yOf(0.78), iw, 1);
       ctx.fillStyle = '#c23e3a'; ctx.fillRect(ix, iy, iw, yOf(0.9) - iy);
+      ctx.fillStyle = 'rgba(255,248,236,.28)'; ctx.fillRect(ix + 1, iy, 2, ih); ctx.fillStyle = 'rgba(42,28,30,.28)'; ctx.fillRect(ix + iw - 2, iy, 2, ih);   // glasröret: blänk och skugga
       const ny = yOf(F.T); ctx.fillStyle = F.T > 0.85 && Math.floor(time * 10) % 2 ? '#e8604c' : '#fff6cc'; ctx.fillRect(ix - 3, ny - 1, iw + 6, 3);
       ctx.fillStyle = C.ink; ctx.fillRect(ix - 3, ny - 2, iw + 6, 1); ctx.fillRect(ix - 3, ny + 2, iw + 6, 1);
       // avståndet kvar (fisken upp till hålet)
@@ -505,7 +510,8 @@ export function makeLake(G) {
   const VAR = { vatten: '#5ba4c8', vattenM: '#3f7fa8', glimt: '#d8f2f8', blot: '#9cc8dc', jord: '#8a6448', jordM: '#6a4a36', gras: '#a8d65a', grasM: '#67a63e', fagel: '#3e3935' };
   function pol(ctx, x, y, w, h, c, c2) {   // en pöl med rundade hörn och en ljus glimt uppe till vänster
     ctx.fillStyle = c; ctx.fillRect(x + 2, y, w - 4, 1); ctx.fillRect(x, y + 1, w, h - 2); ctx.fillRect(x + 2, y + h - 1, w - 4, 1);
-    ctx.fillStyle = c2; ctx.fillRect(x + 3, y + 1, Math.max(3, w >> 2), 1); ctx.fillRect(x + w - 6, y + h - 2, 2, 1);
+    ctx.fillStyle = '#3f7fa8'; ctx.fillRect(x + 2, y, w - 4, 1); ctx.fillRect(x, y + 1, 1, h - 2);
+    ctx.fillStyle = c2; ctx.fillRect(x + 3, y + 2, Math.max(3, w >> 2), 1); ctx.fillRect(x + w - 6, y + h - 2, 2, 1);
   }
   function varStrand(ctx, L, night) {
     // barfläckar med grästuvor på stranden mellan stugan och kiosken

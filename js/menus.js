@@ -184,7 +184,7 @@ export function makeMenus(G) {
       fish.forEach((f, i) => {
         const cx = p.x + (i % cols) * cw, cy = top + Math.floor(i / cols) * chh - Math.round(sc.y), j = save.journal[f.id], on = jsel === f.i;
         nine(c, on ? 'panel_ice' : 'panel_paper', cx + 1, cy + 1, cw - 2, chh - 2);
-        const s = spr('fish_' + f.id), fx = cx + (cw >> 1) - ((s?.w || 16) >> 1), fy = cy + 14 - ((s?.h || 8) >> 1);
+        const s = spr('fish_' + f.id), fx = cx + (cw >> 1) - ((s?.w || 16) >> 1), fy = cy + 13 - ((s?.h || 8) >> 1) - ((s?.h || 0) > 23 ? 2 : 0);
         if (j) draw(c, 'fish_' + f.id, fx, fy); else silhouette(c, 'fish_' + f.id, fx, fy);
         text(c, fit(j ? fishName(f) : '???', cw - 6, 'small'), cx + (cw >> 1), cy + 25, { font: 'small', align: 'center', color: j ? C.ink : C.grey });
         if (j) for (let k = 0; k < 3; k++) { if (k >= j.s) c.globalAlpha = 0.25; draw(c, 's_star', cx + (cw >> 1) - 13 + k * 9, cy + 32); c.globalAlpha = 1; }
@@ -259,7 +259,7 @@ export function makeMenus(G) {
           if (o.klar) text(c, t('Levererad!'), p.x + p.w - 32, ry + 16, { align: 'center', color: C.green3 });
           else if (v) button(c, p.x + p.w - 60, ry + 10, 56, 20, fmtNum(v), () => { const k = leverera(); if (k) { play('coins'); G.coinFx?.(); say(t('Inga tackar! +{0} mynt', fmtNum(k))); G.st8Once?.('bestallning_klar'); } }, { color: 'green', icon: 'coin', font: 'med' });
           else text(c, t('{0}/{1} i hinken', har, o.arter.length), p.x + p.w - 32, ry + 14, { align: 'center', font: 'small', color: C.blue2 });
-          if (!o.klar) text(c, t('Dubbelt pris +{0}', extra(o.helg)), p.x + p.w - 32, ry + 33, { align: 'center', font: 'small', color: C.terra });
+          if (!o.klar) text(c, t('Dubbelt pris +{0}', extra(o.helg)), p.x + p.w - 4, ry + 32, { align: 'right', font: 'small', color: C.terra });
         } else if (r === 'smoke') {
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
           icon(c, 'smoke', p.x + 4, ry + 4);
@@ -374,11 +374,9 @@ export function makeMenus(G) {
       ui.clip(c, p.x, top, p.w, lh);
       list.forEach((f, i) => {
         const j = save.journal[f.id], cx = p.x + (i % cols) * cw, cy = top + Math.floor(i / cols) * chh - Math.round(sc.y), on = tsel === f.i;
-        c.fillStyle = on ? '#9a6238' : '#7a4a2c'; c.fillRect(cx + 3, cy + 3, cw - 6, chh - 6);   // plankan
-        c.fillStyle = '#b07a48'; c.fillRect(cx + 3, cy + 3, cw - 6, 1);
-        c.fillStyle = '#4a2a1c'; c.fillRect(cx + 3, cy + chh - 4, cw - 6, 1); c.fillRect(cx + cw - 4, cy + 3, 1, chh - 6);
-        c.fillStyle = '#d8cfc0'; c.fillRect(cx + (cw >> 1) - 1, cy + 5, 2, 2);                 // spiken
-        const s = spr('fish_' + f.id), fx = cx + (cw >> 1) - ((s?.w || 16) >> 1), fy = cy + 18 - ((s?.h || 8) >> 1);
+        nine(c, 'panel_dark', cx + 2, cy + 2, cw - 4, chh - 4);                                  // plankan
+        if (on) { c.fillStyle = '#a26c40'; c.fillRect(cx + 6, cy + 6, cw - 12, chh - 12); }
+        const s = spr('fish_' + f.id), fx = cx + (cw >> 1) - ((s?.w || 16) >> 1), fy = cy + 17 - ((s?.h || 8) >> 1) - ((s?.h || 0) > 23 ? 1 : 0);
         draw(c, 'fish_' + f.id, fx, fy);
         text(c, fit(fishName(f), cw - 12, 'small'), cx + (cw >> 1), cy + 28, { font: 'small', align: 'center', color: C.paper });
         text(c, fmtKg(j.g), cx + (cw >> 1), cy + 36, { font: 'small', align: 'center', color: f.rar >= 4 ? C.sun : C.cream2 });
@@ -606,7 +604,7 @@ export function makeMenus(G) {
       const cw = Math.floor((p.w - 8) / EVENT_DAYS);
       for (let i = 0; i < EVENT_DAYS; i++) {
         const bx = p.x + 4 + i * cw, by = p.y + 52, got = save.event.gava[i], today = i === d;
-        nine(c, got ? 'panel_ice' : today ? 'panel_knit' : 'panel_paper', bx, by, cw - 2, 34);
+        nine(c, got ? 'panel_ice' : today ? 'btn_yellow' : 'panel_paper', bx, by, cw - 2, 34);
         icon(c, i === EVENT_DAYS - 1 ? 'coinbag' : 's_coin', bx + (cw >> 1) - 5, by + 4);
         text(c, got ? '✓' : String(EVENT_GIFTS[i]), bx + (cw >> 1) - 1, by + 22, { font: 'small', align: 'center', color: got ? C.green3 : C.ink });
       }

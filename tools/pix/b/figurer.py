@@ -6,7 +6,7 @@ from form import Duk, R, mix
 
 W, H, OY = 38, 44, 4      # OY: allt ritas 4 bildpunkter ner, så att tofsen får plats
 FEET = (16, 43)
-PET = (-10, 44)
+PET = (-6, 44)
 EYE = '#2a1c1e'
 
 

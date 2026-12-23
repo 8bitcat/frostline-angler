@@ -58,14 +58,14 @@ def wood():
         k, p = (y - 1) % 8, (y - 1) // 8 % 2
         for x in range(1, 31):
             if not i[y, x]: continue
-            u = (x - 8) % 16; c = ['#c98e52', '#c2864b'][p]
+            u = (x - 8) % 16; c = ['#ba7f47', '#b37841'][p]
             for r, s, l, t in ADER[p]:
-                if r == k and s <= u < s + l: c = '#b47a42' if t == 'm' else '#d6a066'
-            if k == 0: c = '#e0ae70'
-            if k == 6: c = '#a86e3c'
-            if k == 7: c = '#7a4a2a'
+                if r == k and s <= u < s + l: c = '#a86e3a' if t == 'm' else '#c48a50'
+            if k == 0: c = '#d09a5c'
+            if k == 6: c = '#9a6234'
+            if k == 7: c = '#6e4226'
             d.px(c, (x, y))
-    d.fyll(kant(i, 't'), '#f0c890'); l = kant(i, 'l'); d.fyll(l, '#dca868'); d.fyll(kant(i, 'r') | kant(i, 'b'), '#7a4a2a')
+    d.fyll(kant(i, 't'), '#f0c890'); l = kant(i, 'l'); d.fyll(l, '#dca868'); d.fyll(kant(i, 'r') | kant(i, 'b'), '#6e4226')
     for x, y in ((3, 3), (27, 3), (3, 27), (27, 27)): d.px('#5e3a22', (x, y + 2), (x + 1, y + 2), (x + 2, y + 1)); d.px('#fff0c0', (x, y)); d.px('#d4d2ce', (x + 1, y), (x, y + 1)); d.px('#868890', (x + 1, y + 1))
     return d.bild()
 

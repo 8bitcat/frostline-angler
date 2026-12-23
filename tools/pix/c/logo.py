@@ -385,7 +385,8 @@ def splash(lg):
 def build():
     lg = logo()
     man = {'logo': {'file': save(lg, 'logo/logo.png'), 'w': lg.width, 'h': lg.height, 'frames': 1, 'fps': 1}}
-    ic = scene(128)
+    from marke import scene as ny_scene
+    ic = ny_scene(128)
     i1024 = ic.resize((1024, 1024), Image.NEAREST)
     assert i1024.mode == 'RGB'
     save(i1024, 'logo/icon_1024.png')
