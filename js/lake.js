@@ -292,7 +292,7 @@ export function makeLake(G) {
       ui.hit(8, L.HZ - 58, 76, 60, () => G.menus.show(fjord ? 'bod' : 'cabin'), { sound: 'open' });
       ui.hit(ui.W - 62, L.HZ - 50, 56, 52, () => G.menus.show('kiosk'), { sound: 'open' });
       if (save.bucket.length) dotAt(ctx, ui.W - 16, L.HZ - 44);
-      if (fjord ? !!(nextBod() && save.coins >= nextBod().price) : !!(nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art)) dotAt(ctx, 70, L.HZ - 54);
+      if (fjord ? !!(nextBod() && save.coins >= nextBod().price) : !!(nextCabin() && save.coins >= nextCabin().price && speciesCount() >= nextCabin().art)) dotAt(ctx, 84, L.HZ - 38);
       // snö (inte på våren, då flyger fåglarna i stället)
       const vaar = varNu();
       if (vaar) varStrand(ctx, L, night);

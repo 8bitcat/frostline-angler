@@ -11,8 +11,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa: F401,F403
 from lib import Reg
 
-# n_* = omritningen 2026-12-23. lakemap = sjökorten.
-PARTS = ['n_himmel', 'n_is', 'n_hus', 'lakemap']
+# n_* = omritningen 2026-12-23. n_karta = sjökorten.
+PARTS = ['n_himmel', 'n_is', 'n_hus', 'n_karta']
 
 
 def main():

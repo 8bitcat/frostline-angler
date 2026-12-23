@@ -191,7 +191,7 @@ def botten(z, i):
         for k in range(9):
             x = 96 + k * 11; hh = 40 - abs(k - 3.4) * 5.2
             for q in range(int(hh)):
-                t = q / hh; xx = x + math.sin(t * math.pi * .62) * 9; pxw(im, xx, 100 - q, '#8fa4b0' if t > .3 else '#6a7f90'); pxw(im, xx + 1, 100 - q, '#4a5e72')
+                t = q / hh; xx = x + math.sin(t * math.pi * .62) * 9; pxw(im, xx, 150 - q, '#8fa4b0' if t > .3 else '#6a7f90'); pxw(im, xx + 1, 150 - q, '#4a5e72')
         b.mark(98, 4, ('#5a7488', '#3e5468', '#2e4054', '#243042', '#1c2232'), 11)
         for x in range(82, 200, 6): sten(im, x, b.y(x) + 2, 4, 3.4, ('#c4d0cc', '#8fa4b0', '#5e7486', '#3e5264'), x)
         sten(im, 214, b.y(214) + 6, 17, 13, ('#d4dcd4', '#9cb0b8', '#66808e', '#445a6c'), 5); ell(im, 220, b.y(214) - 5, 3.4, 2.8, '#1c2232'); ell(im, 208, b.y(214) - 3, 2, 2, '#2e4054')
