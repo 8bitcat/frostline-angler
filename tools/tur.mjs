@@ -14,7 +14,8 @@ const SIZES = { iap: { width: 414, height: 736, s: 3 }, iphone: { width: 402, he
 const BUTIK = process.argv.includes('--butik');
 SIZES.iphone69 = { width: 440, height: 956, s: 3 }; SIZES.iphone65 = { width: 414, height: 896, s: 3 }; SIZES.ipadb = { width: 1032, height: 1376, s: 2 };
 const fel = [];
-const srv = await startServer(8985);
+const PORT = +(process.env.PORT || 8985);
+const srv = await startServer(PORT);
 const b = await chromium.launch();
 for (const size of BUTIK ? ['iphone69', 'iphone65', 'ipadb'] : [arg('size') || 'iphone']) await korning(size);
 async function korning(size) {
@@ -23,7 +24,7 @@ const p = await b.newPage({ viewport: { width: SZ.width, height: SZ.height }, de
 p.on('pageerror', (e) => fel.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(1, 4).join('\n')));
 p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) fel.push(m.text()); });
 await p.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204 }));
-await p.goto(`http://localhost:8985/index.html?utannat&lang=${lang}${safe}`, { timeout: 300000 });
+await p.goto(`http://localhost:${PORT}/index.html?utannat&lang=${lang}${safe}`, { timeout: 300000 });
 await p.waitForFunction(() => window.__fa?.lake, null, { timeout: 300000 });
 // mitt i spelet: 22 arter, mynt, hink, saxar, stuga steg 3
 await p.evaluate(async () => {
