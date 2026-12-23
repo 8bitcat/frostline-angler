@@ -49,7 +49,7 @@ def build_chars():
 
 
 def build_fish():
-    import fish
+    import fisk2 as fish
     fish.build(put)
 
 
