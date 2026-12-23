@@ -483,6 +483,7 @@ export default {
     "Rökeriet rymmer fler fiskar": "Rokerij past meer vis",
     "Småsteg": "Kleine stappen",
     "Fler steg när nästa zon öppnar": "Meer stappen bij de volgende zone",
+    "Fler steg: {0}": "Meer stappen: {0}",
     "Dagens gäst: {0} i {1}.": "Gast van de dag: {0}, {1}.",
     "Dagens gäst! Nappar mycket oftare i dag.": "Gast van de dag! Bijt vandaag veel vaker.",
     "Förra månadens pass": "Pas van vorige maand",

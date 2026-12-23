@@ -483,6 +483,7 @@ export default {
     "Rökeriet rymmer fler fiskar": "Savustamoon mahtuu enemmän",
     "Småsteg": "Pienet askeleet",
     "Fler steg när nästa zon öppnar": "Lisää askelia seuraavalla alueella",
+    "Fler steg: {0}": "Lisää askelia: {0}",
     "Dagens gäst: {0} i {1}.": "Päivän vieras: {0}, {1}.",
     "Dagens gäst! Nappar mycket oftare i dag.": "Päivän vieras! Nappaa tänään paljon useammin.",
     "Förra månadens pass": "Viime kuun passi",

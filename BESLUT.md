@@ -379,3 +379,7 @@ is som knakar», «flera ambient-slingor med ljud för livet ute på en isvak/ku
 - **2026-12-24 · balansen, grenen `balans`:** småstegen har 30 nivåer per rad i stället för 27 och priset stiger 15,2 % per
   nivå i stället för 16 %. Varje nivå är alltså billigare än förut i grenen, men det finns fler. Allt upplåst dag 22 i stället
   för dag 20. `krav.mjs`: I BALANS. Passets månadsskifte är orört (`tools/pass-prov.mjs` GODKÄNT).
+- **2026-12-24 · Fjordkortet, grenen `balans`:** den som köpte kortet blev klar dag 27–28 mot dag 22 utan köp. Kortet öppnade alla
+  zoner direkt, och då kom också alla 30 småsteg per rad. Mynten gick till dem i stället för till borr, bete och stuga. Nu räknas
+  en köpt zon till småstegen först när borren och arterna räcker till den (`game.stegTak`), precis som utan köp. Kiosken skriver
+  «Fler steg: Polarborr» i stället för «när nästa zon öppnar». Zonerna öppnas direkt som förut och priset är orört. Klar dag 23.

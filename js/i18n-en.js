@@ -485,6 +485,7 @@ export const EN = {
   "Rökeriet rymmer fler fiskar": "The smokehouse holds more fish",
   "Småsteg": "Small steps",
   "Fler steg när nästa zon öppnar": "More steps when the next zone opens",
+  "Fler steg: {0}": "More steps: {0}",
   "Dagens gäst: {0} i {1}.": "Guest of the day: {0} in {1}.",
   "Dagens gäst! Nappar mycket oftare i dag.": "Guest of the day! Bites much more often today.",
   "Förra månadens pass": "Last month's pass",

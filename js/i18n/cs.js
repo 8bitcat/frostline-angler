@@ -483,6 +483,7 @@ export default {
     "Rökeriet rymmer fler fiskar": "Udírna pojme více ryb",
     "Småsteg": "Malé kroky",
     "Fler steg när nästa zon öppnar": "Další kroky s příští zónou",
+    "Fler steg: {0}": "Další kroky: {0}",
     "Dagens gäst: {0} i {1}.": "Host dne: {0}, {1}.",
     "Dagens gäst! Nappar mycket oftare i dag.": "Host dne! Dnes bere mnohem častěji.",
     "Förra månadens pass": "Pas z minulého měsíce",

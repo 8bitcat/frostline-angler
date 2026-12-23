@@ -483,6 +483,7 @@ export default {
     "Rökeriet rymmer fler fiskar": "Caben más peces en el ahumadero",
     "Småsteg": "Pequeños pasos",
     "Fler steg när nästa zon öppnar": "Más pasos con la próxima zona",
+    "Fler steg: {0}": "Más pasos: {0}",
     "Dagens gäst: {0} i {1}.": "Invitado del día: {0}, {1}.",
     "Dagens gäst! Nappar mycket oftare i dag.": "¡Invitado del día! Hoy pica mucho más.",
     "Förra månadens pass": "Pase del mes pasado",

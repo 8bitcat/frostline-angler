@@ -483,6 +483,7 @@ export default {
     "Rökeriet rymmer fler fiskar": "Tütsühane daha çok alır",
     "Småsteg": "Küçük adımlar",
     "Fler steg när nästa zon öppnar": "Yeni bölgede yeni adımlar",
+    "Fler steg: {0}": "Yeni adımlar: {0}",
     "Dagens gäst: {0} i {1}.": "Günün konuğu: {0}, {1}.",
     "Dagens gäst! Nappar mycket oftare i dag.": "Günün konuğu! Bugün çok daha sık vurur.",
     "Förra månadens pass": "Geçen ayın bileti",

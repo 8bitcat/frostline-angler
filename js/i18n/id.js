@@ -483,6 +483,7 @@ export default {
     "Rökeriet rymmer fler fiskar": "Rumah asap muat lebih banyak",
     "Småsteg": "Langkah kecil",
     "Fler steg när nästa zon öppnar": "Langkah baru di zona berikutnya",
+    "Fler steg: {0}": "Langkah baru: {0}",
     "Dagens gäst: {0} i {1}.": "Tamu hari ini: {0}, {1}.",
     "Dagens gäst! Nappar mycket oftare i dag.": "Tamu hari ini! Jauh lebih sering menyambar.",
     "Förra månadens pass": "Pass bulan lalu",

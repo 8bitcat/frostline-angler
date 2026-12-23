@@ -483,6 +483,7 @@ export default {
     "Rökeriet rymmer fler fiskar": "Røgeriet rummer flere fisk",
     "Småsteg": "Små trin",
     "Fler steg när nästa zon öppnar": "Flere trin, når næste zone åbner",
+    "Fler steg: {0}": "Flere trin: {0}",
     "Dagens gäst: {0} i {1}.": "Dagens gæst: {0} i {1}.",
     "Dagens gäst! Nappar mycket oftare i dag.": "Dagens gæst! Bider meget oftere i dag.",
     "Förra månadens pass": "Sidste måneds pas",

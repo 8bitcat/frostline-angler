@@ -11,7 +11,7 @@ import { FISKAR, FISK } from './fiskar.js';
 import {
   ZONES, ZONE, LAKES, zoneFish, speciesCount, lakeFish, zoneLock, BAITS, DRILLS, REELS, CABIN, nextCabin, buildCabin,
   upgradeInfo, buyUpgrade, sellAll, bucketValue, priceFor, fmtKg, starsFor, smokeStart, smokeReady, smokeValue,
-  smokeCollect, rokMax, smaInfo, SMASTEG, SMAMAX, steg, stegTak, kopSteg, dagensGast, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
+  smokeCollect, rokMax, smaInfo, SMASTEG, SMAMAX, steg, stegTak, stegKrav, kopSteg, dagensGast, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
   BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish, vader, VADER, manadNu, manadNamn, varNu,
 } from './game.js';
 import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
@@ -45,6 +45,9 @@ function bigFish(ctx, f, cx, cy, k, frame = 0) {
   const s = spr('fish_' + f.id); if (!s) return;
   ctx.drawImage(s.img, (frame % s.frames) * s.w, 0, s.w, s.h, Math.round(cx - s.w * k / 2), Math.round(cy - s.h * k / 2), s.w * k, s.h * k);
 }
+// vad som krävs för fler småsteg: nästa zon, eller borren/arterna när zonen redan är öppen med ett köp
+function stegText() { const k = stegKrav(); return !k ? t('Fler steg när nästa zon öppnar') : t('Fler steg: {0}', k.drill ? t(DRILLS[k.drill].name) : t('Hitta {0} arter i journalen ({1} nu).', k.art, speciesCount())); }
+
 export const fishScale = (f) => ({ S: 3, M: 2, L: 2, XL: 2 }[f.stl] || 2);
 
 // 1.2: fångstbilden att dela (apprapporten s6): ett kort i spelets egen pixelstil, 4× förstorat utan utjämning
@@ -246,7 +249,7 @@ export function makeMenus(G) {
       let rubrik = false;
       for (const r of rows) {
         if (!rubrik && r !== 'order') { text(c, t('Uppgraderingar'), p.x + 2, ry + 3, { font: 'small', color: C.paper }); ry += 12; rubrik = true; }
-        if (r === 'sma') { text(c, fit(t('Småsteg') + (smaVantar ? ' · ' + t('Fler steg när nästa zon öppnar') : ''), p.w - 4, 'small'), p.x + 2, ry + 3, { font: 'small', color: C.paper }); ry += 14; continue; }
+        if (r === 'sma') { text(c, fit(t('Småsteg') + (smaVantar ? ' · ' + stegText() : ''), p.w - 4, 'small'), p.x + 2, ry + 3, { font: 'small', color: C.paper }); ry += 14; continue; }
         if (r === 'order') {
           const o = ord, idx = matcha(o), har = idx.filter((k) => k >= 0).length, v = betalning(o, idx);
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);

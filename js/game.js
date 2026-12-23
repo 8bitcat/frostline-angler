@@ -32,7 +32,10 @@ export const speciesCount = (list = FISKAR) => list.filter((f) => save.journal[f
 // varför en zon är låst → null om den är öppen, annars { drill } / { art }
 export function zoneLock(id) {
   const z = ZONE[id];
-  if (z.kop && owns(z.kop)) return null;
+  return z.kop && owns(z.kop) ? null : zonKrav(z);
+}
+// kraven utan köp: det spelaren har nått själv med borren och journalen
+function zonKrav(z) {
   const g = save.gammal && z.fore, drill = g ? Math.min(z.drill, g[0]) : z.drill, art = g ? Math.min(z.art, g[1]) : z.art;
   if (drillLevel() < drill) return { drill };
   if (speciesCount() < art) return { art };
@@ -96,7 +99,11 @@ export const SMASTEG = [
 export const SMAMAX = 30, SMAFART = 1.152;
 export const steg = (k) => save.steg?.[k] | 0;
 const STEGTAK = [0, 0, 0, 6, 9, 10, 11, 16, 21, SMAMAX];       // högsta steget när 1, 2 … 9 zoner är öppna: inga i början (de stora första köpen ska inte dröja), få före fjorden
-export const stegTak = () => STEGTAK[ZONES.filter((z) => zoneOpen(z.id)).length];
+// Zoner som öppnats med ett köp räknas först när borren och arterna räcker till dem. Annars kommer alla steg på en gång, och den som
+// köpt Fjordkortet lägger mynten på små steg i stället för borr, bete och stuga och blir klar fem dagar senare än utan köpet.
+export const stegTak = () => STEGTAK[ZONES.filter((z) => !zonKrav(z)).length];
+// kravet för fler steg när nästa zon redan är öppen med ett köp ({ drill } / { art }), annars null: då räcker det att öppna nästa zon
+export const stegKrav = () => { const z = ZONES.find(zonKrav); return z && zoneOpen(z.id) ? zonKrav(z) : null; };
 export const stegPris = (s, n = steg(s.k)) => Math.round(s.bas * SMAFART ** n / 5) * 5;
 // raderna som går att köpa nu: { k: 'steg:<id>', … }
 export const smaInfo = () => SMASTEG.filter((s) => s.ok() && steg(s.k) < stegTak()).map((s) => ({ ...s, k: 'steg:' + s.k, n: steg(s.k) + 1, nu: steg(s.k) * s.del, sen: (steg(s.k) + 1) * s.del, price: stegPris(s) }));
