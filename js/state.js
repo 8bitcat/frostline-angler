@@ -4,6 +4,7 @@
 const KEY = 'frostline.save';
 export const fresh = () => ({
   v: 1,
+  bal: 1,            // balansrundan (23 dec): nya zonkrav. En sparning utan bal får gammal: 1 och det lägsta av gamla och nya krav
   coins: 40,
   zone: 'z1',
   drill: 0,          // 0 handborr, 1 järnborr, 2 stålborr, 3 polarborr, 4 isbrytarborr
@@ -35,7 +36,7 @@ export const fresh = () => ({
   nytt: {},          // «Nytt»-märken som spelaren har sett (karta, fjord, garderob, butik)
   event: null,       // { start, dagar: { dn: 1 } } händelsen «Fjorden öppnar»
 });
-function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
+function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...(s.bal ? {} : { gammal: 1 }), ...s } : fresh(); } catch { return fresh(); } }
 export const save = read();
 export const isNew = !localStorage.getItem?.(KEY);
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full eller privat */ } }

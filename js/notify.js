@@ -1,6 +1,6 @@
 // Notiserna (grundreglerna: notiser som får folk att komma tillbaka + push från vår egen server).
 // - Lokala notiser schemaläggs när appen går i bakgrunden: saxarna har fångat fullt («tre fiskar väntar på isen»),
-//   norrskenet tänds i kväll, den rökta fisken är klar, en räddningsnotis på kvällen om streaken håller på att gå ut,
+//   norrskenet tänds i kväll, den rökta fisken är klar,
 //   «kom tillbaka» nästa dag vid den tid spelaren brukar spela och efter tre och sju dagar.
 //   Texterna roteras (12 varianter) så att samma inte kommer två gånger i rad.
 // - Pushkoden skickas till frostline.8bitcat.io (server/), som skickar vänpush («X drog just upp en 4,2 kg gädda»)
@@ -9,7 +9,6 @@
 // ruta före Apples, och efter 14 dagar utan appen kommer inget mer lokalt.
 // Läget sparas för sig (frostline.notis), så att «Börja om» inte frågar om lov igen.
 import { t } from './i18n.js';
-import { streakNow, giftReady } from './gavor.js';
 import { save } from './state.js';
 import { fullAt, waiting, nextAurora, linesOut } from './game.js';
 import { hello } from './vanner.js';
@@ -58,10 +57,8 @@ function usualHour() {
 
 // alla notiser som borde ligga i kö just nu: [{ id, t, body }]
 export function plan(now = Date.now()) {
-  const out = [], n = streakNow(now), todayTaken = !giftReady(now);
+  const out = [];
   const pick = (k) => t(DAILY_TEXTS[(N.rot + k) % DAILY_TEXTS.length]);
-  // i dag: streaken går ut i kväll (bara om dagens gåva inte är tagen och streaken är värd att rädda)
-  if (!todayTaken && n >= 2 && new Date(now).getHours() < 19) out.push({ id: IDS.streak, prio: 1, t: at(0, 19, 30), body: t('Din streak på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n), open: 'gava' });
   // saxarna: när isboxen är full
   const fa = linesOut() ? fullAt(now) : null;
   if (fa && fa > now + 30 * 60000) out.push({ id: IDS.full, prio: 0, t: fa, body: t('Saxarna har fått napp – {0} fiskar väntar på isen.', waiting(fa).n), open: 'saxar' });
@@ -71,7 +68,6 @@ export function plan(now = Date.now()) {
   // rökeriet
   if (save.smoker && save.smoker.klar > now) out.push({ id: IDS.smoke, prio: 2, t: save.smoker.klar + 60000, body: t('Den rökta fisken är klar i kiosken.'), open: 'rok' });
   out.push({ id: IDS.tomorrow, prio: 2, t: at(1, usualHour()), body: pick(0), open: 'dagens' });
-  if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 1, t: at(1, 19, 30), body: t('Din streak på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n), open: 'gava' });
   out.push({ id: IDS.back3, prio: 3, t: at(3, 17), body: pick(1), open: 'dagens' });
   out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Inga undrar var du är. Morfars stuga och en gåva väntar.'), open: 'gava' });
   for (const x of out) { x.t = allowed(x.t); x.title = 'Frostline Angler'; }

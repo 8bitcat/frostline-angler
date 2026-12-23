@@ -10,7 +10,7 @@ import { save, persist, isNew } from './state.js';
 import { FISKAR } from './fiskar.js';
 import {
   addCatch, newSpeciesBonus, collectLines, waiting, ZONES, zoneOpen, ZONE, speciesCount, lakeFish, dayNo, fmtKg,
-  auroraNow, starsFor, HOUR, CABIN, BOD, samlingarNya, claimSamling, HATS, PETS, vader, VADER, manadensFisk, manadNamn, varNu,
+  auroraNow, starsFor, CABIN, upgradeInfo, nextCabin, nextBod, BOD, samlingarNya, claimSamling, HATS, PETS, vader, VADER, manadensFisk, manadNamn, varNu,
 } from './game.js';
 import { eventInit, eventCatch } from './handelse.js';
 import { GC, gcLogin, gcScore, gcAchieve } from './gamecenter.js';
@@ -35,6 +35,7 @@ import { stat, newlyReached, presInit } from './prestationer.js';
 import { questEvent } from './game.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
+if (save.gammal) window.balans8 = null;   // den som spelade före balansrundan har ingen speltid att räkna från, så händelserna skulle bli fel
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -69,7 +70,6 @@ function resize() {
 setInterval(() => { const [a, b] = safe(); if (a + '/' + b !== lastSafe) resize(); }, 500);
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
-const STARTER_TIME = 72 * HOUR;
 const G = {
   scene: null, menus: null, sceneName: null, moreIcons: {},
   st8,
@@ -113,17 +113,26 @@ const G = {
     if (r.f && iBestallning(r.f)) lake.say?.(t('Inga vill ha {0} i dag! Lämna den i kiosken.', fishName(r.f)), 3.5);
     else if (r.passSteg) lake.say?.(t('Isfiskepasset: nytt steg! Tryck här för att hämta.'), 3.5, () => G.menus.show('pass'));
     // en gång: efter en stor fångst, när spelaren är som gladast, visas Startpaketet (om det gäller) eller Mynthinken
+    // (startpaketet först, sedan ett köp för alltid, sist mynt)
     if (stor && save.sessions >= 2 && !save.offered.storfangst) {
-      save.offered.storfangst = 1; persist();
-      const k = G.starterActive() ? 'polarnatt' : 'mynthink';
-      G.st8Once('erbjudande_stor_fangst');
-      G.menus.reward(k === 'polarnatt'
+      const k = !G.startVisat() ? 'polarnatt' : !owns('guldrulle') ? 'guldrulle' : 'mynthink';
+      if (G.saljruta(k === 'polarnatt'
         ? { icon: 'polar', title: t('Vilken fångst!'), text: t('Startpaketet ger dig Järnborren, en extra sax och 500 mynt.'), go: () => G.menus.show('shop', 'polarnatt'), sell: 'polarnatt' }
-        : { icon: 'coinbag', title: t('Vilken fångst!'), text: t('Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.'), go: () => G.menus.show('shop', 'mynthink'), sell: 'mynthink' });
-      return;                                            // ingen ny kamp bakom rutan
+        : k === 'guldrulle' ? { icon: 'iap_guldrulle', title: t('Vilken fångst!'), text: t('All fisk säljs för dubbelt i kiosken, för alltid'), go: () => G.menus.show('shop', 'guldrulle'), sell: 'guldrulle' }
+        : { icon: 'coinbag', title: t('Vilken fångst!'), text: t('Mynthinken ger 2 000 mynt till bättre borr, bete och stugan.'), go: () => G.menus.show('shop', 'mynthink'), sell: 'mynthink' })) {
+        save.offered.storfangst = 1; if (k === 'polarnatt') save.offered.starterAt = Date.now(); persist();
+        G.st8Once('erbjudande_stor_fangst');
+        return;                                          // ingen ny kamp bakom rutan
+      }
     }
     if (again) lake.startFishing();
   },
+  // spelet visar högst en säljruta per spelpass, och startpaketet alltid först → true om rutan visades
+  saljruta(r) {
+    if (save.offered.pass === save.sessions || (r.sell !== 'polarnatt' && !G.startVisat())) return false;
+    save.offered.pass = save.sessions; persist(); G.menus.reward(r); return true;
+  },
+  startVisat: () => owns('polarnatt') || !!save.offered.starterAt,
   // saxarnas fångst
   collect() {
     const w = waiting(); if (!w.n) return;
@@ -141,7 +150,7 @@ const G = {
       G.menus.show('collect', list);
       if (list.some((x) => x.ny)) play('newfish', { delay: 0.4 });
       // Vedkaminen erbjuds när fångsten har stått still vid taket
-      if (w.full && !owns('vedkamin') && !save.offered.vedkamin && save.sessions >= 2) { save.offered.vedkamin = 1; persist(); G.menus.reward({ icon: 'wood', title: t('Isboxen blev full'), text: t('Med Vedkaminen får saxarna fånga dubbelt så mycket medan du är borta.'), go: () => G.menus.show('shop', 'vedkamin'), sell: 'vedkamin' }); }
+      if (w.full && !owns('vedkamin') && !save.offered.vedkamin && save.sessions >= 2 && G.saljruta({ icon: 'wood', title: t('Isboxen blev full'), text: t('Med Vedkaminen får saxarna fånga dubbelt så mycket medan du är borta.'), go: () => G.menus.show('shop', 'vedkamin'), sell: 'vedkamin' })) { save.offered.vedkamin = 1; persist(); }
       G.checkUnlocks();
     };
     if (dur > 0) setTimeout(visa, dur * 1000 + 150); else visa();
@@ -161,9 +170,12 @@ const G = {
     }
     // 1.1: Ishavsfjorden lockar när Djupsjön är nästan full, och fjordpaketet när Djupsjön är nådd
     const nD = speciesCount(lakeFish('d')), totD = lakeFish('d').length;
-    if (nD >= Math.ceil(totD * 0.6) && !owns('fjordkort') && !zoneOpen('z7') && !save.offered.fjordkort) { save.offered.fjordkort = 1; persist(); G.menus.reward({ icon: 'iap_fjord', title: t('Ishavsfjorden lockar'), text: t('Sjökortet öppnar Ishavsfjorden direkt: 20 nya arter i havsisen.'), go: () => G.menus.show('shop', 'fjordkort'), sell: 'fjordkort' }); }
+    if (nD >= Math.ceil(totD * 0.6) && !owns('fjordkort') && !zoneOpen('z7') && !save.offered.fjordkort && G.saljruta({ icon: 'iap_fjord', title: t('Ishavsfjorden lockar'), text: t('Sjökortet öppnar Ishavsfjorden direkt: 20 nya arter i havsisen.'), go: () => G.menus.show('shop', 'fjordkort'), sell: 'fjordkort' })) { save.offered.fjordkort = 1; persist(); }
     if (zoneOpen('z5') && !owns('fjordpaket') && !save.offered.fjordAt && save.sessions >= 3) { save.offered.fjordAt = Date.now(); persist(); G.st8Once('fjordpaket_visat'); }
-    if (nN >= Math.ceil(tot * 0.75) && !owns('djupsjon') && !zoneOpen('z5') && !save.offered.djupsjon) { save.offered.djupsjon = 1; persist(); G.menus.reward({ icon: 'chart', title: t('Djupsjön lockar'), text: t('Norrsjöns journal är nästan full. Sjökortet öppnar Djupsjön direkt.'), go: () => G.menus.show('shop', 'djupsjon'), sell: 'djupsjon' }); }
+    if (nN >= Math.ceil(tot * 0.75) && !owns('djupsjon') && !zoneOpen('z5') && !save.offered.djupsjon && G.saljruta({ icon: 'chart', title: t('Djupsjön lockar'), text: t('Norrsjöns journal är nästan full. Sjökortet öppnar Djupsjön direkt.'), go: () => G.menus.show('shop', 'djupsjon'), sell: 'djupsjon' })) { save.offered.djupsjon = 1; persist(); }
+    // balansagentens händelser: öppna zoner, och när inget finns kvar att köpa
+    window.balans8?.niva(ZONES.filter((z) => zoneOpen(z.id)).length);
+    if (!upgradeInfo().length && !nextCabin() && !nextBod()) window.balans8?.ingetAttKopa();
   },
   onBought(k) {
     if (k === 'isfiskepass') G.menus.reward({ icon: 'iap_isfiskepass', title: t('Tack!'), text: t('Passets rad är öppen den här månaden. Hämta det du redan har nått.'), go: () => G.menus.show('pass') });
@@ -188,9 +200,8 @@ const G = {
     G.menus.reward({ icon: 'boathouse', title: t('Sjöboden växer'), text: t('Nytt vid fjorden: {0}.', t(BOD[save.bod].name)) });
     happyMoment('stuga', save.days.length);
   },
-  // Fjordpaketet: i kiosken i 72 timmar när Djupsjön är nådd
-  fjordOfferEnds: () => (save.offered.fjordAt || 0) + STARTER_TIME,
-  fjordOfferActive: () => !owns('fjordpaket') && !!save.offered.fjordAt && Date.now() < G.fjordOfferEnds(),
+  // Fjordpaketet: i kiosken från det att Djupsjön är nådd (ingen nedräkning, det ligger alltid kvar i butiken)
+  fjordOfferActive: () => !owns('fjordpaket') && !!save.offered.fjordAt,
   onUpgrade(k) { if (k === 'drill') G.checkUnlocks(); if (k === 'line') G.st8Once('forsta_sax_kopt'); },
   onCabin() {
     G.st8Once('stuga_' + save.cabin);
@@ -204,14 +215,13 @@ const G = {
     G.menus.reward({ icon: 'home', title: t('Stugan växer'), text: t('Nytt i stugan: {0}.', t(CABIN[save.cabin].name)) });
     happyMoment('stuga', save.days.length);
   },
-  // Startpaketet Polarnatt: tidigast i tredje sessionen, i kiosken, i 72 timmar
-  starterEnds: () => (save.offered.starterAt || 0) + STARTER_TIME,
-  starterActive: () => !owns('polarnatt') && !!save.offered.starterAt && Date.now() < G.starterEnds(),
+  // Startpaketet Polarnatt: tidigast i andra sessionen, i kiosken tills det är köpt (ingen nedräkning)
+  starterActive: () => !owns('polarnatt') && !!save.offered.starterAt,
   checkStarter() {
-    if (owns('polarnatt') || save.offered.starterAt || save.sessions < 3) return;
+    if (owns('polarnatt') || save.offered.starterAt || save.sessions < 2) return;
+    if (!G.saljruta({ icon: 'polar', title: t('Startpaket Polarnatt'), text: t('Järnborr, en extra sax och 500 mynt'), go: () => G.menus.show('shop', 'polarnatt'), sell: 'polarnatt' })) return;
     save.offered.starterAt = Date.now(); persist();
     G.st8Once('startpaket_visat');
-    G.menus.reward({ icon: 'polar', title: t('Startpaket Polarnatt'), text: t('Järnborr, en extra sax och 500 mynt. Finns i kiosken i 72 timmar.'), go: () => G.menus.show('shop', 'polarnatt'), sell: 'polarnatt' });
   },
   // mynt flyger från fingret (eller (x, y)) till myntrutan uppe till vänster, som räknar upp och studsar
   coinFx(x, y, n = 8) {
@@ -303,6 +313,7 @@ let fightRef = null, fightMax = 0;
 presInit();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  window.balans8?.tick(dt);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#1c1a30'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(S, 0, 0, S, OX, 0);

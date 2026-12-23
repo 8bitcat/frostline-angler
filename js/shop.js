@@ -3,6 +3,7 @@
 // Engångsköpen går att återställa; kassapåsarna är förbrukningsköp och bokförs per transaktions-id, så att samma
 // köp aldrig ger kassa två gånger. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
 import { kop, persistKop, grantProduct, PRODUCTS } from './kop.js';
+import { LANG } from './i18n.js';
 
 const PFX = 'io.eightbitcat.frostlineangler.';
 const consumable = (k) => !PRODUCTS[k]?.once;
@@ -10,9 +11,16 @@ const TEST = (() => { try { return new URLSearchParams(location.search).has('tes
 const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
 export const canBuy = () => !!plug() || TEST;
 const prices = {};
+let hink = null;                                         // Mynthinkens pris som tal och valutan, från App Store
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 export const priceText = (k) => prices[k] || '';      // Apples pris i spelarens valuta; tomt tills StoreKit svarat (aldrig ett hårdkodat pris)
+
+// vad mynten är värda i pengar, räknat på Mynthinken («≈ 4,00 kr»). Tomt när App Store inte har gett något pris.
+export function moneyFor(coins) {
+  const h = hink || (TEST ? { n: 1.99, cur: 'USD' } : null); if (!h || !(coins > 0)) return '';
+  try { return '≈ ' + new Intl.NumberFormat(LANG, { style: 'currency', currency: h.cur }).format(coins / PRODUCTS.mynthink.coins * h.n); } catch { return ''; }
+}
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');
@@ -66,7 +74,7 @@ export function startShop(onBought) {
   if (!NP) return;
   try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k && !kopPagar) { st8('kop'); st8('kop_' + k); onBought?.(k); } /* pågår buy() visar knappen själv tacket, annars blir det två rutor */ }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
-    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; } onBought?.(null); })
+    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; if (k === 'mynthink' && Number(pr.price) > 0 && pr.currencyCode) hink = { n: Number(pr.price), cur: String(pr.currencyCode) }; } onBought?.(null); })
     .catch(() => {});
   setTimeout(() => { restore(true).then((n) => { if (n > 0) onBought?.(null); }).catch(() => {}); }, 3000);
 }

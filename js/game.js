@@ -10,16 +10,18 @@ export const MIN = 60000, HOUR = 3600000, DAY = 864e5;
 
 // ---------- zonerna ----------
 // krav: art = antal arter i journalen, drill = borr som krävs, kop = köpet som öppnar zonen direkt
+// fore = kraven före balansrundan [borr, arter]. Den som redan spelade får det lägsta av båda, så att inget öppnat låses.
+// Arterna räcker alltid utan nattfiskar och norrsken: 35, 42, 46, 54 och 60 går att nå på dagen före z5, z6, z7, z8 och z9.
 export const ZONES = [
   { id: 'z1', lake: 'n', name: 'Grundet', drill: 0, art: 0 },
   { id: 'z2', lake: 'n', name: 'Vassen', drill: 0, art: 5 },
   { id: 'z3', lake: 'n', name: 'Djupet', drill: 1, art: 10 },
   { id: 'z4', lake: 'n', name: 'Silverviken', drill: 2, art: 18 },
-  { id: 'z5', lake: 'd', name: 'Kallkällan', drill: 3, art: 26, kop: 'djupsjon' },
-  { id: 'z6', lake: 'd', name: 'Avgrunden', drill: 3, art: 30, kop: 'djupsjon' },
+  { id: 'z5', lake: 'd', name: 'Kallkällan', drill: 2, art: 32, fore: [3, 26], kop: 'djupsjon' },
+  { id: 'z6', lake: 'd', name: 'Avgrunden', drill: 2, art: 38, fore: [3, 30], kop: 'djupsjon' },
   // 1.1: Ishavsfjorden
-  { id: 'z7', lake: 'f', name: 'Fjordmynningen', drill: 3, art: 38, kop: 'fjordkort' },
-  { id: 'z8', lake: 'f', name: 'Tångskogen', drill: 3, art: 46, kop: 'fjordkort' },
+  { id: 'z7', lake: 'f', name: 'Fjordmynningen', drill: 3, art: 43, fore: [3, 38], kop: 'fjordkort' },
+  { id: 'z8', lake: 'f', name: 'Tångskogen', drill: 3, art: 50, fore: [3, 46], kop: 'fjordkort' },
   { id: 'z9', lake: 'f', name: 'Ishavsdjupet', drill: 4, art: 54, kop: 'fjordkort' },
 ];
 export const ZONE = Object.fromEntries(ZONES.map((z) => [z.id, z]));
@@ -31,8 +33,9 @@ export const speciesCount = (list = FISKAR) => list.filter((f) => save.journal[f
 export function zoneLock(id) {
   const z = ZONE[id];
   if (z.kop && owns(z.kop)) return null;
-  if (drillLevel() < z.drill) return { drill: z.drill };
-  if (speciesCount() < z.art) return { art: z.art };
+  const g = save.gammal && z.fore, drill = g ? Math.min(z.drill, g[0]) : z.drill, art = g ? Math.min(z.art, g[1]) : z.art;
+  if (drillLevel() < drill) return { drill };
+  if (speciesCount() < art) return { art };
   return null;
 }
 export const zoneOpen = (id) => !zoneLock(id);
@@ -44,7 +47,7 @@ export const DRILLS = [
   { name: 'Järnborr', icon: 'drill_iron', price: 400, secs: 1.6 },
   { name: 'Stålborr', icon: 'drill_steel', price: 2400, secs: 1.1 },
   { name: 'Polarborr', icon: 'drill_polar', price: 8000, secs: 0.7 },
-  { name: 'Isbrytarborr', icon: 'drill_ice', price: 20000, secs: 0.5 },
+  { name: 'Isbrytarborr', icon: 'drill_ice', price: 12000, secs: 0.5 },
 ];
 export const BAITS = [null,
   { name: 'Mask', icon: 'bait_mask', price: 0 },
@@ -60,7 +63,7 @@ export const REELS = [
   { name: 'Guldrulle', icon: 'reel_3', price: 3000 },
 ];
 export const LINE_PRICES = [0, 0, 0, 120, 450, 1400];          // sax nr 3, 4, 5 (de två första finns från start)
-export const BOXES = [{ cap: 12, price: 0 }, { cap: 20, price: 350 }, { cap: 32, price: 1600 }];
+export const BOXES = [{ cap: 12, price: 0 }, { cap: 30, price: 350 }, { cap: 60, price: 1600 }];
 export const MAX_LINES = 5;
 export const linesOwned = () => save.lines + (owns('polarnatt') ? 1 : 0) + (save.bod >= 2 ? 1 : 0);
 export const lineCap = () => BOXES[save.box].cap * (owns('vedkamin') ? 2 : 1);
@@ -230,7 +233,9 @@ export function fullAt(now = Date.now()) {
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (waiting(m).full) hi = m; else lo = m; }
   return hi > now + 13 * DAY ? null : Math.ceil(hi);
 }
-export function setLine(z, k, now = Date.now()) { const h = holes(z); if (h[k] !== 1 || linesFree() <= 0) return false; h[k] = { t: now }; persist(); return true; }
+// de två första saxarna får napp efter en och tio minuter, så att spelaren ser hur de fungerar redan i första passet
+function saxStart(now) { const n = save.saxN | 0; if (n > 1) return now; save.saxN = n + 1; return now - linePeriod() + [1, 10][n] * MIN; }
+export function setLine(z, k, now = Date.now()) { const h = holes(z); if (h[k] !== 1 || linesFree() <= 0) return false; h[k] = { t: saxStart(now) }; persist(); return true; }
 export function drillHole(z, k) { const h = holes(z); if (h[k]) return false; h[k] = 1; questEvent('borra', 1); persist(); return true; }
 export function removeLine(z, k) { const h = holes(z); if (!h[k] || typeof h[k] !== 'object') return false; h[k] = 1; persist(); return true; }
 // tar in allt saxarna fångat → [{ f, g, ny, … }]
@@ -248,7 +253,7 @@ export function collectLines(now = Date.now(), rnd = Math.random) {
       out.push({ f, g, ...addCatch(f, g) });
     }
     left -= n;
-    save.holes[l.z][l.k] = { t: now };
+    save.holes[l.z][l.k] = { t: w.full ? now : Math.min(now, save.holes[l.z][l.k].t + l.n * linePeriod()) };   // påbörjad väntan går inte förlorad
   }
   questEvent('saxar', 1);
   persist();
