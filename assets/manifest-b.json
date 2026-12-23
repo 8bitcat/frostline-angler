@@ -2,33 +2,33 @@
  "sprites": {
   "angler": {
    "file": "chars/angler.png",
-   "w": 32,
-   "h": 36,
-   "frames": 20,
+   "w": 38,
+   "h": 44,
+   "frames": 24,
    "fps": 3,
    "anims": {
     "idle": [
      0,
-     4,
+     8,
      3
     ],
     "jig": [
-     4,
+     8,
      4,
      6
     ],
     "reel": [
-     8,
+     12,
      4,
      10
     ],
     "cheer": [
-     12,
+     16,
      4,
      6
     ],
     "drill": [
-     16,
+     20,
      4,
      10
     ]
@@ -36,33 +36,33 @@
   },
   "angler_hat_blue": {
    "file": "chars/angler_hat_blue.png",
-   "w": 32,
-   "h": 36,
-   "frames": 20,
+   "w": 38,
+   "h": 44,
+   "frames": 24,
    "fps": 3,
    "anims": {
     "idle": [
      0,
-     4,
+     8,
      3
     ],
     "jig": [
-     4,
+     8,
      4,
      6
     ],
     "reel": [
-     8,
+     12,
      4,
      10
     ],
     "cheer": [
-     12,
+     16,
      4,
      6
     ],
     "drill": [
-     16,
+     20,
      4,
      10
     ]
@@ -70,33 +70,33 @@
   },
   "angler_hat_deep": {
    "file": "chars/angler_hat_deep.png",
-   "w": 32,
-   "h": 36,
-   "frames": 20,
+   "w": 38,
+   "h": 44,
+   "frames": 24,
    "fps": 3,
    "anims": {
     "idle": [
      0,
-     4,
+     8,
      3
     ],
     "jig": [
-     4,
+     8,
      4,
      6
     ],
     "reel": [
-     8,
+     12,
      4,
      10
     ],
     "cheer": [
-     12,
+     16,
      4,
      6
     ],
     "drill": [
-     16,
+     20,
      4,
      10
     ]
@@ -104,33 +104,33 @@
   },
   "angler_hat_fur": {
    "file": "chars/angler_hat_fur.png",
-   "w": 32,
-   "h": 36,
-   "frames": 20,
+   "w": 38,
+   "h": 44,
+   "frames": 24,
    "fps": 3,
    "anims": {
     "idle": [
      0,
-     4,
+     8,
      3
     ],
     "jig": [
-     4,
+     8,
      4,
      6
     ],
     "reel": [
-     8,
+     12,
      4,
      10
     ],
     "cheer": [
-     12,
+     16,
      4,
      6
     ],
     "drill": [
-     16,
+     20,
      4,
      10
     ]
@@ -138,33 +138,33 @@
   },
   "angler_hat_gold": {
    "file": "chars/angler_hat_gold.png",
-   "w": 32,
-   "h": 36,
-   "frames": 20,
+   "w": 38,
+   "h": 44,
+   "frames": 24,
    "fps": 3,
    "anims": {
     "idle": [
      0,
-     4,
+     8,
      3
     ],
     "jig": [
-     4,
+     8,
      4,
      6
     ],
     "reel": [
-     8,
+     12,
      4,
      10
     ],
     "cheer": [
-     12,
+     16,
      4,
      6
     ],
     "drill": [
-     16,
+     20,
      4,
      10
     ]
@@ -172,33 +172,33 @@
   },
   "angler_hat_light": {
    "file": "chars/angler_hat_light.png",
-   "w": 32,
-   "h": 36,
-   "frames": 20,
+   "w": 38,
+   "h": 44,
+   "frames": 24,
    "fps": 3,
    "anims": {
     "idle": [
      0,
-     4,
+     8,
      3
     ],
     "jig": [
-     4,
+     8,
      4,
      6
     ],
     "reel": [
-     8,
+     12,
      4,
      10
     ],
     "cheer": [
-     12,
+     16,
      4,
      6
     ],
     "drill": [
-     16,
+     20,
      4,
      10
     ]
@@ -206,33 +206,33 @@
   },
   "angler_hat_pass": {
    "file": "chars/angler_hat_pass.png",
-   "w": 32,
-   "h": 36,
-   "frames": 20,
+   "w": 38,
+   "h": 44,
+   "frames": 24,
    "fps": 3,
    "anims": {
     "idle": [
      0,
-     4,
+     8,
      3
     ],
     "jig": [
-     4,
+     8,
      4,
      6
     ],
     "reel": [
-     8,
+     12,
      4,
      10
     ],
     "cheer": [
-     12,
+     16,
      4,
      6
     ],
     "drill": [
-     16,
+     20,
      4,
      10
     ]
@@ -1017,31 +1017,31 @@
   },
   "pet_cat": {
    "file": "chars/pet_cat.png",
-   "w": 16,
-   "h": 15,
-   "frames": 2,
-   "fps": 2
+   "w": 22,
+   "h": 20,
+   "frames": 4,
+   "fps": 3
   },
   "pet_dog": {
    "file": "chars/pet_dog.png",
-   "w": 20,
-   "h": 20,
-   "frames": 2,
-   "fps": 2
+   "w": 24,
+   "h": 24,
+   "frames": 4,
+   "fps": 3
   },
   "pet_fox": {
    "file": "chars/pet_fox.png",
-   "w": 16,
-   "h": 15,
-   "frames": 2,
-   "fps": 2
+   "w": 22,
+   "h": 20,
+   "frames": 4,
+   "fps": 3
   },
   "pet_seal": {
    "file": "chars/pet_seal.png",
-   "w": 20,
-   "h": 12,
-   "frames": 2,
-   "fps": 2
+   "w": 27,
+   "h": 17,
+   "frames": 4,
+   "fps": 3
   },
   "reel_1": {
    "file": "items/reel_1.png",
@@ -1103,98 +1103,16 @@
  "anchors": {
   "angler": {
    "tip": [
-    30,
-    30
+    33,
+    27
    ],
    "feet": [
-    14,
-    35
-   ],
-   "hat": [
-    [
-     6,
-     7
-    ],
-    [
-     6,
-     7
-    ],
-    [
-     6,
-     8
-    ],
-    [
-     6,
-     8
-    ],
-    [
-     6,
-     7
-    ],
-    [
-     6,
-     7
-    ],
-    [
-     6,
-     7
-    ],
-    [
-     6,
-     7
-    ],
-    [
-     6,
-     7
-    ],
-    [
-     6,
-     7
-    ],
-    [
-     6,
-     8
-    ],
-    [
-     6,
-     8
-    ],
-    [
-     8,
-     4
-    ],
-    [
-     8,
-     5
-    ],
-    [
-     8,
-     4
-    ],
-    [
-     8,
-     5
-    ],
-    [
-     9,
-     4
-    ],
-    [
-     9,
-     5
-    ],
-    [
-     9,
-     4
-    ],
-    [
-     9,
-     5
-    ]
+    16,
+    43
    ],
    "pet": [
-    -7,
-    36
+    -10,
+    44
    ]
   }
  }

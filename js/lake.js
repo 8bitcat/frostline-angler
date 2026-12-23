@@ -336,8 +336,8 @@ export function makeLake(G) {
       const afr = drilling && !F ? animFrame('angler', 'reel', time) : animFrame('angler', anim, time);   // vevar med när ett hål borras
       if (save.pet) drawPet(ctx, axp, ayp, A);
       skugga(ctx, axp + A.feet[0] + 1, L.holeY + 4, 10);
-      draw(ctx, 'angler', axp, ayp, afr) || (ctx.fillStyle = C.red, ctx.fillRect(axp + 8, ayp + 8, 16, 24));
-      if (save.hat && save.hat !== 'red') drawHat(ctx, axp, ayp, afr);
+      draw(ctx, save.hat && save.hat !== 'red' && spr('angler_hat_' + save.hat) ? 'angler_hat_' + save.hat : 'angler', axp, ayp, afr) ||   // varje mössa har en egen hel figur
+        (ctx.fillStyle = C.red, ctx.fillRect(axp + 8, ayp + 8, 16, 24));
       // linan
       const tipX = axp + A.tip[0], tipY = ayp + A.tip[1] + (anim === 'jig' ? Math.round(Math.sin(time * 9)) : 0);
       ctx.fillStyle = 'rgba(232,241,247,0.85)';
@@ -573,10 +573,6 @@ export function makeLake(G) {
     // följeslagaren hoppar till två gånger när fisken landas
     const hop = F?.ph === 'landed' ? -Math.round(Math.abs(Math.sin((time - F.t0) * Math.PI * 2.2)) * 5) : time - petHopT < 0.9 ? -Math.round(Math.abs(Math.sin((time - petHopT) * Math.PI * 2.2)) * 5) : 0;
     drawFoot(ctx, n, axp + P[0], ayp + P[1] + hop, animFrame(n, 'idle', time));
-  }
-  // mössan: ett lager lika stort som fiskaren med samma bildrutor (angler_hat_<id>), ritat ovanpå den röda mössan
-  function drawHat(ctx, axp, ayp, fr) {
-    const n = 'angler_hat_' + save.hat; if (spr(n)) draw(ctx, n, axp, ayp, fr);
   }
 
   function drawBar(ctx, L, w) {
