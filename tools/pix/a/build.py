@@ -11,15 +11,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa: F401,F403
 from lib import Reg
 
-PARTS = ['sky', 'cabin', 'ice', 'water', 'lakemap', 'scene', 'fjord']
+# n_* = omritningen 2026-12-23. lakemap = sjökorten.
+PARTS = ['n_himmel', 'n_is', 'n_hus', 'lakemap']
 
 
 def main():
+    only = [a for a in sys.argv[1:] if not a.startswith('-')]
     want = [a for a in sys.argv[1:] if not a.startswith('-')] or PARTS
     reg = Reg()
     extra = {}
     mods = {}
-    for p in PARTS:
+    mp = os.path.join(ASSETS, 'manifest-a.json')
+    if only and os.path.exists(mp):                      # bygg bara en del: behåll resten av manifestet
+        old = json.load(open(mp, encoding='utf-8')); reg.sprites.update(old.pop('sprites')); extra.update(old)
+    for p in only or PARTS:
         try:
             mods[p] = importlib.import_module(p)
         except ModuleNotFoundError as e:

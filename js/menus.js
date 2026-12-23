@@ -45,7 +45,7 @@ function bigFish(ctx, f, cx, cy, k, frame = 0) {
   const s = spr('fish_' + f.id); if (!s) return;
   ctx.drawImage(s.img, (frame % s.frames) * s.w, 0, s.w, s.h, Math.round(cx - s.w * k / 2), Math.round(cy - s.h * k / 2), s.w * k, s.h * k);
 }
-export const fishScale = (f) => ({ S: 4, M: 3, L: 2, XL: 2 }[f.stl] || 2);
+export const fishScale = (f) => ({ S: 3, M: 2, L: 2, XL: 2 }[f.stl] || 2);
 
 // 1.2: fångstbilden att dela (apprapporten s6): ett kort i spelets egen pixelstil, 4× förstorat utan utjämning
 export function fangstBild(r) {
@@ -156,7 +156,7 @@ export function makeMenus(G) {
         const cx = p.x + (i % 2) * (p.w >> 1), cy = p.y + 14 + Math.floor(i / 2) * 24 - Math.round(sc.y);
         nine(c, 'panel_paper', cx + 1, cy + 1, (p.w >> 1) - 2, 22);
         const s = spr('fish_' + gq.f.id); draw(c, 'fish_' + gq.f.id, cx + 4, cy + 12 - ((s?.h || 8) >> 1));
-        text(c, fit(`${gq.n}× ${fishName(gq.f)}`, (p.w >> 1) - 50, 'small'), cx + 46, cy + 6, { font: 'small', color: C.ink });
+        text(c, fit(`${gq.n}× ${fishName(gq.f)}`, (p.w >> 1) - 10 - Math.max(42, (s?.w || 0) + 4), 'small'), cx + 4 + Math.max(42, (s?.w || 0) + 4), cy + 6, { font: 'small', color: C.ink });
         if (gq.ny) text(c, t('NY!'), cx + (p.w >> 1) - 6, cy + 14, { font: 'small', align: 'right', color: C.terra2 });
       });
       ui.unclip(c);

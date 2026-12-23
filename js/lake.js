@@ -251,7 +251,7 @@ export function makeLake(G) {
       const drawSky = (sk) => {
         const n = 'sky_' + sk;
         ctx.fillStyle = skyTop(n); ctx.fillRect(0, 0, ui.W, L.HZ);
-        draw(ctx, n, 0, 0) && tileX(ctx, n, L.HZ - 150);
+        tileX(ctx, n, L.HZ + 10 - (spr(n)?.h || 160));
         if (sk !== 'day') tileX(ctx, 'stars', L.HZ - 150, 0, Math.floor(time * 1.3) % 2) && sk === 'night' && tileX(ctx, 'stars', L.HZ - 214, 0, Math.floor(time * 1.3 + 1) % 2);
       };
       const sf = step4(skyFx.f);
@@ -262,7 +262,7 @@ export function makeLake(G) {
       if (af > 0) { ctx.globalAlpha = af; tileX(ctx, 'env_aurora', L.HZ - 118, time * 4, Math.floor(time * 2.5) % 6); ctx.globalAlpha = 1; }
       const fjord = ZONE[save.zone].lake === 'f';
       // fjorden: klipporna och fyren täcker kullarna (bildens nederkant hamnar på HZ + 2, som sjöns strand)
-      if (!(fjord && tileX(ctx, night ? 'shore_f_night' : 'shore_f', L.HZ - 78, 0))) { tileX(ctx, 'hills', L.HZ - 46, 0); tileX(ctx, night ? 'shore_night' : 'shore', L.HZ - 42, 0); }
+      if (!(fjord && tileX(ctx, night ? 'shore_f_night' : 'shore_f', L.HZ + 2 - (spr('shore_f')?.h || 80), 0))) { const nn = night ? '_night' : ''; tileX(ctx, 'hills' + nn, L.HZ - 2 - (spr('hills')?.h || 44), 0); tileX(ctx, 'shore' + nn, L.HZ + 2 - (spr('shore')?.h || 44), 0); }
       // stugan (vid fjorden: sjöboden) och kiosken
       // bygget (S.buildFx): den gamla stugan skakar i dammoln och hammarslag, sedan hoppar den nya fram
       const bel = build ? time - build.t0 : 9, gammal = build && bel < 0.95;
@@ -314,7 +314,7 @@ export function makeLake(G) {
       const z = save.zone;
       tileY(ctx, 'water_' + z, 0, L.EDGE, L.BOT) || (ctx.fillStyle = '#1e4c84', ctx.fillRect(0, L.EDGE, ui.W, L.BOT - L.EDGE));
       const fl = spr('floor_' + z); if (fl) tileX(ctx, 'floor_' + z, L.BOT - fl.h, 0);
-      if (F) { ctx.globalAlpha = 0.5; draw(ctx, 'rays', L.ax - 32, L.EDGE); ctx.globalAlpha = 1; }
+      if (F) { ctx.globalAlpha = 0.5; draw(ctx, 'rays', L.ax - ((spr('rays')?.w || 64) >> 1), L.EDGE); ctx.globalAlpha = 1; }
       // fiskarna under isen
       for (const s of swim) {
         if (F && F.ph !== 'sink' && s === swim[0]) continue;
