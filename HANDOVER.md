@@ -53,6 +53,7 @@
   `js/fiskar.js`.
 
 ## Bevis
-- ASC-läget 23 dec 06:11: 1.2 ute. Inskicken 0710cf21 (1.3) och be27afaf WAITING_FOR_REVIEW, 8a9e73b2 COMPLETE (båda eventen APPROVED).
+- Byggjobbet job-000475 (1.3 bygge 5) är använt i inskicket. Tornets väckning för det 23 dec 06:12 krävde inget mer.
+- ASC-läget 23 dec 06:12: 1.2 ute. Inskicken 0710cf21 (1.3) och be27afaf WAITING_FOR_REVIEW, 8a9e73b2 COMPLETE (båda eventen APPROVED).
 - Beslut: `BESLUT.md` (raden 22 dec). Minnet: `project_release_1-2.md`.
 - Tidigare prov och skärmbilder från rapporten: `D:\GamesProjects\kontrolltorn\app\rapporter\_verktyg\frostline\`.
