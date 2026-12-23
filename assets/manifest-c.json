@@ -310,15 +310,8 @@
    "frames": 1,
    "fps": 1
   },
-  "back": {
-   "file": "icons/back.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "arrow_l": {
-   "file": "icons/arrow_l.png",
+  "cross": {
+   "file": "icons/cross.png",
    "w": 16,
    "h": 16,
    "frames": 1,
@@ -331,15 +324,22 @@
    "frames": 1,
    "fps": 1
   },
-  "check": {
-   "file": "icons/check.png",
+  "arrow_l": {
+   "file": "icons/arrow_l.png",
    "w": 16,
    "h": 16,
    "frames": 1,
    "fps": 1
   },
-  "cross": {
-   "file": "icons/cross.png",
+  "back": {
+   "file": "icons/back.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "check": {
+   "file": "icons/check.png",
    "w": 16,
    "h": 16,
    "frames": 1,
@@ -382,6 +382,13 @@
   },
   "restore": {
    "file": "icons/restore.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "share": {
+   "file": "icons/share.png",
    "w": 16,
    "h": 16,
    "frames": 1,
@@ -436,13 +443,6 @@
    "frames": 1,
    "fps": 1
   },
-  "share": {
-   "file": "icons/share.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
   "star": {
    "file": "icons/star.png",
    "w": 16,
@@ -454,6 +454,20 @@
    "file": "icons/star_empty.png",
    "w": 16,
    "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "star_big": {
+   "file": "icons/star_big.png",
+   "w": 24,
+   "h": 24,
+   "frames": 1,
+   "fps": 1
+  },
+  "star_big_empty": {
+   "file": "icons/star_big_empty.png",
+   "w": 24,
+   "h": 24,
    "frames": 1,
    "fps": 1
   },
@@ -534,6 +548,13 @@
    "frames": 1,
    "fps": 1
   },
+  "coinbag": {
+   "file": "icons/coinbag.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
   "sell": {
    "file": "icons/sell.png",
    "w": 16,
@@ -569,13 +590,6 @@
    "frames": 1,
    "fps": 1
   },
-  "coinbag": {
-   "file": "icons/coinbag.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
   "polar": {
    "file": "icons/polar.png",
    "w": 16,
@@ -597,17 +611,150 @@
    "frames": 1,
    "fps": 1
   },
-  "star_big": {
-   "file": "icons/star_big.png",
-   "w": 24,
-   "h": 24,
+  "iap_fjord": {
+   "file": "icons/iap_fjord.png",
+   "w": 16,
+   "h": 16,
    "frames": 1,
    "fps": 1
   },
-  "star_big_empty": {
-   "file": "icons/star_big_empty.png",
-   "w": 24,
-   "h": 24,
+  "iap_fjordpaket": {
+   "file": "icons/iap_fjordpaket.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "iap_guldrulle": {
+   "file": "icons/iap_guldrulle.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "hat_red": {
+   "file": "icons/hat_red.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "hat_blue": {
+   "file": "icons/hat_blue.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "hat_fur": {
+   "file": "icons/hat_fur.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "hat_light": {
+   "file": "icons/hat_light.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "hat_deep": {
+   "file": "icons/hat_deep.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "hat_gold": {
+   "file": "icons/hat_gold.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "hat_pass": {
+   "file": "icons/hat_pass.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "iap_garderob": {
+   "file": "icons/iap_garderob.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "sagenbete": {
+   "file": "icons/sagenbete.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "iap_isfiskepass": {
+   "file": "icons/iap_isfiskepass.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "wardrobe": {
+   "file": "icons/wardrobe.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "event_fjord": {
+   "file": "icons/event_fjord.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "boathouse": {
+   "file": "icons/boathouse.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "face_cat": {
+   "file": "icons/face_cat.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "face_dog": {
+   "file": "icons/face_dog.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "face_fox": {
+   "file": "icons/face_fox.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "face_seal": {
+   "file": "icons/face_seal.png",
+   "w": 16,
+   "h": 16,
+   "frames": 1,
+   "fps": 1
+  },
+  "badge_new": {
+   "file": "icons/badge_new.png",
+   "w": 11,
+   "h": 11,
    "frames": 1,
    "fps": 1
   },
@@ -671,153 +818,6 @@
    "file": "icons/s_line.png",
    "w": 8,
    "h": 8,
-   "frames": 1,
-   "fps": 1
-  },
-  "iap_fjord": {
-   "file": "icons/iap_fjord.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "iap_fjordpaket": {
-   "file": "icons/iap_fjordpaket.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "iap_guldrulle": {
-   "file": "icons/iap_guldrulle.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "hat_pass": {
-   "file": "icons/hat_pass.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "face_fox": {
-   "file": "icons/face_fox.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "sagenbete": {
-   "file": "icons/sagenbete.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "iap_isfiskepass": {
-   "file": "icons/iap_isfiskepass.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "iap_garderob": {
-   "file": "icons/iap_garderob.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "wardrobe": {
-   "file": "icons/wardrobe.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "event_fjord": {
-   "file": "icons/event_fjord.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "boathouse": {
-   "file": "icons/boathouse.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "hat_red": {
-   "file": "icons/hat_red.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "hat_blue": {
-   "file": "icons/hat_blue.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "hat_fur": {
-   "file": "icons/hat_fur.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "hat_light": {
-   "file": "icons/hat_light.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "hat_deep": {
-   "file": "icons/hat_deep.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "hat_gold": {
-   "file": "icons/hat_gold.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "face_cat": {
-   "file": "icons/face_cat.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "face_dog": {
-   "file": "icons/face_dog.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "face_seal": {
-   "file": "icons/face_seal.png",
-   "w": 16,
-   "h": 16,
-   "frames": 1,
-   "fps": 1
-  },
-  "badge_new": {
-   "file": "icons/badge_new.png",
-   "w": 11,
-   "h": 11,
    "frames": 1,
    "fps": 1
   },

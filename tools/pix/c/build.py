@@ -4,8 +4,10 @@
 Skriver assets/ui, assets/icons, assets/logo, assets/manifest-c.json och provbilder assets/_preview/c_*."""
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from cutil import new, col, px, nine, write_manifest, ASSETS, PREV, Image
-import fonts, panels, icons, logo
+import fonts, logo
+import paneler as panels, ikoner as icons
 from fontlib import CHARSET
 
 

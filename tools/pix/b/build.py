@@ -54,17 +54,17 @@ def build_fish():
 
 
 def build_items():
-    import items
+    import foremal as items
     items.build_items(put)
 
 
 def build_fx():
-    import items
+    import foremal as items
     items.build_fx(put)
 
 
 PARTS = {'chars': build_chars, 'fish': build_fish, 'items': build_items, 'fx': build_fx}
-MODS = {'chars': 'figurer', 'fish': 'fisk2', 'items': 'items', 'fx': 'items'}
+MODS = {'chars': 'figurer', 'fish': 'fisk2', 'items': 'foremal', 'fx': 'foremal'}
 
 if __name__ == '__main__':
     what = sys.argv[1:] or list(PARTS)
