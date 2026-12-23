@@ -328,6 +328,49 @@ async function inskick() {
   console.log(`Inskicket ${rs.id} (${rs.attributes.state}) är INTE skickat. Skicka med: node app/tools/asc-app.mjs skicka`);
 }
 
+// ---------- byt alla prestationsbilder snålt (23 dec 2026, omritningen) ----------
+// 43 prestationer × 15 språk = 645 bilder. «allt --nya-bilder» gör ~5 anrop per bild (hela den delade timkvoten); här blir det
+// ~3: läget läses en gång per prestation (include=image) och kontrolleras en gång efteråt. Kan avbrytas och köras om:
+// det som är klart står i tools/out/gc-bilder.json (bildens md5 per prestation och språk).
+async function bytbilder() {
+  const lapp = path.join(APP, '..', 'tools', 'out', 'gc-bilder.json');
+  let klart = {}; try { klart = JSON.parse(fs.readFileSync(lapp, 'utf8')); } catch { /* första gången */ }
+  const achs = await finns(await detalj(false), 'ach'); let n = 0, fel = 0;
+  for (const a of SPEC.achievements) {
+    const res = achs.find((r) => r.attributes.vendorIdentifier === PREFIX + a.id), fil = path.resolve(APP, a.bild);
+    if (!res) { console.log(`✗ ${a.id} finns inte i ASC – kör allt`); fel++; continue; }
+    const data = fs.readFileSync(fil), md5 = crypto.createHash('md5').update(data).digest('hex');
+    if (klart[a.id]?.md5 === md5 && klart[a.id].ok) { n++; continue; }
+    if (klart[a.id]?.md5 !== md5) klart[a.id] = { md5, sprak: [] };
+    try {
+      let v = (await versioner('ach', res.id))[0];
+      if (!v || !REDIGERBAR.includes(v.attributes.state)) {
+        if (v && /REVIEW|PENDING/.test(v.attributes.state)) throw new Error(`version ${v.attributes.version} är ${v.attributes.state}`);
+        v = (await call('POST', '/v2/gameCenterAchievementVersions', { data: { type: 'gameCenterAchievementVersions', relationships: { [SLAG.ach.relV]: rel(SLAG.ach.typ, res.id) } } })).data;
+      }
+      const las = async () => { const j = await call('GET', `/v2/gameCenterAchievementVersions/${v.id}/localizations?include=image&limit=50`); return j.data.map((l) => ({ l, im: (j.included || []).find((x) => x.id === l.relationships?.image?.data?.id) })); };
+      const ls = await las();
+      if (ls.length < Object.keys(a.namn).length) throw new Error(`bara ${ls.length} språk i den nya versionen – kör allt först`);
+      for (const { l, im: har } of ls) {
+        const loc = l.attributes.locale; if (klart[a.id].sprak.includes(loc)) continue;
+        if (har) await call('DELETE', `/v2/gameCenterAchievementImages/${har.id}`);
+        const im = (await call('POST', '/v2/gameCenterAchievementImages', { data: { type: 'gameCenterAchievementImages', attributes: { fileName: path.basename(fil), fileSize: data.length }, relationships: { localization: rel('gameCenterAchievementLocalizations', l.id) } } })).data;
+        for (const op of im.attributes.uploadOperations || []) {
+          const r = await fetch(op.url, { method: op.method, headers: Object.fromEntries((op.requestHeaders || []).map((h) => [h.name, h.value])), body: data.subarray(op.offset, op.offset + op.length) });
+          if (!r.ok) throw new Error(`uppladdningen ${loc}: ${r.status}`);
+        }
+        await call('PATCH', `/v2/gameCenterAchievementImages/${im.id}`, { data: { type: 'gameCenterAchievementImages', id: im.id, attributes: { uploaded: true } } });
+        klart[a.id].sprak.push(loc); fs.writeFileSync(lapp, JSON.stringify(klart));
+      }
+      const daliga = (await las()).filter(({ im }) => !['COMPLETE', 'UPLOAD_COMPLETE'].includes(im?.attributes?.assetDeliveryState?.state)).map(({ l }) => l.attributes.locale);
+      if (daliga.length) { klart[a.id].sprak = klart[a.id].sprak.filter((x) => !daliga.includes(x)); fs.writeFileSync(lapp, JSON.stringify(klart)); throw new Error(`bilden är inte klar för ${daliga.join(', ')} – kör om`); }
+      klart[a.id].ok = true; fs.writeFileSync(lapp, JSON.stringify(klart)); n++;
+      console.log(`✓ ${n}/${SPEC.achievements.length} ${a.id}: ${ls.length} bilder (version ${v.attributes.version})`);
+    } catch (e) { fel++; console.log(`✗ ${a.id}: ${kort(e)}`); if (fel >= 3) throw new Error('tre fel – stannar'); }
+  }
+  console.log(`${n} klara, ${fel} fel`); if (fel) process.exitCode = 1;
+}
+
 // ---------- kommandon ----------
 async function koll() {
   await formaga(false);
@@ -373,6 +416,6 @@ async function allt() {
   await version();
 }
 
-const kor = { koll, allt, version, inskick }[cmd];
-if (!kor) { console.log('kommandon: koll | allt [--nya-bilder] | version [--version 1.1] | inskick [--version 1.1]'); process.exit(1); }
+const kor = { koll, allt, version, inskick, bytbilder }[cmd];
+if (!kor) { console.log('kommandon: koll | allt [--nya-bilder] | bytbilder | version [--version 1.1] | inskick [--version 1.1]'); process.exit(1); }
 kor().catch((e) => { console.error('FEL', e.message); process.exit(1); });
