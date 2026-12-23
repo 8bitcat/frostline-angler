@@ -307,7 +307,7 @@ async function inskick() {
     console.log(`✓ version ${v.attributes.versionString} i inskicket ${rs.id.slice(0, 8)}`);
   }
   const iInskick = new Set(items.flatMap((i) => [i.relationships?.gameCenterLeaderboardVersion?.data?.id, i.relationships?.gameCenterAchievementVersion?.data?.id]).filter(Boolean));
-  for (const s of ['lb', 'ach']) for (const res of await finns(gcd, s)) {
+  for (const s of flagga('bara-topplistor') ? ['lb'] : ['lb', 'ach']) for (const res of await finns(gcd, s)) {
     if (!res.attributes.vendorIdentifier?.startsWith(PREFIX) || res.attributes.archived) continue;
     const gv = (await versioner(s, res.id)).find((x) => REDIGERBAR.includes(x.attributes.state));
     if (!gv) continue;

@@ -3,8 +3,10 @@
 Carl släppte konceptet till produktion 2026-12-14 och ska inte få fler frågor. Vid varje öppen fråga tas det
 rekommenderade valet, och här står en rad om varför.
 
-- **23 dec: all grafik omritad (1.1.10 och 1.1.11), men 1.3 väntar.** Ikonen och butiksbilderna är klara i repot. En ny
-  App Store-version nu skulle avbryta PPO-testet på 1.2, så 1.3 skickas in när testet har gått i 14 dagar.
+- **23 dec: all grafik omritad (1.1.10 och 1.1.11), och 1.3 inskickad.** 1.3 bygge 5 har ny ikon, startbild och nya
+  App Store-bilder (inskick 0710cf21). Den ligger bredvid be27afaf, eftersom ett PPO-test inte avbryts av en ny version.
+  Game Center-bilderna (645 st) tas efter godkännandet: de bromsas av den delade timkvoten och får skickas separat.
+  Eventen behåller de gamla bilderna, eftersom de redan är godkända.
 
 - **22 dec: köpet och PPO-testet gick i ett inskick, eventen i ett annat.** Det var tänkt som ett enda inskick, men
   eventen saknade deepLink (409). Köpet och PPO-testet skickades därför först, och eventen fick `frostline://…` och
