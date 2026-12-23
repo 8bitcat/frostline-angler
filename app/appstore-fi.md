@@ -50,13 +50,10 @@ Tekijä: 8bitcat.
 
 **What's New**
 ```
-Frostline Angler on nyt Ice Fishing: Cozy Winter Lake!
-- Uutta: Kultakela myy jokaisen kalan tuplahintaan.
-- Selkeämmät napit nimineen ja opas, joka näyttää tien.
-- Lyhyempi taistelu: päästä siimaa, kun neula on punaisella.
-- Elävämpi järvi: karannut kala ui pois, kolikot lentävät kukkaroon, kaira pyörii ja kaverisi hyppii ilosta.
-- Puhelin värisee, kun kala nappaa ja kun se on saatu ylös.
-- 27 uutta Game Center -saavutusta.
+- Kaikki grafiikka on piirretty uudelleen: järvi, kalat, mökki, kartat ja painikkeet.
+- Järven sää vaihtuu päivittäin ja ratkaisee, mitkä kalat syövät.
+- Kioskin Ingalla on omia tilauksia, ja pokaalisi saavat oman seinän mökissä.
+- Tarukala joka kuukausi ja kalastuskilpailu joka viikonloppu.
 ```
 
 **Keywords**

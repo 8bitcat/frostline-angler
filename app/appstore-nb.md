@@ -50,13 +50,10 @@ Laget av 8bitcat.
 
 **What's New**
 ```
-Frostline Angler heter nå Ice Fishing: Cozy Winter Lake!
-- Nytt: Gullsnella selger all fisk for det dobbelte.
-- Tydeligere knapper med navn, og en guide som viser vei.
-- Kortere kamp: slipp snøret når nålen er i det røde.
-- En levende innsjø: tapt fisk svømmer bort, myntene flyr til lommeboka, boret sveives og følgesvennen hopper av glede.
-- Telefonen vibrerer når fisken napper og når den er landet.
-- 27 nye prestasjoner i Game Center.
+- All grafikk er tegnet på nytt: sjøen, fiskene, hytta, kartene og knappene.
+- Været på sjøen endrer seg fra dag til dag og bestemmer hvilke fisk som biter.
+- Inga i kiosken har egne bestillinger, og trofeene dine får sin egen vegg i hytta.
+- En sagnfisk hver måned og en fiskekonkurranse hver helg.
 ```
 
 **Keywords**

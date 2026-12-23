@@ -50,13 +50,10 @@ Créé par 8bitcat.
 
 **What's New**
 ```
-Frostline Angler s'appelle désormais Ice Fishing: Cozy Winter Lake !
-- Nouveau : le moulinet doré vend chaque poisson le double.
-- Des boutons plus clairs avec leur nom, et un guide qui montre le chemin.
-- Des combats plus courts : relâche la ligne quand l'aiguille est dans le rouge.
-- Un lac plus vivant : les poissons perdus s'enfuient, les pièces volent vers ton porte-monnaie, la tarière tourne et ton compagnon fait la fête.
-- Ton téléphone vibre quand un poisson mord et quand il est sorti de l'eau.
-- 27 nouveaux succès Game Center.
+- Tous les graphismes ont été redessinés : le lac, les poissons, la cabane, les cartes et les boutons.
+- La météo du lac change chaque jour et décide quels poissons mordent.
+- Inga, au kiosque, passe ses propres commandes, et tes trophées ont leur mur dans la cabane.
+- Un poisson légendaire chaque mois et un concours de pêche chaque week-end.
 ```
 
 **Keywords**

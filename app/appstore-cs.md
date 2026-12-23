@@ -50,13 +50,10 @@ Vytvořilo 8bitcat.
 
 **What's New**
 ```
-Frostline Angler se teď jmenuje Ice Fishing: Cozy Winter Lake!
-- Novinka: Zlatý naviják prodá každou rybu za dvojnásobek.
-- Jasnější tlačítka s názvy a průvodce, který ukáže cestu.
-- Kratší souboj: povol vlasec, když je ručička v červeném.
-- Živější jezero: ztracené ryby odplavou, mince letí do peněženky, vrták se točí a tvůj společník skáče radostí.
-- Telefon zavibruje, když ryba zabere a když ji vytáhneš.
-- 27 nových úspěchů v Game Center.
+- Celá grafika je překreslená: jezero, ryby, chata, mapy i tlačítka.
+- Počasí na jezeře se mění den ode dne a rozhoduje, které ryby berou.
+- Inga z kiosku má vlastní objednávky a tvoje trofeje mají v chatě svou stěnu.
+- Každý měsíc legendární ryba a každý víkend rybářská soutěž.
 ```
 
 **Keywords**

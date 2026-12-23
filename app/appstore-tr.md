@@ -50,13 +50,10 @@ Hesap gerekmez. İsteğe bağlı satın alımlar: 80 türün tamamına, üç av 
 
 **What's New**
 ```
-Frostline Angler'ın yeni adı Ice Fishing: Cozy Winter Lake!
-- Yeni: Altın Makara her balığı iki katına satar.
-- Adı yazan daha net düğmeler ve yolu gösteren bir rehber.
-- Daha kısa mücadele: ibre kırmızıdayken misinayı bırak.
-- Daha canlı bir göl: kaçan balıklar yüzüp gider, paralar cüzdana uçar, matkap döner ve arkadaşın sevinçle zıplar.
-- Balık vurduğunda ve karaya çıktığında telefon titrer.
-- 27 yeni Game Center başarısı.
+- Tüm grafikler yeniden çizildi: göl, balıklar, kulübe, haritalar ve düğmeler.
+- Göldeki hava her gün değişir ve hangi balıkların vuracağını belirler.
+- Büfedeki Inga'nın kendi siparişleri var, kupaların da kulübede kendi duvarına kavuştu.
+- Her ay efsanevi bir balık ve her hafta sonu bir balık tutma yarışması.
 ```
 
 **Keywords**

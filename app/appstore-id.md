@@ -50,13 +50,10 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Frostline Angler sekarang bernama Ice Fishing: Cozy Winter Lake!
-- Baru: Gulungan Emas menjual setiap ikan dua kali lipat.
-- Tombol lebih jelas dengan nama, dan panduan yang menunjukkan jalan.
-- Pertarungan lebih singkat: lepaskan tali saat jarum di zona merah.
-- Danau lebih hidup: ikan yang lepas berenang pergi, koin terbang ke dompet, bor berputar, dan temanmu melompat gembira.
-- Ponsel bergetar saat ikan menyambar dan saat berhasil ditarik.
-- 27 pencapaian Game Center baru.
+- Semua grafis digambar ulang: danau, ikan, pondok, peta, dan tombol.
+- Cuaca di danau berubah setiap hari dan menentukan ikan mana yang menyambar.
+- Inga di kios punya pesanan sendiri, dan pialamu mendapat dinding sendiri di pondok.
+- Ikan legendaris setiap bulan dan lomba memancing setiap akhir pekan.
 ```
 
 **Keywords**

@@ -50,13 +50,10 @@ Stworzone przez 8bitcat.
 
 **What's New**
 ```
-Frostline Angler nazywa się teraz Ice Fishing: Cozy Winter Lake!
-- Nowość: Złoty kołowrotek sprzedaje każdą rybę za podwójną cenę.
-- Wyraźniejsze przyciski z nazwami i przewodnik, który wskazuje drogę.
-- Krótsza walka: popuść żyłkę, gdy wskazówka jest na czerwonym.
-- Żywsze jezioro: zgubione ryby odpływają, monety lecą do portfela, świder się kręci, a twój towarzysz skacze z radości.
-- Telefon wibruje, gdy ryba bierze i gdy ją wyciągniesz.
-- 27 nowych osiągnięć w Game Center.
+- Cała grafika została narysowana od nowa: jezioro, ryby, chata, mapy i przyciski.
+- Pogoda nad jeziorem zmienia się z dnia na dzień i decyduje, które ryby biorą.
+- Inga z kiosku ma własne zamówienia, a trofea dostały swoją ścianę w chacie.
+- Legendarna ryba co miesiąc i zawody wędkarskie w każdy weekend.
 ```
 
 **Keywords**

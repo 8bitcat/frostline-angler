@@ -52,13 +52,10 @@ Made by 8bitcat.
 
 **What's New**
 ```
-Frostline Angler is now called Ice Fishing: Cozy Winter Lake!
-- New: the Golden Reel sells every fish for double.
-- Clearer buttons with labels, and a guide that shows the way.
-- Shorter fights: release the line when the needle is in the red.
-- A livelier lake: lost fish swim away, coins fly to your wallet, the drill turns and your companion cheers.
-- Your phone vibrates when a fish bites and when it lands.
-- 27 new Game Center achievements.
+- All the art has been redrawn: the lake, the fish, the cabin, the maps and the buttons.
+- The weather on the lake changes from day to day and decides which fish bite.
+- Inga at the kiosk has orders of her own, and your trophies get their own wall in the cabin.
+- A legendary fish every month and a fishing contest every weekend.
 ```
 
 **Keywords**

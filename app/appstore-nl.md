@@ -50,13 +50,10 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-Frostline Angler heet nu Ice Fishing: Cozy Winter Lake!
-- Nieuw: de gouden molen verkoopt elke vis voor het dubbele.
-- Duidelijkere knoppen met namen, en een gids die de weg wijst.
-- Kortere gevechten: geef lijn als de naald in het rood staat.
-- Een levendiger meer: verloren vissen zwemmen weg, munten vliegen naar je portemonnee, de boor draait en je maatje juicht.
-- Je telefoon trilt als een vis bijt en als hij binnen is.
-- 27 nieuwe Game Center-prestaties.
+- Alle graphics zijn opnieuw getekend: het meer, de vissen, de hut, de kaarten en de knoppen.
+- Het weer op het meer verandert van dag tot dag en bepaalt welke vissen bijten.
+- Inga van de kiosk heeft eigen bestellingen en je trofeeën krijgen een eigen muur in de hut.
+- Elke maand een legendarische vis en elk weekend een viswedstrijd.
 ```
 
 **Keywords**
