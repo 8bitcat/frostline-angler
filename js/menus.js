@@ -323,7 +323,7 @@ export function makeMenus(G) {
       text(c, t(CABIN[save.cabin].name), x + w / 2, cy, { font: 'big', align: 'center', color: C.ink });
       para(c, t(CABIN[save.cabin].perk), p.x + 6, cy + 16, p.w - 12, { align: 'center', color: C.blue2, font: 'small', lh: 8 });
       // nästa steg
-      const n = nextCabin(); let yy = cy + 36;
+      const n = nextCabin(); let yy = cy + 32;
       // stegen som prickar
       for (let i = 1; i < CABIN.length; i++) { const bx = x + w / 2 - 34 + (i - 1) * 20; c.fillStyle = i <= save.cabin ? C.green : C.cream2; c.fillRect(bx, yy, 14, 6); c.fillStyle = C.ink; c.fillRect(bx, yy + 6, 14, 1); }
       yy += 12;
@@ -346,17 +346,18 @@ export function makeMenus(G) {
       const now = Date.now();
       if (save.cabin >= 2) {
         text(c, t('Norrsken de närmaste kvällarna:'), p.x + 6, yy, { font: 'small', color: C.ink });
-        for (let k = 0; k < 7; k++) { const dn = dayNo(now + k * DAY), on = auroraNight(dn), bx = p.x + 6 + k * ((p.w - 12) / 7); if (on) icon(c, 'aurora', bx, yy + 8); else { c.globalAlpha = 0.2; icon(c, 'aurora', bx, yy + 8); c.globalAlpha = 1; } const lbl = k === 0 ? t('i kväll') : dayName(now + k * DAY); text(c, lbl, k === 0 ? Math.max(bx + 8, p.x + 4 + tw(lbl, 'small') / 2) : bx + 8, yy + 26, { font: 'small', align: 'center', color: C.blue2 }); }
+        for (let k = 0; k < 7; k++) { const dn = dayNo(now + k * DAY), on = auroraNight(dn), bx = p.x + 6 + k * ((p.w - 12) / 7); if (on) icon(c, 'aurora', bx, yy + 8); else { c.globalAlpha = 0.2; icon(c, 'aurora', bx, yy + 8); c.globalAlpha = 1; } const ik = t('i kväll'), lbl = k === 0 && tw(ik, 'small') <= (p.w - 12) / 7 + 6 ? ik : dayName(now + k * DAY);   // får «i kväll» inte plats visas veckodagen
+          text(c, lbl, k === 0 ? Math.max(bx + 8, p.x + 4 + tw(lbl, 'small') / 2) : bx + 8, yy + 26, { font: 'small', align: 'center', color: C.blue2 }); }
       } else {
         const na = nextAurora(now);
         para(c, na ? (na.k === 0 ? t('Norrskenet kommer i kväll kl 19.') : t('Bygg fönstret för att se vilka kvällar norrskenet kommer.')) : '', p.x + 6, yy, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });
       }
       // dagens fiskeväder (1.2), och morgondagens från fönstret
-      yy += 36;
+      yy += 34;
       const vi = vader(dayNo(now)), vm = vader(dayNo(now + DAY));
       text(c, t('Väder i dag: {0}', t(VADER[vi].namn)), p.x + 6, yy, { font: 'small', color: C.ink });
       text(c, t(VADER[vi].text), p.x + 6, yy + 9, { font: 'small', color: C.blue2 });
-      if (save.cabin >= 2) para(c, t('I morgon: {0}. {1}', t(VADER[vm].namn), t(VADER[vm].text)), p.x + 6, yy + 19, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });
+      if (save.cabin >= 2) para(c, t('I morgon: {0}. {1}', t(VADER[vm].namn), t(VADER[vm].text)), p.x + 6, yy + 18, p.w - 12, { font: 'small', color: C.blue2, lh: 8 });
       draw(c, 'torvald', p.x + p.w - 44, p.y + 4);
       // 1.2: troféväggen hänger i stugan
       if (speciesCount()) button(c, p.x + 4, p.y + 4, 64, 20, t('Troféer'), () => { tsel = null; M.show('trofe'); }, { color: 'yellow', icon: 'trophy', font: 'med' });
