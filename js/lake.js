@@ -464,7 +464,10 @@ export function makeLake(G) {
       draw(ctx, holding.on ? 'reel_btn_down' : 'reel_btn', bx, by) || (nine(ctx, holding.on ? 'btn_yellow_down' : 'btn_yellow', bx, by, bw, 40));
       text(ctx, t('HÅLL: RULLA IN'), ui.W >> 1, by + 46, { align: 'center', font: 'small', color: C.cream, outline: C.ink });
       if (F.T > 0.85) text(ctx, t('Släpp!'), mx + 10, my - 9, { align: 'center', color: C.red, outline: C.ink });
-      else text(ctx, t('Släpp i rött'), mx + 24, my + (mh >> 1) - 3, { font: 'small', color: C.cream, outline: C.ink });
+      else {   // ovanför mätaren, som «Släpp!», så att texten får plats på alla språk och skärmar
+        const s = t('Släpp i rött'), w = tw(s, 'small');
+        text(ctx, s, Math.min(mx + 10 - (w >> 1), ui.W - w - 4), my - 8, { font: 'small', color: C.cream, outline: C.ink });
+      }
       if (F.tut && el < 6) guide.fightHint(ctx, L, bx, by, bw);
     }
     if (F.ph === 'lost') { const wd = tw(F.why, 'big'); text(ctx, F.why, ui.W >> 1, L.EDGE + 40, { font: 'big', align: 'center', color: C.cream, outline: C.ink }); }
