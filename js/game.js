@@ -66,7 +66,7 @@ export const LINE_PRICES = [0, 0, 0, 120, 450, 1400];          // sax nr 3, 4, 5
 export const BOXES = [{ cap: 12, price: 0 }, { cap: 30, price: 350 }, { cap: 60, price: 1600 }];
 export const MAX_LINES = 5;
 export const linesOwned = () => save.lines + (owns('polarnatt') ? 1 : 0) + (save.bod >= 2 ? 1 : 0);
-export const lineCap = () => BOXES[save.box].cap * (owns('vedkamin') ? 2 : 1);
+export const lineCap = () => (BOXES[save.box].cap + 2 * steg('hylla')) * (owns('vedkamin') ? 2 : 1);
 export const drillLevel = () => Math.max(save.drill, owns('polarnatt') ? 1 : 0, owns('fjordpaket') ? 4 : 0);
 // bästa betet man har (fjordpaketet ger Sillbiten, och därmed alla beten under den)
 export const baitTop = () => Math.max(save.baitMax, owns('fjordpaket') ? 6 : 0);
@@ -80,6 +80,36 @@ export const CABIN = [
   { name: 'Fiskeläget', perk: 'Bryggan lockar köpare: all fisk säljs för 25 % mer.', price: 7000, art: 26 },
 ];
 export const nextCabin = () => CABIN[save.cabin + 1] || null;
+
+// ---------- småstegen (balansrundan 23 dec) ----------
+// Billiga steg på det man redan har. Varje steg ger en effekt som syns i siffror på raden, och nya steg kommer med varje
+// ny zon (STEGTAK). del = effekten per steg, max = högsta steget, ok = när raden finns i kiosken.
+export const SMASTEG = [
+  { k: 'mask', icon: 'bait', name: 'Mäskhinken', desc: 'Fisken nappar fortare', del: 6, enhet: '%', bas: 58, ok: () => baitTop() >= 2 },
+  { k: 'vev', icon: 'reel', name: 'Oljad vev', desc: 'Snabbare inrullning', del: 4, enhet: '%', bas: 67, ok: () => save.reel >= 1 },
+  { k: 'lina', icon: 's_line', name: 'Flätad lina', desc: 'Fisken drar svagare', del: 2, enhet: '%', bas: 62, ok: () => save.reel >= 1 },
+  { k: 'sax', icon: 'line', name: 'Putsade saxar', desc: 'Saxarna fångar fortare', del: 4, enhet: '%', bas: 53, ok: () => save.cabin >= 1 },
+  { k: 'hylla', icon: 'bucket', name: 'Hyllor i isboxen', desc: 'Plats för fler fiskar', del: 2, enhet: '', bas: 48, ok: () => save.box >= 1 },
+  { k: 'disk', icon: 'sell', name: 'Ingas isdisk', desc: 'All fisk säljs dyrare', del: 2, enhet: '%', bas: 86, ok: () => save.cabin >= 2 },
+  { k: 'rok', icon: 'smoke', name: 'Fler rökkrokar', desc: 'Rökeriet rymmer fler fiskar', del: 1, enhet: '', bas: 115, ok: () => save.cabin >= 3 },
+];
+export const SMAMAX = 27, SMAFART = 1.16;
+export const steg = (k) => save.steg?.[k] | 0;
+const STEGTAK = [0, 3, 6, 8, 9, 10, 11, 16, 21, SMAMAX];       // högsta steget när 1, 2 … 9 zoner är öppna: få steg före fjorden, så att borren dit inte dröjer
+export const stegTak = () => STEGTAK[ZONES.filter((z) => zoneOpen(z.id)).length];
+export const stegPris = (s, n = steg(s.k)) => Math.round(s.bas * SMAFART ** n / 5) * 5;
+// raderna som går att köpa nu: { k: 'steg:<id>', … }
+export const smaInfo = () => SMASTEG.filter((s) => s.ok() && steg(s.k) < stegTak()).map((s) => ({ ...s, k: 'steg:' + s.k, n: steg(s.k) + 1, nu: steg(s.k) * s.del, sen: (steg(s.k) + 1) * s.del, price: stegPris(s) }));
+export const smaKvar = () => SMASTEG.some((s) => steg(s.k) < SMAMAX);
+export function kopSteg(k) {
+  const u = smaInfo().find((x) => x.k === k); if (!u) return 'max';
+  const r = pay(u.price); if (r !== 'ok') return r;
+  (save.steg ||= {})[k.slice(5)] = u.n; questEvent('kop', 1); persist(); return 'ok';
+}
+export const vevFart = () => 1 + 0.04 * steg('vev');          // inrullningen (lake.js)
+export const linDrag = () => 1 - 0.02 * steg('lina');         // fiskens drag (lake.js)
+export const nappFart = () => 1 + 0.06 * steg('mask');        // väntan på napp (lake.js)
+export const rokMax = () => SMOKE_MAX + steg('rok');
 
 // ---------- tid, kväll och norrsken ----------
 const EPOCH = Date.UTC(2026, 11, 1);
@@ -137,17 +167,36 @@ export const wnorm = (f, g) => Math.max(0, Math.min(1, (g / 1000 - f.kmin) / Mat
 export const starsFor = (f, g) => { const w = wnorm(f, g); return w < 0.4 ? 1 : w < 0.8 ? 2 : 3; };
 // 1.2: Guldrullen (köp) säljer all fisk för dubbelt. Veckans topplista räknar utan den, så att den inte går att köpa.
 export const guldFaktor = () => (owns('guldrulle') ? 2 : 1);
-export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1) * (save.bod >= 1 && ZONE[f.zon].lake === 'f' ? 1.1 : 1) * (save.pet === 'dog' ? 1.1 : 1) * guldFaktor()));   // hunden Lajka drar hinken (1.2, s7)
+export const priceFor = (f, g, smoked = false) => Math.max(1, Math.round(BASE[f.rar] * (0.6 + 0.8 * wnorm(f, g)) * (smoked ? 2 : 1) * (save.cabin >= 4 ? 1.25 : 1) * (1 + 0.02 * steg('disk')) * (save.bod >= 1 && ZONE[f.zon].lake === 'f' ? 1.1 : 1) * (save.pet === 'dog' ? 1.1 : 1) * guldFaktor()));   // hunden Lajka drar hinken (1.2, s7)
 export const fmtKg = (g) => (g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 1 : 2).replace('.', DEC) + ' kg' : g + ' g');
+
+// dagens gäst (balansrundan 23 dec): en art som saknas i journalen nappar mycket oftare i dag, så att det finns något
+// nytt att hitta varje dag. Den går alltid att få i dag (norrskensarter bara på norrskenskvällar), och gästen är hungrig:
+// den tar också betet ett steg under sitt eget. Är allt fångat i de öppna zonerna kommer den på besök från nästa zon.
+export function dagensGast(ms = Date.now()) {
+  const dn = dayNo(ms);
+  if (save.gast?.dag === dn) return FISK[save.gast.id] || null;
+  if (speciesCount() < 20) return null;                        // de första arterna kommer av sig själva
+  const nasta = nextZone(), oppna = ZONES.filter((z) => zoneOpen(z.id)), kan = (zon) => FISKAR.filter((f) => !save.journal[f.id] && !f.man && f.rar <= 4 && f.bete <= baitTop() + 1 && zon(f) && (f.natt === 'v' ? varNu(ms) : f.natt !== 'a' || auroraNight(dn)));
+  let l = kan((f) => zoneOpen(f.zon)); const besok = !l.length && !!nasta;
+  if (besok) l = kan((f) => f.zon === nasta.id);
+  const topp = Math.max(0, ...l.map((f) => f.rar)); l = besok ? l : l.filter((f) => f.rar === topp);
+  const g = l[hash(dn * 7 + 3) % (l.length || 1)];
+  if (!g) return null;                                         // inget att bjuda på just nu: prova igen när en zon eller ett bete kommit till
+  save.gast = { dag: dn, id: g.id, z: besok ? oppna[oppna.length - 1].id : g.zon }; persist();
+  return g;
+}
+export const gastZon = () => save.gast?.z || '';               // zonen där gästen nappar
 
 // ---------- vilken fisk nappar ----------
 const RAR_W = [0, 60, 28, 9, 3, 0.7];
 // aktivt fiske: alla arter i zonen som betet räcker till och som är vakna nu; arter som saknas i journalen lockas lite oftare
 export function pool(zone, bait = save.bait, ms = Date.now(), passive = false) {
-  const aur = auroraNow(ms), v = vader(dayNo(ms));
-  return zoneFish(zone).filter((f) => f.bete <= bait && fishAvailable(f, ms) && (!passive || f.rar <= 2)).map((f) => {
+  const aur = auroraNow(ms), v = vader(dayNo(ms)), gast = dagensGast(ms), lock = save.gammal || speciesCount() < 20 ? 1.6 : 1;
+  const lista = gast && gast.zon !== zone && gastZon() === zone ? [...zoneFish(zone), gast] : zoneFish(zone).filter((f) => f !== gast || gastZon() === zone);
+  return lista.filter((f) => (f.bete <= bait || (f === gast && f.bete <= bait + 1)) && fishAvailable(f, ms) && (!passive || f.rar <= 2)).map((f) => {
     let w = RAR_W[f.rar] * (aur && f.rar >= 3 ? 2 : 1) * vaderVikt(f, v);
-    if (!save.journal[f.id]) w *= 1.6;
+    if (!save.journal[f.id]) w = f === gast ? Math.max(120, w * 1.6) : w * lock;
     if (f.man) w *= 1.5 * (save.passAgt?.sagenbete ? 2 : 1);   // Sägenbetet (Isfiskepasset) dubblar chansen   // månadens sägenfisk ska gå att få under månaden (ungefär 1 på 80 napp)
     if (f.bete === bait && bait > 1) w *= 1.8;   // betet passar arten särskilt
     if (save.bod >= 3 && f.rar >= 3 && ZONE[f.zon].lake === 'f') w *= 1.5;   // fyren lockar
@@ -200,7 +249,7 @@ export function sellAll() {
 export const SMOKE_MAX = 10, SMOKE_TIME = HOUR;
 export function smokeStart(now = Date.now()) {
   if (save.cabin < 3 || save.smoker || !save.bucket.length) return false;
-  const best = save.bucket.map((x, k) => [k, priceFor(FISKAR[x[0]], x[1])]).sort((a, b) => b[1] - a[1]).slice(0, SMOKE_MAX).map(([k]) => k);
+  const best = save.bucket.map((x, k) => [k, priceFor(FISKAR[x[0]], x[1])]).sort((a, b) => b[1] - a[1]).slice(0, rokMax()).map(([k]) => k);
   const fisk = best.map((k) => save.bucket[k]);
   save.bucket = save.bucket.filter((_, k) => !best.includes(k));
   save.smoker = { klar: now + SMOKE_TIME, fisk }; questEvent('rok', fisk.length); persist();
@@ -215,7 +264,7 @@ export const SLOTS = 5;
 export function holes(z = save.zone) { const h = (save.holes[z] ||= [0, 0, 0, 0, 0]); while (h.length < SLOTS) h.push(0); return h; }
 export const linesOut = () => Object.values(save.holes).reduce((a, h) => a + h.filter((x) => x && typeof x === 'object').length, 0);
 export const linesFree = () => linesOwned() - linesOut();
-export const linePeriod = () => (save.cabin >= 1 ? 20 : 25) * MIN;
+export const linePeriod = () => (save.cabin >= 1 ? 20 : 25) * MIN / (1 + 0.04 * steg('sax'));
 export function allLines() { const out = []; for (const [z, h] of Object.entries(save.holes)) h.forEach((x, k) => { if (x && typeof x === 'object') out.push({ z, k, x }); }); return out; }
 // fisk som väntar på saxarna just nu → { n, cap, full, perLine: [{z,k,n}] }
 export function waiting(now = Date.now()) {
@@ -266,7 +315,7 @@ function pay(p) { if (save.coins < p) return 'pengar'; save.coins -= p; return '
 export function upgradeInfo() {
   return [
     save.lines < MAX_LINES ? { k: 'line', icon: 'line', name: 'Sax nr {0}', arg: save.lines + 1, desc: 'En sax till som fiskar medan du är borta.', price: LINE_PRICES[save.lines + 1] } : null,
-    BOXES[save.box + 1] ? { k: 'box', icon: 'bucket', name: 'Större isbox', desc: 'Saxarna får fånga {0} fiskar innan fångsten står still.', arg: BOXES[save.box + 1].cap * (owns('vedkamin') ? 2 : 1), price: BOXES[save.box + 1].price } : null,
+    BOXES[save.box + 1] ? { k: 'box', icon: 'bucket', name: 'Större isbox', desc: 'Saxarna får fånga {0} fiskar innan fångsten står still.', arg: (BOXES[save.box + 1].cap + 2 * steg('hylla')) * (owns('vedkamin') ? 2 : 1), price: BOXES[save.box + 1].price } : null,
     DRILLS[drillLevel() + 1] ? { k: 'drill', icon: DRILLS[drillLevel() + 1].icon, name: DRILLS[drillLevel() + 1].name, desc: 'Tar sig genom tjockare is: nya zoner och snabbare borrning.', price: DRILLS[drillLevel() + 1].price } : null,
     BAITS[baitTop() + 1] ? { k: 'bait', icon: BAITS[baitTop() + 1].icon, name: BAITS[baitTop() + 1].name, desc: 'Nytt bete: nya och större arter nappar.', price: BAITS[baitTop() + 1].price } : null,
     REELS[save.reel + 1] ? { k: 'reel', icon: REELS[save.reel + 1].icon, name: REELS[save.reel + 1].name, desc: 'Starkare lina och snabbare inrullning.', price: REELS[save.reel + 1].price } : null,

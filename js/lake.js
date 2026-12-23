@@ -10,7 +10,7 @@ import { FISKAR } from './fiskar.js';
 import {
   ZONE, LAKES, zoneFish, speciesCount, lakeFish, BAITS, DRILLS, drillLevel, holes, SLOTS, waiting, linesFree, setLine,
   drillHole, removeLine, linePeriod, pickFish, rollWeight, wnorm, BEHAVIOR, auroraNow, skyNow, nightNow, fishAvailable,
-  questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor, baitTop, nextBod, BOD, vader, varNu,
+  questsReady, nextCabin, upgradeInfo, smokeReady, fmtKg, starsFor, baitTop, nextBod, BOD, vader, varNu, vevFart, linDrag, nappFart,
 } from './game.js';
 import { eventActive, eventSomething, isNytt } from './handelse.js';
 import { helgNr, helgPagar, helgKvar, helgKanStarta } from './helg.js';
@@ -128,7 +128,7 @@ export function makeLake(G) {
     const g = tut ? 180 : rollWeight(f);
     const depth = L.WATER + 30 + (L.BOT - L.WATER - 70) * (0.35 + 0.5 * Math.random());
     const side = Math.random() < 0.5 ? -1 : 1;     // -1 = fisken kommer från vänster (tittar åt höger)
-    F = { ph: 'sink', t0: time, f, g, T: 0.25, P: 0, slack: 0, spike: 0, depth, ly: L.holeY, wait: tut ? 1.2 : 1.2 + Math.random() * 3.2, tut,
+    F = { ph: 'sink', t0: time, f, g, T: 0.25, P: 0, slack: 0, spike: 0, depth, ly: L.holeY, wait: tut ? 1.2 : (1.2 + Math.random() * 3.2) / nappFart(), tut,
       side, fx: tut ? L.ax + 1 + side * 34 : side < 0 ? -60 : ui.W + 60, fy: depth + (Math.random() * 30 - 15), dir: 1, arr: null };   // i guiden kommer fisken nära
     play('sink');
     G.st8Once('forsta_kast');
@@ -155,7 +155,7 @@ export function makeLake(G) {
       const hx = hookX(L), hy = hookY();
       const gap = F.arr == null ? 7 : 3 + Math.round(3 * Math.abs(Math.sin((time - F.arr) * 5)));
       const tx = hx + F.side * gap;
-      F.fx += Math.sign(tx - F.fx) * Math.min(Math.abs(tx - F.fx), dt * (F.arr == null ? 50 : 80));
+      F.fx += Math.sign(tx - F.fx) * Math.min(Math.abs(tx - F.fx), dt * (F.arr == null ? 50 * nappFart() : 80));
       F.fy += (hy - F.fy) * Math.min(1, dt * 3);
       if (F.arr == null && Math.abs(tx - F.fx) < 2) F.arr = time;
       if (el >= F.wait && F.arr != null && time - F.arr > 0.9) {
@@ -173,7 +173,7 @@ export function makeLake(G) {
         F.ph = 'fight'; F.t0 = time;
       } else if (!F.tut && el > BITE_SECS) { F.from = 'bite'; F.ph = 'lost'; F.t0 = time; F.why = t('Fisken smet!'); play('fel'); }
     } else if (F.ph === 'fight') {
-      const wn = wnorm(F.f, F.g), sf = 1 + wn * 0.6 + (F.f.rar - 1) * 0.25, rk = 1 - 0.18 * save.reel;
+      const wn = wnorm(F.f, F.g), sf = 1 + wn * 0.6 + (F.f.rar - 1) * 0.25, rk = (1 - 0.18 * save.reel) * linDrag();
       if (Math.random() < beh.freq * dt * (F.tut ? 0.3 : 1)) F.spike = Math.max(F.spike, beh.spike * (0.6 + Math.random() * 0.6));
       F.spike *= Math.exp(-3 * dt);
       const pull = (beh.pull * (0.8 + 0.4 * wn) + F.spike + Math.sin(el * beh.speed) * 0.05) * rk * (F.tut ? 0.5 : 1);
@@ -183,7 +183,7 @@ export function makeLake(G) {
       if (F.T > 0.85 && !F.red) { F.red = 1; buzz('LIGHT'); } else if (F.T < 0.78) F.red = 0;   // en lätt knack när nålen går in i det röda
       // små fiskar landas fort (6–10 s), tunga och sällsynta får ta tid; lite framsteg även strax under det gröna
       const quick = 1.9 - 0.9 * Math.max(0, Math.min(1, Math.log(F.g / 300) / Math.log(2000 / 300))) - 0.15 * (F.f.rar - 1);   // under 300 g: snabbast, 2 kg och uppåt: som förut
-      if (hold && F.T >= 0.15 && F.T < 0.85) F.P += (0.22 + 0.05 * save.reel) * quick / sf * dt * (F.T < 0.3 ? 0.5 : F.T < 0.78 ? 1 : 0.5);
+      if (hold && F.T >= 0.15 && F.T < 0.85) F.P += (0.22 + 0.05 * save.reel) * vevFart() * quick / sf * dt * (F.T < 0.3 ? 0.5 : F.T < 0.78 ? 1 : 0.5);
       else if (!hold) F.P = Math.max(0, F.P - 0.03 * dt);
       if (hold && Math.random() < dt * 8) play('reel');
       F.slack = F.T < 0.12 ? F.slack + dt : 0;
@@ -224,7 +224,7 @@ export function makeLake(G) {
     if (w.n > 0) { G.collect(); return; }
     if (armed === k) { armed = null; removeLine(z, k); play('collect'); say(t('Du tog upp saxen.')); return; }
     armed = k; setTimeout(() => { if (armed === k) armed = null; }, 2500);
-    const next = Math.max(1, Math.ceil(((s.t + saxMin() * 60000) - Date.now()) / 60000));
+    const next = Math.max(1, Math.ceil(((s.t + linePeriod()) - Date.now()) / 60000));
     say(t('Saxen fiskar. Nästa fisk om ca {0} min. Tryck igen för att ta upp den.', next), 3);
   }
 
@@ -380,7 +380,7 @@ export function makeLake(G) {
             if (w.full && n) draw(ctx, 'tipup_frozen', x - 9, L.holeY + 5 - 26);
             else draw(ctx, 'tipup', x - 9, L.holeY + 5 - 26, n ? 1 + Math.floor(time * 5) % 3 : 0);
             if (armed === k) { ctx.strokeStyle = C.sun; ctx.strokeRect(x - 12.5, L.holeY - 24.5, 25, 31); }
-            if (!w.full) { const per = saxMin() * 60000, ms = ((s.t + per - Date.now()) % per + per) % per; text(ctx, t('{0} min', Math.max(1, Math.ceil(ms / 60000))), x, L.holeY + 8, { font: 'small', align: 'center', color: C.cream, outline: C.ink }); }   // nedräkning till nästa fisk
+            if (!w.full) { const per = linePeriod(), ms = ((s.t + per - Date.now()) % per + per) % per; text(ctx, t('{0} min', Math.max(1, Math.ceil(ms / 60000))), x, L.holeY + 8, { font: 'small', align: 'center', color: C.cream, outline: C.ink }); }   // nedräkning till nästa fisk
           }
         }
         ui.hit(x - 15, L.holeY - 26, 30, 36, () => tapSlot(k), { sound: false });

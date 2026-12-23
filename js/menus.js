@@ -11,7 +11,7 @@ import { FISKAR, FISK } from './fiskar.js';
 import {
   ZONES, ZONE, LAKES, zoneFish, speciesCount, lakeFish, zoneLock, BAITS, DRILLS, REELS, CABIN, nextCabin, buildCabin,
   upgradeInfo, buyUpgrade, sellAll, bucketValue, priceFor, fmtKg, starsFor, smokeStart, smokeReady, smokeValue,
-  smokeCollect, SMOKE_MAX, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
+  smokeCollect, rokMax, smaInfo, SMASTEG, SMAMAX, steg, kopSteg, dagensGast, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
   BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish, vader, VADER, manadNu, manadNamn, varNu,
 } from './game.js';
 import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
@@ -203,6 +203,7 @@ export function makeMenus(G) {
         text(c, j ? fishName(f) : '???', p.x + 6, dy + 5, { color: C.ink });
         text(c, t(RAR[f.rar]), p.x + p.w - 6, dy + 5, { align: 'right', font: 'small', color: f.rar >= 4 ? C.terra2 : C.blue2 });
         const bits = [];
+        if (!j && f === dagensGast()) bits.push(t('Dagens gäst! Nappar mycket oftare i dag.'));
         if (j) bits.push(t('Fångad {0} gånger, rekord {1}.', j.n, fmtKg(j.g)));
         if (f.bete > 1) bits.push(t('Bete: {0} eller bättre.', t(BAITS[f.bete].name)));
         if (f.man) bits.push(f.man === manadNu() ? t('Månadens sägenfisk! Nappar bara i {0}.', manadNamn(f.man)) : t('Nappar bara i {0}.', manadNamn(f.man)));
@@ -236,12 +237,16 @@ export function makeMenus(G) {
       if (G.fjordOfferActive?.()) rows.push('fjordoffer');
       if (!owns('guldrulle') && save.sessions >= 2 && G.startVisat?.()) rows.push('guld');   // 1.2: Guldrullen syns där fisken säljs
       for (const u of upgradeInfo()) rows.push(u);
-      const RH = 44, sc = ui.scroll('kiosk', p.x, listTop, p.w, listH, rows.length * RH + 14);
+      // småstegen (balansrundan): egna rader sist, med effekten före och efter i siffror
+      const sma = smaInfo().sort((a, b) => a.price - b.price), smaVantar = SMASTEG.some((s) => s.ok() && steg(s.k) < SMAMAX && !sma.some((u) => u.k === 'steg:' + s.k));
+      if (sma.length || smaVantar) rows.push('sma', ...sma);
+      const RH = 44, sc = ui.scroll('kiosk', p.x, listTop, p.w, listH, (rows.length - (rows.includes('sma') ? 1 : 0)) * RH + 14 + (rows.includes('sma') ? 14 : 0));
       ui.clip(c, p.x, listTop, p.w, listH);
       let ry = listTop - Math.round(sc.y);
       let rubrik = false;
       for (const r of rows) {
         if (!rubrik && r !== 'order') { text(c, t('Uppgraderingar'), p.x + 2, ry + 3, { font: 'small', color: C.paper }); ry += 12; rubrik = true; }
+        if (r === 'sma') { text(c, fit(t('Småsteg') + (smaVantar ? ' · ' + t('Fler steg när nästa zon öppnar') : ''), p.w - 4, 'small'), p.x + 2, ry + 3, { font: 'small', color: C.paper }); ry += 14; continue; }
         if (r === 'order') {
           const o = ord, idx = matcha(o), har = idx.filter((k) => k >= 0).length, v = betalning(o, idx);
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
@@ -264,7 +269,7 @@ export function makeMenus(G) {
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
           icon(c, 'smoke', p.x + 4, ry + 4);
           const now = Date.now();
-          if (!save.smoker) { text(c, t('Rökeriet'), p.x + 24, ry + 5, { color: C.ink }); para(c, t('Röker de {0} bästa fiskarna i hinken på en timme. Dubbelt pris.', SMOKE_MAX), p.x + 24, ry + 16, p.w - 84, { font: 'small', color: C.blue2, lh: 8 }); button(c, p.x + p.w - 56, ry + 12, 52, 20, t('Röka'), () => { const n = smokeStart(); if (n) { play('smoke'); say(t('{0} fiskar i rökeriet.', n)); } else say(t('Hinken är tom.')); }, { color: 'green', font: 'med', disabled: !save.bucket.length }); }
+          if (!save.smoker) { text(c, t('Rökeriet'), p.x + 24, ry + 5, { color: C.ink }); para(c, t('Röker de {0} bästa fiskarna i hinken på en timme. Dubbelt pris.', rokMax()), p.x + 24, ry + 16, p.w - 84, { font: 'small', color: C.blue2, lh: 8 }); button(c, p.x + p.w - 56, ry + 12, 52, 20, t('Röka'), () => { const n = smokeStart(); if (n) { play('smoke'); say(t('{0} fiskar i rökeriet.', n)); } else say(t('Hinken är tom.')); }, { color: 'green', font: 'med', disabled: !save.bucket.length }); }
           else if (smokeReady(now)) { text(c, t('Den rökta fisken är klar!'), p.x + 24, ry + 5, { color: C.ink }); button(c, p.x + 24, ry + 17, p.w - 28, 20, t('Sälj rökt fisk: +{0}', fmtNum(smokeValue())), () => { const k = smokeCollect(); if (k) { play('coins'); G.coinFx?.(); say(t('+{0} mynt!', fmtNum(k))); } }, { color: 'yellow', icon: 'coin', font: 'med' }); }
           else { const mins = Math.ceil((save.smoker.klar - now) / MIN); text(c, t('Fisken röks …'), p.x + 24, ry + 5, { color: C.ink }); text(c, t('Klar om {0} min ({1} fiskar)', mins, save.smoker.fisk.length), p.x + 24, ry + 18, { font: 'small', color: C.blue2 }); bar(c, p.x + 24, ry + 28, p.w - 32, 1 - (save.smoker.klar - now) / HOUR); }
         } else if (r === 'fjordoffer') {
@@ -292,10 +297,12 @@ export function makeMenus(G) {
           const u = r, can = save.coins >= u.price, kr = moneyFor(u.price);   // kr: vad mynten är värda i pengar
           nine(c, 'panel_paper', p.x, ry, p.w, RH - 3);
           icon(c, u.icon, p.x + 4, ry + 5);
-          text(c, fit(t(u.name, u.arg), p.w - 90), p.x + 24, ry + 5, { color: C.ink });
+          text(c, fit(t(u.name, u.arg) + (u.n > 0 ? ' ' + u.n : ''), p.w - 90), p.x + 24, ry + 5, { color: C.ink });
+          const sm = u.n > 0, tecken = u.k === 'steg:lina' ? '-' : '+', visa = (v) => (v ? tecken : '') + v + (u.enhet ? ' ' + u.enhet : '');
           para(c, t(u.desc, u.arg), p.x + 24, ry + 16, p.w - 86, { font: 'small', color: C.blue2, lh: 8 });
+          if (sm) { const fv = visa(u.nu), fx = p.x + 24 + tw(fv, 'small'); text(c, fv, p.x + 24, ry + 32, { font: 'small', color: C.blue2 }); c.fillStyle = C.ink; c.fillRect(fx + 4, ry + 34, 6, 1); c.fillRect(fx + 8, ry + 33, 1, 3); c.fillRect(fx + 7, ry + 32, 1, 5); text(c, visa(u.sen), fx + 14, ry + 32, { font: 'small', color: C.green3 }); }
           button(c, p.x + p.w - 60, ry + (kr ? 7 : 12), 56, 20, fmtNum(u.price), () => {
-            const res = buyUpgrade(u.k);
+            const res = u.n > 0 ? kopSteg(u.k) : buyUpgrade(u.k);
             if (res === 'ok') { play('buy'); say(t('{0} köpt!', t(u.name, u.arg))); G.onUpgrade?.(u.k); }
             else if (res === 'pengar') { say(t('Du behöver {0} mynt till.', fmtNum(u.price - save.coins))); if (u.price - save.coins <= 2000 && !owns('mynthink')) G.st8Once?.('nastan_rad'); window.balans8?.valutaSlut(); }
           }, { color: can ? 'green' : 'cream', icon: 'coin', font: 'med' });

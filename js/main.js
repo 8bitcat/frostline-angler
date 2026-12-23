@@ -10,7 +10,7 @@ import { save, persist, isNew } from './state.js';
 import { FISKAR } from './fiskar.js';
 import {
   addCatch, newSpeciesBonus, collectLines, waiting, ZONES, zoneOpen, ZONE, speciesCount, lakeFish, dayNo, fmtKg,
-  auroraNow, starsFor, CABIN, upgradeInfo, nextCabin, nextBod, BOD, samlingarNya, claimSamling, HATS, PETS, vader, VADER, manadensFisk, manadNamn, varNu,
+  auroraNow, starsFor, CABIN, upgradeInfo, smaKvar, dagensGast, gastZon, nextCabin, nextBod, BOD, samlingarNya, claimSamling, HATS, PETS, vader, VADER, manadensFisk, manadNamn, varNu,
 } from './game.js';
 import { eventInit, eventCatch } from './handelse.js';
 import { GC, gcLogin, gcScore, gcAchieve } from './gamecenter.js';
@@ -26,7 +26,7 @@ import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { sendDaily, sendHelg, V } from './vanner.js';
 import { helgFangst, helgTick, helgKanStarta, helgBast } from './helg.js';
-import { passFangst } from './pass.js';
+import { passFangst, passForra } from './pass.js';
 import { MORE } from './more.js';
 import { owns } from './kop.js';
 import { iBestallning } from './bestallning.js';
@@ -175,7 +175,7 @@ const G = {
     if (nN >= Math.ceil(tot * 0.75) && !owns('djupsjon') && !zoneOpen('z5') && !save.offered.djupsjon && G.saljruta({ icon: 'chart', title: t('Djupsjön lockar'), text: t('Norrsjöns journal är nästan full. Sjökortet öppnar Djupsjön direkt.'), go: () => G.menus.show('shop', 'djupsjon'), sell: 'djupsjon' })) { save.offered.djupsjon = 1; persist(); }
     // balansagentens händelser: öppna zoner, och när inget finns kvar att köpa
     window.balans8?.niva(ZONES.filter((z) => zoneOpen(z.id)).length);
-    if (!upgradeInfo().length && !nextCabin() && !nextBod()) window.balans8?.ingetAttKopa();
+    if (!upgradeInfo().length && !smaKvar() && !nextCabin() && !nextBod()) window.balans8?.ingetAttKopa();
   },
   onBought(k) {
     if (k === 'isfiskepass') G.menus.reward({ icon: 'iap_isfiskepass', title: t('Tack!'), text: t('Passets rad är öppen den här månaden. Hämta det du redan har nått.'), go: () => G.menus.show('pass') });
@@ -366,10 +366,13 @@ function frame(now) {
       else if (!nya.length && save.tut?.kiosk && helgKanStarta() && save.helgSagt !== dayNo()) { save.helgSagt = dayNo(); persist(); G.st8('helg_visad'); G.menus.reward({ icon: 'trophy', title: t('Helgtävlingen'), text: t('Tre minuter på isen. Den tyngsta fisken räknas mot dina vänner.'), go: () => G.menus.show('helg') }); }
       // vårisen (s8): en ruta första gången på sjön varje vår
       else if (!nya.length && save.tut?.kiosk && varNu() && save.varSagt !== new Date().getFullYear()) { save.varSagt = new Date().getFullYear(); persist(); G.st8('var_visad'); G.menus.reward({ fish: FISKAR.find((f) => f.natt === 'v'), title: t('Våren är här!'), text: t('Isen smälter vid stranden. Fyra vårarter nappar till och med april.'), go: () => G.menus.show('journal', 'z1') }); }
+      // Isfiskepasset: det som inte hann hämtas förra månaden är utdelat, och spelaren får veta det en gång
+      const fp = !nya.length && !G.menus.open ? passForra() : null;
+      if (fp) { play('coins'); G.coinFx?.(); G.menus.reward({ icon: 'iap_isfiskepass', title: t('Förra månadens pass'), text: (fp.saker.length ? '' : t('Steg du hade nått men inte hämtat är nu dina:') + ' ') + [...(fp.mynt ? [t('+{0} mynt', fmtNum(fp.mynt))] : []), ...fp.saker.map((s) => t({ hat_pass: 'Passmössan', sagenbete: 'Sägenbetet', pet_fox: 'Polarräven Frost' }[s]))].join(', ') }); }
       // månadens sägenfisk (s5): en ruta första gången man står på sjön varje månad
-      const mf = !nya.length && save.tut?.kiosk ? manadensFisk() : null, mk = mf && new Date().getFullYear() + '-' + mf.man;
+      const mf = !nya.length && !fp && save.tut?.kiosk ? manadensFisk() : null, mk = mf && new Date().getFullYear() + '-' + mf.man;
       if (mf && save.manSagt !== mk) { save.manSagt = mk; persist(); G.st8('manadens_fisk_visad'); G.menus.reward({ fish: mf, title: t('Månadens sägenfisk'), text: t('{0} har synts i {1}. Den nappar bara i {2}.', fishName(mf), t(ZONE[mf.zon].name), manadNamn(mf.man)), go: () => G.goto('map', mf.zon) }); }
-      else if (!nya.length && save.tut?.kiosk && save.vaderSagt !== dayNo()) { save.vaderSagt = dayNo(); persist(); const v = vader(); lake.say?.(t('Väder i dag: {0}', t(VADER[v].namn)) + '. ' + t(VADER[v].text), 4.5); }
+      else if (!nya.length && !fp && save.tut?.kiosk && save.vaderSagt !== dayNo()) { save.vaderSagt = dayNo(); persist(); const v = vader(), ga = dagensGast(); lake.say?.(t('Väder i dag: {0}', t(VADER[v].namn)) + '. ' + (ga && !save.journal[ga.id] ? t('Dagens gäst: {0} i {1}.', fishName(ga), t(ZONE[gastZon()].name)) : t(VADER[v].text)), ga ? 6.5 : 4.5, ga ? () => G.goto('map', gastZon()) : null); }
       if (nya.length) { play('coins'); lake.say?.(nya.length > 1 ? t('{0} nya prestationer! Tryck här för att hämta mynten.', nya.length) : t('Ny prestation! Tryck här för att hämta mynten.'), 5, () => G.menus.show('pres')); }
     }
   }

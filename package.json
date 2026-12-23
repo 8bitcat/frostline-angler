@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "description": "Frostline Angler (io.eightbitcat.frostlineangler)",
-  "scripts": { "serve": "node tools/serve.mjs", "test": "node tools/fiskebot.mjs 6 && node tools/tur.mjs && node tools/ljud-status0.mjs && node tools/miljo-prov.mjs" },
+  "scripts": { "serve": "node tools/serve.mjs", "test": "node tools/pass-prov.mjs && node tools/fiskebot.mjs 6 && node tools/tur.mjs && node tools/ljud-status0.mjs && node tools/miljo-prov.mjs" },
   "devDependencies": { "playwright": "1.65.2" }
 }
