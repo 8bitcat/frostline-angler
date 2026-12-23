@@ -1,12 +1,31 @@
-# Frostline Angler (Ice Fishing: Cozy Winter Lake) – avslutande överlämning 2026-12-22
+# Frostline Angler (Ice Fishing: Cozy Winter Lake) – överlämning 2026-12-23
 
 ## Läget nu
 - **App Store:** 1.2 (bygge 4) är ute (READY_FOR_SALE, kollat 22 dec), med namnet «Ice Fishing: Cozy Winter Lake»,
   Guldrullen och 27 Game Center-prestationer.
-- **Självuppdatering:** senaste är 1.1.9 «Isfiskepasset» (`version-1.1.json`). 1.2-appen läser också den filen.
+- **Självuppdatering:** senaste är 1.1.11 (23 dec). 1.1.10 = all grafik omritad, 1.1.11 = texten vid dragmätaren syns hel (`version-1.1.json`). 1.2-appen läser också den filen.
 - **Master** är enda grenen. Inget arbete pågår. Inga loopar, vakter, bakgrundsskal eller köjobb körs från sessionen.
 - **Apprapporten** (https://kingensdator.taildec823.ts.net/rapport/frostline-angler/): 34/35 klara.
   p5 står `--vantar` och väntar på Apple.
+
+## Omritningen 23 dec (OMRITNING.md) och nästa App Store-version 1.3
+- All grafik som syns i spelet är omritad i kod och släppt som självuppdatering. Före och efter:
+  https://kingensdator.taildec823.ts.net/rapport/frostline-angler-omritning/
+- **1.3 är INTE skapad eller inskickad.** Appikonen, App Store-bilderna, PPO-bilderna, Game Center-bilderna och
+  eventbilderna hos Apple visar fortfarande den gamla grafiken. En ny version nu skulle avbryta PPO-testet på 1.2.
+- **När:** testet `db5c8e63` stod WAITING_FOR_REVIEW 23 dec 03:41 och har inget startdatum. Det slutar tidigast 14 dagar
+  efter `asc-ppo.mjs starta 1.2`. Skriv in start- och slutdatum här när det startar. Skicka in 1.3 dagen efter slutet.
+- **Det här ska med i 1.3** (allt är klart och committat, inget är uppladdat):
+  - ny appikon (`AppIcon-512@2x.png`)
+  - App Store-bilder `app/store/skarmbilder/{sv,en}`. Blir en PPO-variant vinnare: ta dess mapp i `app/store/ppo-*`.
+  - 43 Game Center-bilder `app/gc/`
+  - eventbilder `app/store/event/`. Rör inte eventen som granskas nu.
+- **Före bygget:** NAMNVAL.md (namnbytet gjordes i 1.2), APPLE-FEL.md, inskickskoll och likhetskoll. De två kollerna är
+  inte körda efter omritningen.
+- PPO-testet jämför bilder med gammal grafik, så resultatet säger vilket motiv som vinner, inte hur den nya grafiken går.
+- På `ppo-natt/en/iphone65-3.png` ligger väderrutan över mätaren. Ta om den bilden om varianten ska användas.
+- Loggan `assets/logo/logo.png` och `splash.png` är inte omritade. Loggan används inte i spelkoden. Titta på splash i 1.3.
+- Verktyg: `tools/omritning.mjs fore|efter`, `tools/pix/form.py`. `tools/tur.mjs` tar porten från `PORT`.
 
 ## Väntar på Apple (två inskick, båda WAITING_FOR_REVIEW sedan 22 dec ~02:50 svensk tid)
 - **Inskick 1, `be27afaf-bd64-46f0-ac26-c3d3397246bc`:**
@@ -41,9 +60,8 @@
 
 ## Öppna frågor
 - Inga beslut behövs från Carl.
-- Master ligger 5 commits före origin (dokument och deepLink-rättningen). Pushen fick 403, eftersom gh är inloggat som
-  carlpalsson och repot ägs av 8bitcat. Pusha med 8bitcat-kontot (`/byt-konto`) när inga andra sessioner behöver
-  carlpalsson.
+- Allt är pushat. Repots egen git-config hämtar 8bitcat-token via `gh auth token --user 8bitcat`, så `git push` fungerar
+  utan att byta gh-konto.
 - Worktreen `frostline-angler-e5` ger likhetskollen falsklarm. Den kan tas bort om den inte används.
 - Servern (frostline.8bitcat.io) ska driftsättas om (`bash tools/server-deploy.sh`) varje gång en art läggs till i
   `js/fiskar.js`.

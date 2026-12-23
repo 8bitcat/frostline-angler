@@ -3,6 +3,9 @@
 Carl släppte konceptet till produktion 2026-12-14 och ska inte få fler frågor. Vid varje öppen fråga tas det
 rekommenderade valet, och här står en rad om varför.
 
+- **23 dec: all grafik omritad (1.1.10 och 1.1.11), men 1.3 väntar.** Ikonen och butiksbilderna är klara i repot. En ny
+  App Store-version nu skulle avbryta PPO-testet på 1.2, så 1.3 skickas in när testet har gått i 14 dagar.
+
 - **22 dec: köpet och PPO-testet gick i ett inskick, eventen i ett annat.** Det var tänkt som ett enda inskick, men
   eventen saknade deepLink (409). Köpet och PPO-testet skickades därför först, och eventen fick `frostline://…` och
   skickades efteråt. Fjorden startar 23 dec, så att Apple hinner granska den. Topplistan frostline.helg väntar på

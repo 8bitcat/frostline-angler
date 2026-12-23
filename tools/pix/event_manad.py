@@ -13,7 +13,7 @@ for y in range(515, 585):
     for x in range(im.width):
         im.putpixel((x, y), band)
 sp = Image.open(os.path.join(ROOT, 'assets', 'fish', 'fish_%s.png' % fisk)).convert('RGBA')
-fr = sp.crop((0, 0, sp.width // 2, sp.height))           # första rutan
+fr = sp.crop((0, 0, sp.width // 4, sp.height))           # första rutan
 
 
 def med_fisk(bas, k, cx, cy):
