@@ -20,3 +20,4 @@ ppo-uppladdning.log
 
 # bygget kopierar spelet hit (cap sync), committas aldrig (HANDOVER)
 app/ios/App/App/public/
+tools/out/
