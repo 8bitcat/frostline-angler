@@ -95,7 +95,7 @@ export const SMASTEG = [
 ];
 export const SMAMAX = 27, SMAFART = 1.16;
 export const steg = (k) => save.steg?.[k] | 0;
-const STEGTAK = [0, 3, 6, 8, 9, 10, 11, 16, 21, SMAMAX];       // högsta steget när 1, 2 … 9 zoner är öppna: få steg före fjorden, så att borren dit inte dröjer
+const STEGTAK = [0, 0, 0, 6, 9, 10, 11, 16, 21, SMAMAX];       // högsta steget när 1, 2 … 9 zoner är öppna: inga i början (de stora första köpen ska inte dröja), få före fjorden
 export const stegTak = () => STEGTAK[ZONES.filter((z) => zoneOpen(z.id)).length];
 export const stegPris = (s, n = steg(s.k)) => Math.round(s.bas * SMAFART ** n / 5) * 5;
 // raderna som går att köpa nu: { k: 'steg:<id>', … }

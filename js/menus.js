@@ -11,7 +11,7 @@ import { FISKAR, FISK } from './fiskar.js';
 import {
   ZONES, ZONE, LAKES, zoneFish, speciesCount, lakeFish, zoneLock, BAITS, DRILLS, REELS, CABIN, nextCabin, buildCabin,
   upgradeInfo, buyUpgrade, sellAll, bucketValue, priceFor, fmtKg, starsFor, smokeStart, smokeReady, smokeValue,
-  smokeCollect, rokMax, smaInfo, SMASTEG, SMAMAX, steg, kopSteg, dagensGast, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
+  smokeCollect, rokMax, smaInfo, SMASTEG, SMAMAX, steg, stegTak, kopSteg, dagensGast, quests, questText, claimQuest, bonusReady, bonusValue, claimBonus, nextAurora, auroraNight, dayNo, auroraNow, DAY, HOUR, MIN,
   BOD, nextBod, buildBod, fjordOpen, HATS, PETS, hatOwned, petOwned, buyHat, SAMLINGAR, samlingFish, vader, VADER, manadNu, manadNamn, varNu,
 } from './game.js';
 import { EVENT_DAYS, EVENT_GIFTS, EVENT_PRIZE, eventDay, eventGiftReady, eventClaimGift, eventChallenge, eventClaimChallenge, isNytt, seenNytt } from './handelse.js';
@@ -238,7 +238,7 @@ export function makeMenus(G) {
       if (!owns('guldrulle') && save.sessions >= 2 && G.startVisat?.()) rows.push('guld');   // 1.2: Guldrullen syns där fisken säljs
       for (const u of upgradeInfo()) rows.push(u);
       // småstegen (balansrundan): egna rader sist, med effekten före och efter i siffror
-      const sma = smaInfo().sort((a, b) => a.price - b.price), smaVantar = SMASTEG.some((s) => s.ok() && steg(s.k) < SMAMAX && !sma.some((u) => u.k === 'steg:' + s.k));
+      const sma = smaInfo().sort((a, b) => a.price - b.price), smaVantar = stegTak() > 0 && SMASTEG.some((s) => s.ok() && steg(s.k) < SMAMAX && !sma.some((u) => u.k === 'steg:' + s.k));
       if (sma.length || smaVantar) rows.push('sma', ...sma);
       const RH = 44, sc = ui.scroll('kiosk', p.x, listTop, p.w, listH, (rows.length - (rows.includes('sma') ? 1 : 0)) * RH + 14 + (rows.includes('sma') ? 14 : 0));
       ui.clip(c, p.x, listTop, p.w, listH);
