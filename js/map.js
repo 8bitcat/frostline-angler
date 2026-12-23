@@ -41,7 +41,7 @@ export function makeMap(G, focus) {
         drawFoot(ctx, 'map_pin', px, py + (on ? -Math.round(Math.abs(Math.sin(time * 4)) * 2) : 0), on ? 1 : 0) || (ctx.fillStyle = on ? C.sun : C.terra, ctx.fillRect(px - 4, py - 12, 8, 12));
         if (lock) draw(ctx, 'map_lock', px - 7, py - 10) || icon(ctx, 's_lock', px - 4, py - 8);
         const lbl = t(z.name), lw = tw(lbl, 'small') + 6;
-        nine(ctx, 'panel_dark', Math.round(px - lw / 2), py + 2, lw, 11);
+        { const X = Math.round(px - lw / 2) - 1, Y = py + 2, B = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); }; B('#3a2018', X + 1, Y, lw, 11); B('#3a2018', X, Y + 1, lw + 2, 9); B('#7a4a2c', X + 1, Y + 1, lw, 9); B('#a26c40', X + 1, Y + 1, lw, 1); B('#54301e', X + 1, Y + 9, lw, 1); }   // liten träskylt utan spikar
         text(ctx, lbl, px, py + 5, { font: 'small', align: 'center', color: lock ? C.grey : C.cream });
         ui.hit(px - 18, py - 22, 36, 36, () => { sel = z.id; play('page'); });
         if (save.zone === z.id) icon(ctx, 's_fish', px + 6, py - 20);

@@ -44,27 +44,27 @@ def anchor(name, **pts_):
 
 
 def build_chars():
-    import chars
+    import figurer as chars
     chars.build(put, anchor)
 
 
 def build_fish():
-    import fish
+    import fisk2 as fish
     fish.build(put)
 
 
 def build_items():
-    import items
+    import foremal as items
     items.build_items(put)
 
 
 def build_fx():
-    import items
+    import foremal as items
     items.build_fx(put)
 
 
 PARTS = {'chars': build_chars, 'fish': build_fish, 'items': build_items, 'fx': build_fx}
-MODS = {'chars': 'chars', 'fish': 'fish', 'items': 'items', 'fx': 'items'}
+MODS = {'chars': 'figurer', 'fish': 'fisk2', 'items': 'foremal', 'fx': 'foremal'}
 
 if __name__ == '__main__':
     what = sys.argv[1:] or list(PARTS)

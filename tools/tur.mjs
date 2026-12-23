@@ -109,5 +109,5 @@ for (const [namn, js] of lista) {
 await p.close();
 }
 console.log(fel.length ? fel.join('\n') : 'inga fel');
-await b.close(); srv.close?.();
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 1500))]); srv.close?.();   // stängningen kan hänga i en minut; process.exit avslutar webbläsaren
 process.exit(fel.length ? 1 : 0);

@@ -20,5 +20,5 @@ if (process.argv[4]) await p.evaluate(process.argv[4]);
 await p.waitForTimeout((+process.argv[3] || 3) * 1000);
 await p.screenshot({ path: path.join(ROOT, `shots/${process.argv[5] || 'rok'}.png`) });
 console.log(fel.length ? fel.join('\n') : 'inga fel');
-await b.close(); srv.close?.();
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 1500))]); srv.close?.();   // stängningen kan hänga i en minut; process.exit avslutar webbläsaren
 process.exit(fel.length ? 1 : 0);
