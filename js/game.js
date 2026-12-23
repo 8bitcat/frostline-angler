@@ -93,7 +93,7 @@ export const SMASTEG = [
   { k: 'disk', icon: 'sell', name: 'Ingas isdisk', desc: 'All fisk säljs dyrare', del: 2, enhet: '%', bas: 86, ok: () => save.cabin >= 2 },
   { k: 'rok', icon: 'smoke', name: 'Fler rökkrokar', desc: 'Rökeriet rymmer fler fiskar', del: 1, enhet: '', bas: 115, ok: () => save.cabin >= 3 },
 ];
-export const SMAMAX = 27, SMAFART = 1.16;
+export const SMAMAX = 30, SMAFART = 1.152;
 export const steg = (k) => save.steg?.[k] | 0;
 const STEGTAK = [0, 0, 0, 6, 9, 10, 11, 16, 21, SMAMAX];       // högsta steget när 1, 2 … 9 zoner är öppna: inga i början (de stora första köpen ska inte dröja), få före fjorden
 export const stegTak = () => STEGTAK[ZONES.filter((z) => zoneOpen(z.id)).length];

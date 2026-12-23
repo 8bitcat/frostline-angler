@@ -375,3 +375,7 @@ is som knakar», «flera ambient-slingor med ljud för livet ute på en isvak/ku
 - **2026-12-20 · tornet väckte p4 och p5.** 1.2 (bygge 4, reviewSubmission 278ddc40) står fortfarande som
   WAITING_FOR_REVIEW. Bara ett inskick får vara öppet åt gången, så eventen (p4) kan inte skickas än, och PPO (p5)
   kräver att 1.2 är ute. Båda är markerade `--vantar` i framsteg. Ordningen när 1.2 är godkänd står i HANDOVER.md.
+
+- **2026-12-24 · balansen, grenen `balans`:** småstegen har 30 nivåer per rad i stället för 27 och priset stiger 15,2 % per
+  nivå i stället för 16 %. Varje nivå är alltså billigare än förut i grenen, men det finns fler. Allt upplåst dag 22 i stället
+  för dag 20. `krav.mjs`: I BALANS. Passets månadsskifte är orört (`tools/pass-prov.mjs` GODKÄNT).
